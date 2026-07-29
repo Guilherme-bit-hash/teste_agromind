@@ -14,13 +14,20 @@ class Documento extends Model
     protected $fillable = [
         'tipo_documento',
         'arquivo',
+        'nome_arquivo',
+        'mime_type',
+        'tamanho',
+        'status',
         'data_geracao',
         'autores_id_autores',
         'usuarios_id_usuarios',
+        'apuracoes_id_apuracoes',
+        'royalties_id_royalties',
     ];
 
     protected $casts = [
         'data_geracao' => 'datetime',
+        'tamanho' => 'integer',
     ];
 
     public function autor(): BelongsTo
@@ -40,12 +47,22 @@ class Documento extends Model
             'id_usuarios'
         );
     }
+
     public function apuracao(): BelongsTo
     {
         return $this->belongsTo(
             Apuracao::class,
             'apuracoes_id_apuracoes',
             'id_apuracoes'
+        );
+    }
+
+    public function royalty(): BelongsTo
+    {
+        return $this->belongsTo(
+            Royalty::class,
+            'royalties_id_royalties',
+            'id_royalties'
         );
     }
 }
