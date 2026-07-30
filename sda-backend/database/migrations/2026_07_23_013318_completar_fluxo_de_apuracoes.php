@@ -116,13 +116,12 @@ return new class extends Migration
         |
         */
 
-        DB::statement(
-            'ALTER TABLE apuracoes
-             MODIFY usuarios_id_usuarios BIGINT UNSIGNED NULL'
-        );
+        Schema::table('apuracoes', function (Blueprint $table) {
+            $table->foreignId('usuarios_id_usuarios')->nullable()->change();
+        });
 
         /*
-        |--------------------------------------------------------------------------
+        |-----------------------------------s---------------------------------------
         | Royalties
         |--------------------------------------------------------------------------
         |

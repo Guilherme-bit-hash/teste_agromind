@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('documentos', 'apuracoes_id_apuracoes')) {
+            return;
+        }
+
         Schema::table('documentos', function (Blueprint $table) {
             $table->foreignId('apuracoes_id_apuracoes')
                 ->after('usuarios_id_usuarios')
@@ -18,6 +22,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (! Schema::hasColumn('documentos', 'apuracoes_id_apuracoes')) {
+            return;
+        }
+
         Schema::table('documentos', function (Blueprint $table) {
             $table->dropForeign(['apuracoes_id_apuracoes']);
             $table->dropColumn('apuracoes_id_apuracoes');
