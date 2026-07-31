@@ -74,57 +74,22 @@ git clone <repository-url>
 cd SDA
 ```
 
-### 2. Configurar o backend
-
-```bash
+# 2. Backend
 cd sda-backend
 composer install
-cp .env.example .env
+copy .env.example .env      # se não existir .env
 php artisan key:generate
+
+# editar .env com os dados do MySQL local (DB_DATABASE, DB_PORT, DB_USERNAME, DB_PASSWORD)
+php artisan config:clear
 php artisan migrate
-```
-
-### 3. Configurar o frontend principal
-
-```bash
-cd ../SDA
-composer install
-npm install
-npm run build
-npm run dev
-```
-
-### 4. Configurar o frontend moderno
-
-```bash
-cd ../SDA-direitos
-npm install
-npm run dev
-```
-
-## Execução Local
-
-### Backend
-
-```bash
-cd sda-backend
+php artisan db:seed --class=UsuariosSeeder
 php artisan serve
-```
 
-### Frontend principal
-
-```bash
-cd SDA
+# 3. Frontend (em outro terminal)
+cd sda-direitosautorais
+npm install
 npm run dev
-```
-
-### Frontend moderno
-
-```bash
-cd SDA-direitos
-npm run build
-npm run preview
-```
 
 ## Banco de Dados
 
@@ -139,39 +104,6 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Após ajustar as credenciais, execute:
-
-```bash
-php artisan migrate
-```
-
-## Autenticação
-
-O backend utiliza Laravel Sanctum para autenticação via tokens. Os principais endpoints incluem:
-
-- Registro: POST /api/register
-- Login: POST /api/login
-- Logout: POST /api/logout
-
-## Testes
-
-```bash
-cd sda-backend
-php artisan test
-```
-
-## Estrutura de Pastas
-
-```text
-sda-backend/
-├── app/
-├── config/
-├── database/
-├── public/
-├── resources/
-├── routes/
-└── tests/
-```
 
 ## Contribuição
 
