@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -30,3 +30,4 @@ return new class extends Migration
         Schema::dropIfExists('saldos_retidos_table');
     }
 };
+

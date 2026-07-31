@@ -139,10 +139,10 @@ class DashboardController extends Controller
 
         $ultimasAtividades = LogSistema::query()
             ->leftJoin(
-                'usuarios',
-                'usuarios.id_usuarios',
+                'users',
+                'users.id',
                 '=',
-                'logs_sistema.usuarios_id_usuarios'
+                'logs_sistema.users_id'
             )
             ->orderByDesc('logs_sistema.data_hora')
             ->limit(5)
@@ -151,7 +151,7 @@ class DashboardController extends Controller
                 'logs_sistema.acao',
                 'logs_sistema.tabela_afetada',
                 'logs_sistema.data_hora',
-                'usuarios.nome as usuario_nome',
+                'users.name as usuario_nome',
             ])
             ->map(function ($atividade): array {
                 return [
