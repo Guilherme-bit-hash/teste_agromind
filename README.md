@@ -83,13 +83,14 @@ php artisan key:generate
 # editar .env com os dados do MySQL local (DB_DATABASE, DB_PORT, DB_USERNAME, DB_PASSWORD)
 php artisan config:clear
 php artisan migrate
-php artisan db:seed --class=UsuariosSeeder
+php artisan migrate:fresh --seed
 php artisan serve
 
 # 3. Frontend (em outro terminal)
 cd sda-direitosautorais
 npm install
 npm run dev
+
 
 ## Banco de Dados
 
