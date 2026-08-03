@@ -75,21 +75,21 @@ cd SDA
 ```
 
 # 2. Backend
-cd sda-backend
-composer install
-copy .env.example .env      # se não existir .env
-php artisan key:generate
+- cd sda-backend
+- composer install
+- copy .env.example .env      # se não existir .env
+- php artisan key:generate
 
 # editar .env com os dados do MySQL local (DB_DATABASE, DB_PORT, DB_USERNAME, DB_PASSWORD)
-php artisan config:clear
-php artisan migrate
-php artisan migrate:fresh --seed
-php artisan serve
+- php artisan config:clear
+- php artisan migrate
+- php artisan migrate:fresh --seed
+- php artisan serve
 
 # 3. Frontend (em outro terminal)
-cd sda-direitosautorais
-npm install
-npm run dev
+- cd sda-direitosautorais
+- npm install
+- npm run dev
 
 
 ## Banco de Dados
