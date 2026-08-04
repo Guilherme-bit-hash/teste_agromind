@@ -451,6 +451,56 @@
             </div>
 
             <div class="form-group form-full">
+              <label for="obra-preco">
+                Preço de Capa (R$)
+              </label>
+
+              <input
+                id="obra-preco"
+                v-model="formulario.preco_capa"
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-input"
+                placeholder="Ex.: 49.90"
+                :disabled="salvando"
+              />
+            </div>
+
+            <div class="form-group form-full">
+              <label for="obra-tipo">
+                Tipo da Obra
+              </label>
+
+              <select
+                id="obra-tipo"
+                v-model="formulario.tipo_obra"
+                class="form-input"
+                :disabled="salvando"
+              >
+                <option value="">
+                  Selecione o tipo...
+                </option>
+
+                <option value="Livro Físico">
+                  Livro Físico
+                </option>
+
+                <option value="E-book">
+                  E-book
+                </option>
+
+                <option value="Audiobook">
+                  Audiobook
+                </option>
+
+                <option value="Coletânea">
+                  Coletânea
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group form-full">
               <label for="obra-categoria">
                 Categoria
               </label>
@@ -731,8 +781,10 @@ const anoMaximo = new Date().getFullYear() + 5
 const formulario = reactive({
   titulo: '',
   isbn: '',
+  tipo_obra: '',
   editora: '',
   ano: '',
+  preco_capa: '',
   ativo: true,
   autor_id: '',
   categoria_id: '',
@@ -1071,8 +1123,10 @@ const limparFormulario = () => {
   Object.assign(formulario, {
     titulo: '',
     isbn: '',
+    tipo_obra: '',
     editora: '',
     ano: '',
+    preco_capa: '',
     ativo: true,
     autor_id:
       autorSelecionadoId.value || '',
@@ -1109,8 +1163,10 @@ const abrirModalEdicao = (obra) => {
   Object.assign(formulario, {
     titulo: obra.titulo ?? '',
     isbn: obra.isbn ?? '',
+    tipo_obra: obra.tipo_obra ?? '',
     editora: obra.editora ?? '',
     ano: obra.ano ?? '',
+    preco_capa: obra.preco_capa ?? '',
     ativo: obraEstaAtiva(obra),
     autor_id: autorId,
     categoria_id: categoriaId,
@@ -1210,6 +1266,18 @@ const validarFormulario = () => {
     return false
   }
 
+  if (
+    formulario.preco_capa === '' ||
+    Number(formulario.preco_capa) < 0 ||
+    Number.isNaN(Number(formulario.preco_capa))
+  ) {
+    exibirMensagemErro(
+      'Informe um preço de capa válido.',
+    )
+
+    return false
+  }
+
   if (formulario.ano) {
     const ano = Number(formulario.ano)
 
@@ -1245,26 +1313,49 @@ const salvarObra = async () => {
       formulario.isbn.trim() ||
       null,
 
-    editora:
+    tipo_obra:
+      formulario.tipo_obra ||
+      '',
+
+    edicao:
       formulario.editora.trim() ||
       null,
 
-    ano:
+    ano_publicacao:
       formulario.ano
         ? Number(formulario.ano)
         : null,
 
-    ativo: normalizarBooleano(
+    preco_capa:
+      formulario.preco_capa !== ''
+        ? Number(formulario.preco_capa)
+        : 0,
+
+    // O backend usa um status com 4 valores possíveis
+    // (rascunho/publicado/esgotado/descontinuado). A tela mantém o
+    // toggle simples Ativa/Inativa e mapeia para dois desses valores.
+    status: normalizarBooleano(
       formulario.ativo,
       true,
-    ),
+    )
+      ? 'publicado'
+      : 'rascunho',
 
-    autor_id:
-      formulario.autor_id,
-
-    categoria_id:
+    categorias_id_categorias:
       formulario.categoria_id ||
       null,
+
+    // O backend aceita múltiplos autores com percentual de
+    // participação (somando 100%). Esta tela permite escolher só um
+    // autor, que recebe 100% de participação automaticamente.
+    autores: formulario.autor_id
+      ? [
+          {
+            id_autores: formulario.autor_id,
+            percentual_participacao: 100,
+          },
+        ]
+      : [],
   }
 
   try {

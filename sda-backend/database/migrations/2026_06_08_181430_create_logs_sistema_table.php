@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('tabela_afetada');
             $table->string('acao');
             $table->ipAddress('ip');
-            $table->foreignId('usuarios_id_usuarios')->constrained('usuarios', 'id_usuarios');
+            $table->foreignId('users_id')->constrained('users', 'id');
             $table->timestamps();
         });
     }
@@ -30,3 +30,4 @@ return new class extends Migration
         Schema::dropIfExists('logs_sistema');
     }
 };
+

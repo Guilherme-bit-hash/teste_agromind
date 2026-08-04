@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,7 +14,7 @@ return new class extends Migration
 
         Schema::table('documentos', function (Blueprint $table) {
             $table->foreignId('apuracoes_id_apuracoes')
-                ->after('usuarios_id_usuarios')
+                ->after('id_documentos')
                 ->constrained('apuracoes', 'id_apuracoes')
                 ->cascadeOnDelete();
         });

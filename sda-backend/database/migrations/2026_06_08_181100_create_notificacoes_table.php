@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('titulo');
             $table->string('mensagem');
             $table->boolean('lida');
-            $table->foreignId('usuarios_id_usuarios')->constrained('usuarios', 'id_usuarios');
+            $table->foreignId('users_id')->constrained('users', 'id');
             $table->timestamps();
         });
     }

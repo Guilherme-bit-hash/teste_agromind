@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -126,9 +126,9 @@ return new class extends Migration
              | Usuário responsável pela importação
              */
             $table
-                ->foreignId('usuarios_id_usuarios')
+                ->foreignId('users_id')
                 ->nullable()
-                ->constrained('usuarios', 'id_usuarios')
+                ->constrained('users', 'id')
                 ->nullOnDelete();
 
             $table->timestamps();

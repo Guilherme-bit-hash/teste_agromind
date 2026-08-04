@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -116,12 +116,14 @@ return new class extends Migration
         |
         */
 
-        Schema::table('apuracoes', function (Blueprint $table) {
-            $table->foreignId('usuarios_id_usuarios')->nullable()->change();
-        });
+        if (Schema::hasColumn('apuracoes', 'users_id')) {
+            Schema::table('apuracoes', function (Blueprint $table) {
+                $table->foreignId('users_id')->nullable()->change();
+            });
+        }
 
         /*
-        |-----------------------------------s---------------------------------------
+        |--------------------------------------------------------------------------
         | Royalties
         |--------------------------------------------------------------------------
         |
@@ -332,9 +334,11 @@ return new class extends Migration
             ]);
         });
 
-        DB::statement(
-            'ALTER TABLE apuracoes
-             MODIFY usuarios_id_usuarios BIGINT UNSIGNED NOT NULL'
-        );
+        if (Schema::hasColumn('apuracoes', 'users_id')) {
+            DB::statement(
+                'ALTER TABLE apuracoes
+                 MODIFY users_id BIGINT UNSIGNED NOT NULL'
+            );
+        }
     }
 };

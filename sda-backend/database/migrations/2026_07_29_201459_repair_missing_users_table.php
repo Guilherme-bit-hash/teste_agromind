@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -28,6 +28,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Não removemos a tabela para evitar perda acidental de usuários.
+        // NÃ£o removemos a tabela para evitar perda acidental de usuÃ¡rios.
     }
 };

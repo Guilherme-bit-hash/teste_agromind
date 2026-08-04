@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('arquivo');
             $table->date('data_geracao');
             $table->foreignId('autores_id_autores')->constrained('autores', 'id_autores');
-            $table->foreignId('usuarios_id_usuarios')->constrained('usuarios', 'id_usuarios');
+            $table->foreignId('users_id')->constrained('users', 'id');
             $table->timestamps();
         });
     }
