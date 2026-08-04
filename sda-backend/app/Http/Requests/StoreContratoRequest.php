@@ -12,18 +12,20 @@ class StoreContratoRequest extends FormRequest
         return true;
     }
 
-    public function rules(): array
+   public function rules(): array
     {
+        $contratoId = $this->route('contrato');
+
         return [
-            'numero_contrato' => ['required', 'string', 'max:255', Rule::unique('contratos', 'numero_contrato')],
-            'tipo_contrato' => 'required|string|max:255',
-            'percentual_royalty' => 'required|string|max:255',
-            'adiantamento' => 'required|string|max:255',
-            'data_inicio' => 'required|date',
-            'data_fim' => 'required|date',
-            'status' => 'required|boolean',
-            'obras_id_obras' => 'required|integer|exists:obras,id_obras',
-            'documentos_id_documentos' => 'required|integer|exists:documentos,id_documentos',
+            'numero_contrato' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('contratos', 'numero_contrato')->ignore($contratoId, 'id_contratos')],
+            'tipo_contrato' => 'sometimes|required|string|max:255',
+            'percentual_royalty' => 'sometimes|required|numeric|min:0|max:100',
+            'adiantamento' => 'sometimes|required|numeric|min:0',
+            'data_inicio' => 'sometimes|required|date',
+            'data_fim' => 'sometimes|required|date',
+            'status' => 'sometimes|required|boolean',
+            'obras_id_obras' => 'sometimes|required|integer|exists:obras,id_obras',
+            'documentos_id_documentos' => 'sometimes|nullable|integer|exists:documentos,id_documentos',
         ];
     }
 

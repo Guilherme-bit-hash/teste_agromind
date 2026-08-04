@@ -132,7 +132,7 @@ Route::prefix('apuracoes')->group(function () {
     );
 
     Route::post(
-        '/{apuracao}/calcular',
+        '/calcular',
         [ApuracaoController::class, 'calcular']
     );
 

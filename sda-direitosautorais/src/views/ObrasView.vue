@@ -1147,10 +1147,8 @@ const abrirModalEdicao = (obra) => {
     obterIdObra(obra)
 
   const autorId =
-    obra.autor_id ??
-    obra.id_autor ??
-    obra.autor?.id ??
-    obra.autor?.id_autores ??
+    obra.autores?.[0]?.id_autores ??
+    obra.autores?.[0]?.id ??
     ''
 
   const categoriaId =
@@ -1164,8 +1162,8 @@ const abrirModalEdicao = (obra) => {
     titulo: obra.titulo ?? '',
     isbn: obra.isbn ?? '',
     tipo_obra: obra.tipo_obra ?? '',
-    editora: obra.editora ?? '',
-    ano: obra.ano ?? '',
+    editora: obra.edicao ?? '',
+    ano: obra.ano_publicacao ?? '',
     preco_capa: obra.preco_capa ?? '',
     ativo: obraEstaAtiva(obra),
     autor_id: autorId,

@@ -33,8 +33,8 @@
             </tr>
             <tr v-for="c in contratos" :key="c.id_contratos">
               <td style="font-family:monospace;font-size:.8rem">{{ c.numero_contrato }}</td>
-              <td style="font-weight:500">{{ c.obra_titulo ?? '—' }}</td>
-              <td style="font-size:.83rem">{{ c.autor_nome ?? '—' }}</td>
+              <td style="font-weight:500">{{ c.obra?.titulo ?? '—' }}</td>
+              <td style="font-size:.83rem">{{ nomesAutoresDaObra(c.obra) }}</td>
               <td>{{ c.data_inicio ? new Date(c.data_inicio).getFullYear() : '—' }}</td>
               <td><span class="badge badge-success">{{ c.percentual_royalty }}%</span></td>
               <td style="font-size:.8rem">
@@ -84,31 +84,32 @@
             </div>
 
             <div class="form-group form-full">
-              <label>Autor (Responsável Financeiro) *</label>
-              <div class="autor-search-wrapper">
+              <label>Obra *</label>
+              <div class="obra-search-wrapper">
                 <input
-                  v-model="buscaAutor"
+                  v-model="buscaObra"
                   type="text"
-                  placeholder="Digite para filtrar autor..."
-                  @input="mostrarDropdown = true"
-                  @focus="mostrarDropdown = true"
-                  @blur="setTimeout(() => mostrarDropdown = false, 200)"
+                  placeholder="Digite para filtrar obra por título ou ISBN..."
+                  @input="mostrarDropdownObra = true"
+                  @focus="mostrarDropdownObra = true"
+                  @blur="setTimeout(() => mostrarDropdownObra = false, 200)"
                   autocomplete="off"
                 >
-                <div v-if="mostrarDropdown && autoresFiltrados.length > 0" class="autor-dropdown">
+                <div v-if="mostrarDropdownObra && obrasFiltradas.length > 0" class="obra-dropdown">
                   <div
-                    v-for="a in autoresFiltrados"
-                    :key="a.id"
-                    class="autor-dropdown-item"
-                    @mousedown.prevent="selecionarAutor(a)"
+                    v-for="o in obrasFiltradas"
+                    :key="obterIdObra(o)"
+                    class="obra-dropdown-item"
+                    @mousedown.prevent="selecionarObra(o)"
                   >
-                    <strong>{{ a.nome }}</strong>
-                    <span class="autor-cpf">{{ a.cpf_cnpj }}</span>
+                    <strong>{{ o.titulo }}</strong>
+                    <span class="obra-isbn">{{ o.isbn }}</span>
                   </div>
                 </div>
               </div>
-              <small v-if="autorSelecionado" class="autor-selecionado-label">
-                <i class="fa-solid fa-check"></i> {{ autorSelecionado.nome }} selecionado
+              <small v-if="obraSelecionada" class="obra-selecionada-label">
+                <i class="fa-solid fa-check"></i> {{ obraSelecionada.titulo }} selecionada —
+                autor(es): {{ nomesAutoresDaObra(obraSelecionada) }}
               </small>
             </div>
 
@@ -129,7 +130,7 @@
 
             <div class="form-group">
               <label>Adiantamento (R$)</label>
-              <input v-model="form.adiantamento" type="text" placeholder="0,00" @input="mascaraMoeda">
+              <input v-model="adiantamentoExibicao" type="text" placeholder="0,00" @input="mascaraMoeda">
             </div>
 
             <div class="form-group">
@@ -165,53 +166,71 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-
-const API = 'http://localhost:8000/api'
+import contratosService from '@/services/contratosService.js'
+import obrasService from '@/services/obrasService.js'
 
 const contratos = ref([])
-const autores = ref([])
+const obras = ref([])
 const carregando = ref(false)
 const salvando = ref(false)
 const modalAberto = ref(false)
 const editando = ref(null)
-const buscaAutor = ref('')
-const mostrarDropdown = ref(false)
-const autorSelecionado = ref(null)
+const buscaObra = ref('')
+const mostrarDropdownObra = ref(false)
+const obraSelecionada = ref(null)
+const adiantamentoExibicao = ref('0,00')
 
 const form = ref({
   numero_contrato: '',
   tipo_contrato: '',
-  percentual_royalty: '10',
-  adiantamento: '0,00',
+  percentual_royalty: 10,
+  adiantamento: 0,
   data_inicio: '',
   data_fim: '',
   status: 1,
-  obras_id_obras: 1,
-  documentos_id_documentos: 1,
+  obras_id_obras: '',
 })
 
-const autoresFiltrados = computed(() => {
-  if (!buscaAutor.value) return autores.value
-  return autores.value.filter(a =>
-    a.nome?.toLowerCase().includes(buscaAutor.value.toLowerCase()) ||
-    a.cpf_cnpj?.includes(buscaAutor.value)
+const obterIdObra = (obra) => {
+  return obra?.id ?? obra?.id_obras
+}
+
+const nomesAutoresDaObra = (obra) => {
+  const autores = obra?.autores ?? []
+
+  if (autores.length === 0) {
+    return 'nenhum autor vinculado'
+  }
+
+  return autores.map((a) => a.nome).join(', ')
+}
+
+const obrasFiltradas = computed(() => {
+  if (!buscaObra.value) return obras.value
+  const termo = buscaObra.value.toLowerCase()
+  return obras.value.filter(o =>
+    o.titulo?.toLowerCase().includes(termo) ||
+    o.isbn?.toLowerCase().includes(termo)
   )
 })
 
 async function carregar() {
   carregando.value = true
   try {
-    const res = await fetch(`${API}/contratos`)
-    contratos.value = await res.json()
-  } catch { }
-  finally { carregando.value = false }
+    contratos.value = await contratosService.listar()
+  } catch {
+    contratos.value = []
+  } finally {
+    carregando.value = false
+  }
 }
 
-async function carregarAutores() {
+async function carregarObras() {
   try {
-    const res = await fetch(`${API}/autores`)
-    autores.value = await res.json()
-  } catch { }
+    obras.value = await obrasService.listar()
+  } catch {
+    obras.value = []
+  }
 }
 
 function gerarNumero() {
@@ -222,50 +241,69 @@ function gerarNumero() {
 
 function abrirModal(contrato = null) {
   editando.value = contrato
-  autorSelecionado.value = null
-  buscaAutor.value = ''
-  form.value = contrato
-    ? { ...contrato }
-    : {
-        numero_contrato: gerarNumero(),
-        tipo_contrato: '', percentual_royalty: '10',
-        adiantamento: '0,00', data_inicio: '', data_fim: '',
-        status: 1, obras_id_obras: 1, documentos_id_documentos: 1
-      }
+  buscaObra.value = ''
+  obraSelecionada.value = null
+  mostrarDropdownObra.value = false
+
+  if (contrato) {
+    const adiantamentoNumero = Number(contrato.adiantamento) || 0
+
+    form.value = {
+      numero_contrato: contrato.numero_contrato,
+      tipo_contrato: contrato.tipo_contrato,
+      percentual_royalty: contrato.percentual_royalty,
+      adiantamento: adiantamentoNumero,
+      data_inicio: contrato.data_inicio,
+      data_fim: contrato.data_fim,
+      status: contrato.status ? 1 : 0,
+      obras_id_obras:
+        contrato.obras_id_obras ??
+        contrato.obra?.id_obras ??
+        '',
+    }
+
+    adiantamentoExibicao.value =
+      adiantamentoNumero.toFixed(2).replace('.', ',')
+
+    const obraVinculada =
+      contrato.obra ??
+      obras.value.find(
+        (o) => obterIdObra(o) === form.value.obras_id_obras
+      )
+
+    if (obraVinculada) {
+      obraSelecionada.value = obraVinculada
+      buscaObra.value = obraVinculada.titulo
+    }
+  } else {
+    form.value = {
+      numero_contrato: gerarNumero(),
+      tipo_contrato: '',
+      percentual_royalty: 10,
+      adiantamento: 0,
+      data_inicio: '',
+      data_fim: '',
+      status: 1,
+      obras_id_obras: '',
+    }
+
+    adiantamentoExibicao.value = '0,00'
+  }
+
   modalAberto.value = true
 }
 
 function fecharModal() {
   modalAberto.value = false
-  mostrarDropdown.value = false
+  mostrarDropdownObra.value = false
   editando.value = null
 }
 
-function selecionarAutor(autor) {
-  autorSelecionado.value = autor
-  buscaAutor.value = autor.nome
-  mostrarDropdown.value = false
-}
-
-async function salvar() {
-  if (!form.value.tipo_contrato || !form.value.data_inicio || !form.value.data_fim)
-    return alert('Preencha todos os campos obrigatórios.')
-  salvando.value = true
-  try {
-    const url = editando.value
-      ? `${API}/contratos/${editando.value.id_contratos}`
-      : `${API}/contratos`
-    const method = editando.value ? 'PUT' : 'POST'
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form.value)
-    })
-    if (!res.ok) throw new Error()
-    await carregar()
-    fecharModal()
-  } catch { alert('Erro ao salvar contrato.') }
-  finally { salvando.value = false }
+function selecionarObra(obra) {
+  obraSelecionada.value = obra
+  form.value.obras_id_obras = obterIdObra(obra)
+  buscaObra.value = obra.titulo
+  mostrarDropdownObra.value = false
 }
 
 function formatarData(data) {
@@ -275,22 +313,65 @@ function formatarData(data) {
 
 function mascaraMoeda(e) {
   let v = e.target.value.replace(/\D/g, '')
-  v = (parseInt(v || 0) / 100).toFixed(2).replace('.', ',')
-  form.value.adiantamento = v
+  const numero = parseInt(v || 0) / 100
+  adiantamentoExibicao.value = numero.toFixed(2).replace('.', ',')
+  form.value.adiantamento = numero
+}
+
+async function salvar() {
+  if (
+    !form.value.obras_id_obras ||
+    !form.value.tipo_contrato ||
+    !form.value.data_inicio ||
+    !form.value.data_fim
+  ) {
+    return alert('Preencha todos os campos obrigatórios.')
+  }
+
+  salvando.value = true
+
+  const payload = {
+    numero_contrato: form.value.numero_contrato,
+    tipo_contrato: form.value.tipo_contrato,
+    percentual_royalty: Number(form.value.percentual_royalty),
+    adiantamento: Number(form.value.adiantamento) || 0,
+    data_inicio: form.value.data_inicio,
+    data_fim: form.value.data_fim,
+    status: Number(form.value.status),
+    obras_id_obras: Number(form.value.obras_id_obras),
+  }
+
+  try {
+    if (editando.value) {
+      await contratosService.atualizar(
+        editando.value.id_contratos,
+        payload
+      )
+    } else {
+      await contratosService.criar(payload)
+    }
+
+    await carregar()
+    fecharModal()
+  } catch {
+    alert('Erro ao salvar contrato.')
+  } finally {
+    salvando.value = false
+  }
 }
 
 onMounted(async () => {
-  await carregarAutores()
+  await carregarObras()
   await carregar()
 })
 </script>
 
 <style scoped>
-.autor-search-wrapper {
+.obra-search-wrapper {
   position: relative;
 }
 
-.autor-dropdown {
+.obra-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
@@ -304,7 +385,7 @@ onMounted(async () => {
   overflow-y: auto;
 }
 
-.autor-dropdown-item {
+.obra-dropdown-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -314,16 +395,16 @@ onMounted(async () => {
   transition: background var(--transition);
 }
 
-.autor-dropdown-item:hover {
+.obra-dropdown-item:hover {
   background: var(--primary-light);
 }
 
-.autor-cpf {
+.obra-isbn {
   color: var(--text-muted);
   font-size: .78rem;
 }
 
-.autor-selecionado-label {
+.obra-selecionada-label {
   color: var(--success);
   font-size: .78rem;
   margin-top: .25rem;
