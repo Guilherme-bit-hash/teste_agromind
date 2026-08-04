@@ -116,6 +116,7 @@ class ObraController extends Controller
         try {
             $obra = DB::transaction(function () use ($request): Obra {
                 $dadosValidados = $request->validated();
+                $dadosValidados['edicao'] = 'Senac';
                 $autores = $dadosValidados['autores'];
 
                 unset($dadosValidados['autores']);
@@ -198,6 +199,7 @@ class ObraController extends Controller
 
         try {
             DB::transaction(function () use ($request, $obra): void {
+                $dadosValidados = $request->validated();
                 $dadosValidados = $request->validated();
                 $autoresForamInformados = array_key_exists(
                     'autores',

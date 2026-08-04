@@ -19,7 +19,8 @@
         <div class="filter-chips">
           <span class="filter-chip" :class="{ active: filtro === 'todos' }" @click="filtro = 'todos'">Todos</span>
           <span class="filter-chip" :class="{ active: filtro === 'ativos' }" @click="filtro = 'ativos'">Ativos</span>
-          <span class="filter-chip" :class="{ active: filtro === 'inativos' }" @click="filtro = 'inativos'">Inativos</span>
+          <span class="filter-chip" :class="{ active: filtro === 'inativos' }"
+            @click="filtro = 'inativos'">Inativos</span>
         </div>
       </div>
     </div>
@@ -29,8 +30,15 @@
         <table>
           <thead>
             <tr>
-              <th>Nome</th><th>CPF/CNPJ</th><th>Banco</th><th>Agência/Conta</th>
-              <th>Obras</th><th>Saldo Retido</th><th>Consentimento</th><th>Status</th><th>Ações</th>
+              <th>Nome</th>
+              <th>CPF/CNPJ</th>
+              <th>Banco</th>
+              <th>Agência/Conta</th>
+              <th>Obras</th>
+              <th>Saldo Retido</th>
+              <th>Consentimento</th>
+              <th>Status</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -38,7 +46,8 @@
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
             <tr v-else-if="autoresFiltrados.length === 0">
-              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum autor encontrado.</td>
+              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum autor encontrado.
+              </td>
             </tr>
             <tr v-for="autor in autoresFiltrados" :key="autor.id_autores">
               <td>
@@ -53,7 +62,9 @@
               <td style="font-size:.83rem">{{ autor.cpf_cnpj }}</td>
               <td style="font-size:.83rem">{{ autor.banco }}</td>
               <td style="font-size:.83rem">{{ autor.agencia }} / {{ autor.conta }}</td>
-              <td><span class="badge badge-primary">{{ autor.obras_count ?? 0 }}</span></td>
+              <td><span class="obras-count">
+                  {{ autor.obras_count ?? 0 }}
+                </span></td>
               <td class="text-money">R$ {{ autor.saldo_retido ?? '0,00' }}</td>
               <td><span class="badge badge-success">Dado</span></td>
               <td>
@@ -70,8 +81,8 @@
                     @click="$router.push({ name: 'obras', query: { autor: autor.id_autores } })">
                     <i class="fa-solid fa-book"></i>
                   </button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Excluir"
-                    style="color:var(--danger)" @click="excluir(autor)">
+                  <button class="btn btn-outline btn-sm btn-icon" title="Excluir" style="color:var(--danger)"
+                    @click="excluir(autor)">
                     <i class="fa-solid fa-trash"></i>
                   </button>
                 </div>
@@ -109,8 +120,8 @@
             </div>
             <div class="form-group">
               <label>CPF/CNPJ *</label>
-              <input v-model="form.cpf_cnpj" type="text" placeholder="000.000.000-00"
-                @input="mascaraCpfCnpj" maxlength="18">
+              <input v-model="form.cpf_cnpj" type="text" placeholder="000.000.000-00" @input="mascaraCpfCnpj"
+                maxlength="18">
             </div>
             <div class="form-group">
               <label>E-mail *</label>
@@ -118,8 +129,8 @@
             </div>
             <div class="form-group">
               <label>Telefone</label>
-              <input v-model="form.telefone" type="text" placeholder="(00) 00000-0000"
-                @input="mascaraTelefone" maxlength="15">
+              <input v-model="form.telefone" type="text" placeholder="(00) 00000-0000" @input="mascaraTelefone"
+                maxlength="15">
             </div>
             <div class="form-group">
               <label>Status *</label>
@@ -142,8 +153,7 @@
             </div>
             <div class="form-group">
               <label>Estado (UF)</label>
-              <input v-model="form.estado" type="text" placeholder="UF" maxlength="2"
-                style="text-transform:uppercase">
+              <input v-model="form.estado" type="text" placeholder="UF" maxlength="2" style="text-transform:uppercase">
             </div>
           </div>
 
@@ -155,11 +165,13 @@
             </div>
             <div class="form-group">
               <label>Agência</label>
-              <input v-model="form.agencia" type="text" placeholder="0000">
+              <input v-model="form.agencia" type="text" inputmode="numeric" placeholder="0000-0" maxlength="6"
+                @input="mascaraAgencia" />
             </div>
             <div class="form-group">
               <label>Conta</label>
-              <input v-model="form.conta" type="text" placeholder="00000-0">
+              <input v-model="form.conta" type="text" inputmode="numeric" placeholder="00000-0" maxlength="13"
+                @input="mascaraConta" />
             </div>
             <div class="form-group">
               <label>PIX</label>
@@ -225,7 +237,16 @@ async function carregar() {
 
 function abrirModal(autor = null) {
   editando.value = autor
-  form.value = autor ? { ...autor } : formVazio()
+
+  form.value = autor
+    ? {
+      ...formVazio(),
+      ...autor,
+      agencia: formatarAgencia(autor.agencia),
+      conta: formatarConta(autor.conta),
+    }
+    : formVazio()
+
   modalAberto.value = true
 }
 
@@ -281,13 +302,13 @@ function mascaraCpfCnpj(e) {
   let v = e.target.value.replace(/\D/g, '')
   if (v.length <= 11) {
     v = v.replace(/(\d{3})(\d)/, '$1.$2')
-         .replace(/(\d{3})(\d)/, '$1.$2')
-         .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
   } else {
     v = v.replace(/^(\d{2})(\d)/, '$1.$2')
-         .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-         .replace(/\.(\d{3})(\d)/, '.$1/$2')
-         .replace(/(\d{4})(\d)/, '$1-$2')
+      .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/\.(\d{3})(\d)/, '.$1/$2')
+      .replace(/(\d{4})(\d)/, '$1-$2')
   }
   form.value.cpf_cnpj = v
 }
@@ -297,6 +318,58 @@ function mascaraTelefone(e) {
   v = v.replace(/^(\d{2})(\d)/, '($1) $2')
   v = v.replace(/(\d{5})(\d{1,4})$/, '$1-$2')
   form.value.telefone = v
+}
+
+function mascaraAgencia(event) {
+  let numeros = event.target.value
+    .replace(/\D/g, '')
+    .slice(0, 5)
+
+  if (numeros.length > 4) {
+    numeros = numeros.replace(
+      /(\d{4})(\d)/,
+      '$1-$2',
+    )
+  }
+
+  form.value.agencia = numeros
+}
+
+function mascaraConta(event) {
+  let numeros = event.target.value
+    .replace(/\D/g, '')
+    .slice(0, 12)
+
+  if (numeros.length > 1) {
+    numeros = numeros.replace(
+      /(\d+)(\d)$/,
+      '$1-$2',
+    )
+  }
+
+  form.value.conta = numeros
+}
+
+function formatarAgencia(valor) {
+  const numeros = String(valor ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 5)
+
+  return numeros.replace(
+    /(\d{4})(\d)/,
+    '$1-$2',
+  )
+}
+
+function formatarConta(valor) {
+  const numeros = String(valor ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 12)
+
+  return numeros.replace(
+    /(\d+)(\d)$/,
+    '$1-$2',
+  )
 }
 
 onMounted(carregar)

@@ -14,7 +14,10 @@ class AutorController extends Controller
      */
     public function index()
     {
-        $autores = Autor::all();
+        $autores = Autor::withCount('obras')
+            ->orderBy('nome')
+            ->get();
+
         return response()->json($autores);
     }
 
@@ -42,7 +45,7 @@ class AutorController extends Controller
     {
         $autor = Autor::find($id);
 
-        if (!$autor){
+        if (!$autor) {
             return response()->json(['mensagem' => 'Autor não encontrado'], 404);
         }
 
@@ -63,8 +66,8 @@ class AutorController extends Controller
     public function update(UpdateAutorRequest $request, string $id)
     {
         $autor = Autor::find($id);
-        
-        if(!$autor){
+
+        if (!$autor) {
             return response()->json(['mensagem' => 'Autor não encontrado'], 404);
         }
 
@@ -79,7 +82,7 @@ class AutorController extends Controller
     {
         $autor = Autor::find($id);
 
-        if (!$autor){
+        if (!$autor) {
             return response()->json(['mensagem' => 'Autor não encontrado'], 404);
         }
 

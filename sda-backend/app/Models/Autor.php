@@ -42,22 +42,16 @@ class Autor extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function obras(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            Obra::class,
-            'obras_autores',
-            'autores_id_autores',
-            'obras_id_obras',
-            'id_autores',
-            'id_obras'
-        )
-        ->withPivot([
-            'id_obras_autores',
-            'percentual_participacao',
-        ])
-        ->withTimestamps();
-    }
+   public function obras()
+{
+    return $this->belongsToMany(
+        Obra::class,
+        'obras_autores',
+        'autores_id_autores',
+        'obras_id_obras'
+    )->withPivot('percentual_participacao')
+     ->withTimestamps();
+}
 
     public function royalties(): HasMany
     {
