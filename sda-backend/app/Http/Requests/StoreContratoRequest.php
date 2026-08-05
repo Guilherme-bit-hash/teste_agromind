@@ -12,7 +12,7 @@ class StoreContratoRequest extends FormRequest
         return true;
     }
 
-   public function rules(): array
+    public function rules(): array
     {
         $contratoId = $this->route('contrato');
 
@@ -21,8 +21,17 @@ class StoreContratoRequest extends FormRequest
             'tipo_contrato' => 'sometimes|required|string|max:255',
             'percentual_royalty' => 'sometimes|required|numeric|min:0|max:100',
             'adiantamento' => 'sometimes|required|numeric|min:0',
-            'data_inicio' => 'sometimes|required|date',
-            'data_fim' => 'sometimes|required|date',
+            'data_inicio' => [
+                'sometimes',
+                'required',
+                'date_format:Y-m-d',
+            ],
+            'data_fim' => [
+                'sometimes',
+                'required',
+                'date_format:Y-m-d',
+                'after_or_equal:data_inicio',
+            ],
             'status' => 'sometimes|required|boolean',
             'obras_id_obras' => 'sometimes|required|integer|exists:obras,id_obras',
             'documentos_id_documentos' => 'sometimes|nullable|integer|exists:documentos,id_documentos',
@@ -43,6 +52,14 @@ class StoreContratoRequest extends FormRequest
             'unique' => 'O campo :attribute já está em uso.',
             'min' => 'O campo :attribute deve ter no mínimo :min caracteres.',
             'max' => 'O campo :attribute não pode exceder :max caracteres.',
+            'data_inicio.date_format' =>
+            'A data de início deve estar no formato válido.',
+
+            'data_fim.date_format' =>
+            'A data de encerramento deve estar no formato válido.',
+
+            'data_fim.after_or_equal' =>
+            'A data de encerramento não pode ser anterior à data de início.',
         ];
     }
 }

@@ -11,7 +11,7 @@ Route::get(
     '/contratos/{contrato}/visualizar-pdf',
     function (Contrato $contrato) {
         $contrato->load([
-            'obra.autor',
+            'obra.autores',
         ]);
 
         return view('contratos.pdf', [

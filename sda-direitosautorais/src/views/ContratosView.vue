@@ -12,7 +12,8 @@
 
     <div class="alert alert-info mb-3">
       <i class="fa-solid fa-circle-info"></i>
-      <div><strong>Regra Padrão:</strong> 10% sobre o valor de venda. Caso haja um valor diferente em contrato, prevalece o valor contratual. Após criação, o contrato pode ser enviado ao SEI para assinatura do autor.</div>
+      <div><strong>Regra Padrão:</strong> 10% sobre o valor de venda. Caso haja um valor diferente em contrato,
+        prevalece o valor contratual. Após criação, o contrato pode ser enviado ao SEI para assinatura do autor.</div>
     </div>
 
     <div class="card">
@@ -20,8 +21,15 @@
         <table>
           <thead>
             <tr>
-              <th>Cód.</th><th>Obra</th><th>Autor (Resp. Financeiro)</th><th>Ano</th>
-              <th>Percentual</th><th>Vigência</th><th>Status</th><th>SEI</th><th>Ações</th>
+              <th>Cód.</th>
+              <th>Obra</th>
+              <th>Autor (Resp. Financeiro)</th>
+              <th>Ano</th>
+              <th>Percentual</th>
+              <th>Vigência</th>
+              <th>Status</th>
+              <th>SEI</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -29,13 +37,14 @@
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
             <tr v-else-if="contratos.length === 0">
-              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum contrato encontrado.</td>
+              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum contrato encontrado.
+              </td>
             </tr>
             <tr v-for="c in contratos" :key="c.id_contratos">
               <td style="font-family:monospace;font-size:.8rem">{{ c.numero_contrato }}</td>
               <td style="font-weight:500">{{ c.obra?.titulo ?? '—' }}</td>
               <td style="font-size:.83rem">{{ nomesAutoresDaObra(c.obra) }}</td>
-              <td>{{ c.data_inicio ? new Date(c.data_inicio).getFullYear() : '—' }}</td>
+              <td>{{ normalizarData(c.data_inicio)?.substring(0, 4) || '—' }}</td>
               <td><span class="badge badge-success">{{ c.percentual_royalty }}%</span></td>
               <td style="font-size:.8rem">
                 {{ formatarData(c.data_inicio) }}
@@ -50,9 +59,13 @@
               <td><span class="badge badge-warning"><i class="fa-solid fa-clock"></i> enviado</span></td>
               <td>
                 <div style="display:flex;gap:.3rem">
-                  <button class="btn btn-outline btn-sm btn-icon" title="Visualizar PDF"><i class="fa-solid fa-file-pdf"></i></button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI"><i class="fa-solid fa-paper-plane"></i></button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo"><i class="fa-solid fa-file-circle-plus"></i></button>
+                  <button class="btn btn-outline btn-sm btn-icon" title="Visualizar PDF" @click="visualizarPdf(c)">
+                    <i class="fa-solid fa-file-pdf"></i>
+                  </button>
+                  <button class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI"><i
+                      class="fa-solid fa-paper-plane"></i></button>
+                  <button class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo"><i
+                      class="fa-solid fa-file-circle-plus"></i></button>
                   <button class="btn btn-outline btn-sm btn-icon" title="Editar" @click="abrirModal(c)">
                     <i class="fa-solid fa-pen"></i>
                   </button>
@@ -86,22 +99,12 @@
             <div class="form-group form-full">
               <label>Obra *</label>
               <div class="obra-search-wrapper">
-                <input
-                  v-model="buscaObra"
-                  type="text"
-                  placeholder="Digite para filtrar obra por título ou ISBN..."
-                  @input="mostrarDropdownObra = true"
-                  @focus="mostrarDropdownObra = true"
-                  @blur="setTimeout(() => mostrarDropdownObra = false, 200)"
-                  autocomplete="off"
-                >
+                <input v-model="buscaObra" type="text" placeholder="Digite para filtrar obra por título ou ISBN..."
+                  @input="mostrarDropdownObra = true" @focus="mostrarDropdownObra = true"
+                  @blur="setTimeout(() => mostrarDropdownObra = false, 200)" autocomplete="off">
                 <div v-if="mostrarDropdownObra && obrasFiltradas.length > 0" class="obra-dropdown">
-                  <div
-                    v-for="o in obrasFiltradas"
-                    :key="obterIdObra(o)"
-                    class="obra-dropdown-item"
-                    @mousedown.prevent="selecionarObra(o)"
-                  >
+                  <div v-for="o in obrasFiltradas" :key="obterIdObra(o)" class="obra-dropdown-item"
+                    @mousedown.prevent="selecionarObra(o)">
                     <strong>{{ o.titulo }}</strong>
                     <span class="obra-isbn">{{ o.isbn }}</span>
                   </div>
@@ -143,12 +146,19 @@
 
             <div class="form-group">
               <label>Data de Início *</label>
-              <input v-model="form.data_inicio" type="date">
+              <input v-model="form.data_inicio" type="date" :max="form.data_fim || undefined">
             </div>
 
             <div class="form-group">
               <label>Data de Fim *</label>
-              <input v-model="form.data_fim" type="date">
+              <input v-model="form.data_fim" type="date" :min="form.data_inicio || undefined">
+              <small v-if="
+                form.data_inicio &&
+                form.data_fim &&
+                form.data_fim < form.data_inicio
+              " class="form-error">
+                A data de encerramento não pode ser anterior à data de início.
+              </small>
             </div>
 
           </div>
@@ -171,13 +181,17 @@ import obrasService from '@/services/obrasService.js'
 
 const contratos = ref([])
 const obras = ref([])
+
 const carregando = ref(false)
 const salvando = ref(false)
 const modalAberto = ref(false)
+
 const editando = ref(null)
+
 const buscaObra = ref('')
 const mostrarDropdownObra = ref(false)
 const obraSelecionada = ref(null)
+
 const adiantamentoExibicao = ref('0,00')
 
 const form = ref({
@@ -202,23 +216,36 @@ const nomesAutoresDaObra = (obra) => {
     return 'nenhum autor vinculado'
   }
 
-  return autores.map((a) => a.nome).join(', ')
+  return autores
+    .map((autor) => autor.nome)
+    .join(', ')
 }
 
 const obrasFiltradas = computed(() => {
-  if (!buscaObra.value) return obras.value
-  const termo = buscaObra.value.toLowerCase()
-  return obras.value.filter(o =>
-    o.titulo?.toLowerCase().includes(termo) ||
-    o.isbn?.toLowerCase().includes(termo)
-  )
+  if (!buscaObra.value) {
+    return obras.value
+  }
+
+  const termo = buscaObra.value.toLowerCase().trim()
+
+  return obras.value.filter((obra) => {
+    const titulo = obra.titulo?.toLowerCase() ?? ''
+    const isbn = obra.isbn?.toLowerCase() ?? ''
+
+    return (
+      titulo.includes(termo) ||
+      isbn.includes(termo)
+    )
+  })
 })
 
 async function carregar() {
   carregando.value = true
+
   try {
     contratos.value = await contratosService.listar()
-  } catch {
+  } catch (erro) {
+    console.error('Erro ao carregar contratos:', erro)
     contratos.value = []
   } finally {
     carregando.value = false
@@ -228,15 +255,43 @@ async function carregar() {
 async function carregarObras() {
   try {
     obras.value = await obrasService.listar()
-  } catch {
+  } catch (erro) {
+    console.error('Erro ao carregar obras:', erro)
     obras.value = []
   }
 }
 
 function gerarNumero() {
   const ano = new Date().getFullYear()
-  const seq = String(contratos.value.length + 1).padStart(3, '0')
-  return `C${seq}/${ano}`
+  const sequencia = String(
+    contratos.value.length + 1
+  ).padStart(3, '0')
+
+  return `C${sequencia}/${ano}`
+}
+
+function normalizarData(data) {
+  if (!data) {
+    return ''
+  }
+
+  const valor = String(data).substring(0, 10)
+
+  return /^\d{4}-\d{2}-\d{2}$/.test(valor)
+    ? valor
+    : ''
+}
+
+function formatarData(data) {
+  const dataNormalizada = normalizarData(data)
+
+  if (!dataNormalizada) {
+    return '—'
+  }
+
+  const [ano, mes, dia] = dataNormalizada.split('-')
+
+  return `${dia}/${mes}/${ano}`
 }
 
 function abrirModal(contrato = null) {
@@ -246,34 +301,51 @@ function abrirModal(contrato = null) {
   mostrarDropdownObra.value = false
 
   if (contrato) {
-    const adiantamentoNumero = Number(contrato.adiantamento) || 0
+    const adiantamentoNumero =
+      Number(contrato.adiantamento) || 0
+
+    const idObra =
+      contrato.obras_id_obras ??
+      contrato.obra?.id_obras ??
+      contrato.obra?.id ??
+      ''
 
     form.value = {
-      numero_contrato: contrato.numero_contrato,
-      tipo_contrato: contrato.tipo_contrato,
-      percentual_royalty: contrato.percentual_royalty,
-      adiantamento: adiantamentoNumero,
-      data_inicio: contrato.data_inicio,
-      data_fim: contrato.data_fim,
-      status: contrato.status ? 1 : 0,
+      numero_contrato:
+        contrato.numero_contrato ?? '',
+      tipo_contrato:
+        contrato.tipo_contrato ?? '',
+      percentual_royalty:
+        Number(contrato.percentual_royalty) || 0,
+      adiantamento:
+        adiantamentoNumero,
+      data_inicio:
+        normalizarData(contrato.data_inicio),
+      data_fim:
+        normalizarData(contrato.data_fim),
+      status:
+        contrato.status ? 1 : 0,
       obras_id_obras:
-        contrato.obras_id_obras ??
-        contrato.obra?.id_obras ??
-        '',
+        idObra,
     }
 
     adiantamentoExibicao.value =
-      adiantamentoNumero.toFixed(2).replace('.', ',')
+      adiantamentoNumero
+        .toFixed(2)
+        .replace('.', ',')
 
     const obraVinculada =
       contrato.obra ??
       obras.value.find(
-        (o) => obterIdObra(o) === form.value.obras_id_obras
+        (obra) =>
+          String(obterIdObra(obra)) ===
+          String(idObra)
       )
 
     if (obraVinculada) {
       obraSelecionada.value = obraVinculada
-      buscaObra.value = obraVinculada.titulo
+      buscaObra.value =
+        obraVinculada.titulo ?? ''
     }
   } else {
     form.value = {
@@ -296,25 +368,31 @@ function abrirModal(contrato = null) {
 function fecharModal() {
   modalAberto.value = false
   mostrarDropdownObra.value = false
+  obraSelecionada.value = null
+  buscaObra.value = ''
   editando.value = null
 }
 
 function selecionarObra(obra) {
   obraSelecionada.value = obra
-  form.value.obras_id_obras = obterIdObra(obra)
-  buscaObra.value = obra.titulo
+  form.value.obras_id_obras =
+    obterIdObra(obra)
+  buscaObra.value = obra.titulo ?? ''
   mostrarDropdownObra.value = false
 }
 
-function formatarData(data) {
-  if (!data) return '—'
-  return new Date(data + 'T00:00:00').toLocaleDateString('pt-BR')
-}
+function mascaraMoeda(evento) {
+  const valorSomenteNumeros =
+    evento.target.value.replace(/\D/g, '')
 
-function mascaraMoeda(e) {
-  let v = e.target.value.replace(/\D/g, '')
-  const numero = parseInt(v || 0) / 100
-  adiantamentoExibicao.value = numero.toFixed(2).replace('.', ',')
+  const numero =
+    parseInt(valorSomenteNumeros || '0', 10) / 100
+
+  adiantamentoExibicao.value =
+    numero
+      .toFixed(2)
+      .replace('.', ',')
+
   form.value.adiantamento = numero
 }
 
@@ -325,20 +403,48 @@ async function salvar() {
     !form.value.data_inicio ||
     !form.value.data_fim
   ) {
-    return alert('Preencha todos os campos obrigatórios.')
+    return alert(
+      'Preencha todos os campos obrigatórios.'
+    )
+  }
+
+  const dataInicio =
+    normalizarData(form.value.data_inicio)
+
+  const dataFim =
+    normalizarData(form.value.data_fim)
+
+  if (!dataInicio || !dataFim) {
+    return alert(
+      'Informe datas válidas para o contrato.'
+    )
+  }
+
+  if (dataFim < dataInicio) {
+    return alert(
+      'A data de encerramento não pode ser anterior à data de início.'
+    )
   }
 
   salvando.value = true
 
   const payload = {
-    numero_contrato: form.value.numero_contrato,
-    tipo_contrato: form.value.tipo_contrato,
-    percentual_royalty: Number(form.value.percentual_royalty),
-    adiantamento: Number(form.value.adiantamento) || 0,
-    data_inicio: form.value.data_inicio,
-    data_fim: form.value.data_fim,
-    status: Number(form.value.status),
-    obras_id_obras: Number(form.value.obras_id_obras),
+    numero_contrato:
+      form.value.numero_contrato,
+    tipo_contrato:
+      form.value.tipo_contrato,
+    percentual_royalty:
+      Number(form.value.percentual_royalty),
+    adiantamento:
+      Number(form.value.adiantamento) || 0,
+    data_inicio:
+      dataInicio,
+    data_fim:
+      dataFim,
+    status:
+      Number(form.value.status),
+    obras_id_obras:
+      Number(form.value.obras_id_obras),
   }
 
   try {
@@ -353,11 +459,81 @@ async function salvar() {
 
     await carregar()
     fecharModal()
-  } catch {
-    alert('Erro ao salvar contrato.')
+  } catch (erro) {
+    console.error(
+      'Erro ao salvar contrato:',
+      erro
+    )
+
+    const erros =
+      erro.response?.data?.errors
+
+    if (erros) {
+      const primeiraMensagem =
+        Object.values(erros)?.[0]?.[0]
+
+      return alert(
+        primeiraMensagem ||
+        'Verifique os dados informados.'
+      )
+    }
+
+    alert(
+      erro.response?.data?.mensagem ||
+      erro.response?.data?.message ||
+      'Erro ao salvar contrato.'
+    )
   } finally {
     salvando.value = false
   }
+}
+
+async function visualizarPdf(contrato) {
+  try {
+    const resultado =
+      await contratosService.obterPdf(
+        contrato.id_contratos
+      )
+
+    const url =
+      resultado?.url ??
+      resultado?.data?.url
+
+    if (!url) {
+      return alert(
+        'O PDF deste contrato não está disponível.'
+      )
+    }
+
+    window.open(
+      url,
+      '_blank',
+      'noopener,noreferrer'
+    )
+  } catch (erro) {
+    console.error(
+      'Erro ao abrir PDF:',
+      erro
+    )
+
+    alert(
+      erro.response?.data?.mensagem ||
+      erro.response?.data?.message ||
+      'Não foi possível visualizar o PDF do contrato.'
+    )
+  }
+}
+
+function informarSeiIndisponivel() {
+  alert(
+    'A integração com o SEI ainda não foi configurada.'
+  )
+}
+
+function informarAditivoIndisponivel() {
+  alert(
+    'O módulo de aditivos ainda não foi implementado.'
+  )
 }
 
 onMounted(async () => {
