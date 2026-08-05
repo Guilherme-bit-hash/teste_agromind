@@ -13,8 +13,6 @@ return new class extends Migration
             $table->renameColumn('usuarios_id_usuarios', 'user_id');
         });
 
-        // Garante que a coluna aceite NULL antes de criar a FK com
-        // nullOnDelete() — ela pode ter vindo NOT NULL da criação original.
         Schema::table('apuracoes', function (Blueprint $table) {
             $table->unsignedBigInteger('user_id')->nullable()->change();
         });

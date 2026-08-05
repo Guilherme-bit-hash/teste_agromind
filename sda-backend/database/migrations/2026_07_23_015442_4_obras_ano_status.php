@@ -3,17 +3,11 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Parte 4/7 da antiga migration monolítica
- * `2026_07_23_015442_atualizar_modelagem_principal_do_sda`.
- *
- * Seção original: "4. Obras: ano e status".
- */
 return new class extends Migration
 {
     public function up(): void
     {
-        // Limpa anos incompatíveis antes da conversão para YEAR.
+       
         DB::statement(
             "UPDATE obras
              SET ano_publicacao = NULL
@@ -29,7 +23,6 @@ return new class extends Migration
              MODIFY ano_publicacao YEAR NULL'
         );
 
-        // Normaliza os status já existentes antes de aplicar o ENUM.
         DB::statement(
             "UPDATE obras
              SET status = CASE

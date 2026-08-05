@@ -6,11 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Adiciona à tabela `users` os campos que hoje só existem em `usuarios`
-     * (que está sendo descontinuada). A partir desta migration, `users` é
-     * a única tabela de usuário do sistema.
-     */
+   
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {

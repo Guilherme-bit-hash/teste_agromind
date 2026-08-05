@@ -5,21 +5,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Parte 7/7 da antiga migration monolítica
- * `2026_07_23_015442_atualizar_modelagem_principal_do_sda`.
- *
- * Seção original: "7. Contratos".
- *
- * Normaliza `percentual_royalty` e `adiantamento` (que vinham como
- * texto, às vezes com vírgula decimal) para tipos numéricos, e
- * torna `documentos_id_documentos` opcional.
- */
 return new class extends Migration
 {
     public function up(): void
     {
-        // Converte vírgulas decimais para pontos.
+ 
         DB::statement(
             "UPDATE contratos
              SET percentual_royalty =
