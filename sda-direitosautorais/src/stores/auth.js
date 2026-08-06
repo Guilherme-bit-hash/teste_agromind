@@ -31,7 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
     carregando.value = true
     erro.value = null
     try {
-      const { data } = await api.post('/login', { email, password })
+      const { data } = await api.post(`/login`, { login: email, password })
       salvarSessao(data)
       return data.user.role
     } catch (e) {
