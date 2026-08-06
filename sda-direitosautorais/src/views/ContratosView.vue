@@ -59,14 +59,22 @@
               <td><span class="badge badge-warning"><i class="fa-solid fa-clock"></i> enviado</span></td>
               <td>
                 <div style="display:flex;gap:.3rem">
-                  <button class="btn btn-outline btn-sm btn-icon" title="Visualizar PDF" @click="visualizarPdf(c)">
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar PDF"
+                    @click="visualizarPdf(c)">
                     <i class="fa-solid fa-file-pdf"></i>
                   </button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI"><i
-                      class="fa-solid fa-paper-plane"></i></button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo"><i
-                      class="fa-solid fa-file-circle-plus"></i></button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Editar" @click="abrirModal(c)">
+
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI"
+                    @click="informarSeiIndisponivel">
+                    <i class="fa-solid fa-paper-plane"></i>
+                  </button>
+
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo"
+                    @click="informarAditivoIndisponivel">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                  </button>
+
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Editar" @click="abrirModal(c)">
                     <i class="fa-solid fa-pen"></i>
                   </button>
                 </div>
@@ -78,15 +86,23 @@
     </div>
 
     <!-- Modal -->
-    <div v-if="modalAberto" class="modal-backdrop" @click.self="fecharModal">
+    <div v-if="modalAberto" class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
           <h3>{{ editando ? 'Editar Contrato' : 'Novo Contrato' }}</h3>
-          <button class="modal-close-btn" @click="fecharModal">
+          <button type="button" class="modal-close-btn" @click="fecharModal">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
         <div class="modal-body">
+          <div v-if="erroModal" class="modal-error" role="alert">
+            <span>{{ erroModal }}</span>
+
+            <button type="button" class="modal-error-close" aria-label="Fechar mensagem" @click="erroModal = ''">
+              ×
+            </button>
+          </div>
+
           <div class="form-grid">
 
             <div class="form-group form-full">
@@ -164,7 +180,9 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="fecharModal">Cancelar</button>
+          <button type="button" class="btn btn-outline" @click="fecharModal">
+            Cancelar
+          </button>
           <button class="btn btn-primary" @click="salvar" :disabled="salvando">
             {{ salvando ? 'Salvando...' : 'Salvar' }}
           </button>
@@ -185,6 +203,7 @@ const obras = ref([])
 const carregando = ref(false)
 const salvando = ref(false)
 const modalAberto = ref(false)
+const erroModal = ref('')
 
 const editando = ref(null)
 
@@ -295,6 +314,7 @@ function formatarData(data) {
 }
 
 function abrirModal(contrato = null) {
+  erroModal.value = ''
   editando.value = contrato
   buscaObra.value = ''
   obraSelecionada.value = null
@@ -371,6 +391,7 @@ function fecharModal() {
   obraSelecionada.value = null
   buscaObra.value = ''
   editando.value = null
+  erroModal.value = ''
 }
 
 function selecionarObra(obra) {
@@ -397,15 +418,18 @@ function mascaraMoeda(evento) {
 }
 
 async function salvar() {
+  erroModal.value = ''
+
   if (
     !form.value.obras_id_obras ||
     !form.value.tipo_contrato ||
     !form.value.data_inicio ||
     !form.value.data_fim
   ) {
-    return alert(
+    erroModal.value =
       'Preencha todos os campos obrigatórios.'
-    )
+
+    return
   }
 
   const dataInicio =
@@ -415,15 +439,17 @@ async function salvar() {
     normalizarData(form.value.data_fim)
 
   if (!dataInicio || !dataFim) {
-    return alert(
+    erroModal.value =
       'Informe datas válidas para o contrato.'
-    )
+
+    return
   }
 
   if (dataFim < dataInicio) {
-    return alert(
+    erroModal.value =
       'A data de encerramento não pode ser anterior à data de início.'
-    )
+
+    return
   }
 
   salvando.value = true
@@ -431,18 +457,25 @@ async function salvar() {
   const payload = {
     numero_contrato:
       form.value.numero_contrato,
+
     tipo_contrato:
       form.value.tipo_contrato,
+
     percentual_royalty:
       Number(form.value.percentual_royalty),
+
     adiantamento:
       Number(form.value.adiantamento) || 0,
+
     data_inicio:
       dataInicio,
+
     data_fim:
       dataFim,
+
     status:
       Number(form.value.status),
+
     obras_id_obras:
       Number(form.value.obras_id_obras),
   }
@@ -451,7 +484,7 @@ async function salvar() {
     if (editando.value) {
       await contratosService.atualizar(
         editando.value.id_contratos,
-        payload
+        payload,
       )
     } else {
       await contratosService.criar(payload)
@@ -462,27 +495,32 @@ async function salvar() {
   } catch (erro) {
     console.error(
       'Erro ao salvar contrato:',
-      erro
+      erro,
     )
 
-    const erros =
+    const errosValidacao =
       erro.response?.data?.errors
 
-    if (erros) {
-      const primeiraMensagem =
-        Object.values(erros)?.[0]?.[0]
+    if (
+      errosValidacao &&
+      typeof errosValidacao === 'object'
+    ) {
+      const mensagens =
+        Object.values(errosValidacao)
+          .flat()
+          .filter(Boolean)
 
-      return alert(
-        primeiraMensagem ||
+      erroModal.value =
+        mensagens.join(' ') ||
         'Verifique os dados informados.'
-      )
+
+      return
     }
 
-    alert(
+    erroModal.value =
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Erro ao salvar contrato.'
-    )
   } finally {
     salvando.value = false
   }
@@ -526,16 +564,15 @@ async function visualizarPdf(contrato) {
 
 function informarSeiIndisponivel() {
   alert(
-    'A integração com o SEI ainda não foi configurada.'
+    'A integração com o SEI ainda não foi configurada. O contrato não foi enviado.',
   )
 }
 
 function informarAditivoIndisponivel() {
   alert(
-    'O módulo de aditivos ainda não foi implementado.'
+    'O módulo de aditivos ainda não foi implementado.',
   )
 }
-
 onMounted(async () => {
   await carregarObras()
   await carregar()

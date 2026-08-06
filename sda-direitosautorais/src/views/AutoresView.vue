@@ -94,15 +94,22 @@
     </div>
 
     <!-- Modal -->
-    <div v-if="modalAberto" class="modal-backdrop" @click.self="fecharModal">
+    <div v-if="modalAberto" class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
           <h3>{{ editando ? 'Editar Autor' : 'Novo Autor' }}</h3>
-          <button class="modal-close-btn" @click="fecharModal">
+          <button type="button" class="modal-close-btn" @click="fecharModal">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
         <div class="modal-body">
+          <div v-if="erroModal" class="modal-error" role="alert">
+            <span>{{ erroModal }}</span>
+
+            <button type="button" class="modal-error-close" aria-label="Fechar mensagem" @click="erroModal = ''">
+              ×
+            </button>
+          </div>
 
           <div class="form-section-title">Dados Pessoais</div>
           <div class="form-grid">
@@ -181,8 +188,10 @@
 
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="fecharModal">Cancelar</button>
-          <button class="btn btn-primary" @click="salvar" :disabled="salvando">
+          <button type="button" class="btn btn-outline" @click="fecharModal">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" @click="salvar" :disabled="salvando">
             {{ salvando ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
@@ -204,6 +213,7 @@ const salvando = ref(false)
 const busca = ref('')
 const filtro = ref('todos')
 const modalAberto = ref(false)
+const erroModal = ref('')
 const editando = ref(null)
 
 const formVazio = () => ({
@@ -236,6 +246,7 @@ async function carregar() {
 }
 
 function abrirModal(autor = null) {
+  erroModal.value = ''
   editando.value = autor
 
   form.value = autor
@@ -249,37 +260,85 @@ function abrirModal(autor = null) {
 
   modalAberto.value = true
 }
-
 function fecharModal() {
   modalAberto.value = false
   editando.value = null
+  erroModal.value = ''
 }
 
 async function salvar() {
+  erroModal.value = ''
+
+  if (
+    !form.value.nome ||
+    !form.value.tipo_pessoa ||
+    !form.value.cpf_cnpj ||
+    !form.value.email
+  ) {
+    erroModal.value =
+      'Preencha todos os campos obrigatórios.'
+
+    return
+  }
+
   salvando.value = true
+
   try {
     const url = editando.value
       ? `${API}/autores/${editando.value.id_autores}`
       : `${API}/autores`
-    const method = editando.value ? 'PUT' : 'POST'
+
+    const method = editando.value
+      ? 'PUT'
+      : 'POST'
+
     const res = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(form.value)
+
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+
+      body: JSON.stringify(form.value),
     })
+
     const data = await res.json()
+
     if (!res.ok) {
-      if (data.errors) {
-        alert(Object.values(data.errors).flat().join('\n'))
+      if (
+        data.errors &&
+        typeof data.errors === 'object'
+      ) {
+        const mensagens = Object.values(data.errors)
+          .flat()
+          .filter(Boolean)
+
+        erroModal.value =
+          mensagens.join(' ') ||
+          'Verifique os dados informados.'
       } else {
-        alert(data.message ?? 'Erro ao salvar autor.')
+        erroModal.value =
+          data.message ||
+          'Erro ao salvar autor.'
       }
+
       return
     }
+
     await carregar()
     fecharModal()
-  } catch { alert('Erro de conexão com o servidor.') }
-  finally { salvando.value = false }
+  } catch (erro) {
+    console.error(
+      'Erro ao salvar autor:',
+      erro,
+    )
+
+    erroModal.value =
+      'Erro de conexão com o servidor.'
+  } finally {
+    salvando.value = false
+  }
 }
 
 async function excluir(autor) {
@@ -374,3 +433,36 @@ function formatarConta(valor) {
 
 onMounted(carregar)
 </script>
+
+<style scoped>
+.modal-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #991b1b;
+  background: #fef2f2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.modal-error span {
+  flex: 1;
+}
+
+.modal-error-close {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  color: #991b1b;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+</style>

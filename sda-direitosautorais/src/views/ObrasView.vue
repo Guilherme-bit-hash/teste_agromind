@@ -79,14 +79,7 @@
       </button>
     </div>
 
-    <div v-if="mensagemErro" class="alert-error">
-      <i class="fa-solid fa-circle-exclamation"></i>
-      <span>{{ mensagemErro }}</span>
 
-      <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemErro = ''">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
 
     <!-- Tabela -->
     <div class="card">
@@ -240,7 +233,7 @@
     </div>
 
     <!-- Modal -->
-    <div v-if="mostrarModalObra" class="modal-overlay" @mousedown.self="fecharModalObra">
+    <div v-if="mostrarModalObra" class="modal-overlay">
       <div class="modal-box modal-lg">
         <div class="modal-header">
           <div>
@@ -269,6 +262,13 @@
 
         <form @submit.prevent="salvarObra">
           <div class="modal-body">
+            <div v-if="mensagemErro" class="alert-error modal-alert-error" role="alert">
+              <span>{{ mensagemErro }}</span>
+
+              <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemErro = ''">
+                ×
+              </button>
+            </div>
             <div class="form-section-title">
               <i class="fa-solid fa-book"></i>
               Dados da Obra
@@ -1021,6 +1021,7 @@ const fecharModalObra = () => {
 
   mostrarModalObra.value = false
   limparFormulario()
+  limparMensagens()
 }
 
 const carregarAuxiliares = async () => {
@@ -1114,8 +1115,11 @@ const validarFormulario = () => {
     Number.isNaN(precoConvertido) ||
     precoConvertido < 0
   ) {
-    erro.value = 'Informe um preço de capa válido.'
-    return
+    exibirMensagemErro(
+      'Informe um preço de capa válido.',
+    )
+
+    return false
   }
 
   if (formulario.ano) {
