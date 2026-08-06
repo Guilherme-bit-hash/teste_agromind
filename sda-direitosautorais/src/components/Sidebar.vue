@@ -553,21 +553,24 @@ async function fazerLogout() {
   display: flex;
   align-items: center;
 
-  min-height: 44px;
+  min-height: 46px;
   margin-bottom: 4px;
-  padding: 0 12px;
+  padding: 0 14px;
   gap: 12px;
 
   color: #cbd5e1;
-  border-radius: 9px;
+  border-radius: 10px;
 
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
 
+  overflow: visible;
+
   transition:
     color 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    transform 0.15s ease;
 }
 
 .nav-item:hover {
@@ -582,17 +585,56 @@ async function fazerLogout() {
 }
 
 .nav-icon {
-  display: flex;
-  flex: 0 0 22px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  width: 22px;
-  min-width: 22px;
+  flex: 0 0 32px;
+
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+
+  color: #dbeafe;
+  background: transparent;
+  border-radius: 8px;
+
+  overflow: visible;
+  line-height: 1;
+
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.15s ease;
 }
 
 .nav-icon i {
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  min-width: 18px;
+  height: auto;
+
+  overflow: visible;
+
+  font-size: 16px;
+  line-height: 1;
+}
+
+.nav-item:hover .nav-icon {
+  color: #ffffff;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.nav-item.active .nav-icon {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.nav-item:hover .nav-icon i {
+  transform: scale(1.03);
 }
 
 .nav-text {
@@ -744,8 +786,10 @@ async function fazerLogout() {
 }
 
 .sidebar.recolhida .nav-icon {
-  flex-basis: 44px;
-  width: 44px;
+  flex-basis: 40px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
 }
 
 .sidebar.recolhida .sidebar-profile {
@@ -816,9 +860,11 @@ async function fazerLogout() {
   }
 
   .sidebar.recolhida .nav-icon {
-    flex-basis: 22px;
-    width: 22px;
-  }
+  flex-basis: 32px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+}
 
   .sidebar.recolhida .sidebar-profile {
     justify-content: flex-start;
