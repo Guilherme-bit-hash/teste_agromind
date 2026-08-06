@@ -14,31 +14,67 @@ class UpdateUsuarioRequest extends FormRequest
 
     public function rules(): array
     {
-        $usuarioId = $this->route('usuarios') ?? $this->route('id');
+        $id = $this->route('usuario');
 
         return [
-            'nome' => 'sometimes|required|string|max:255',
-            'email' => ['sometimes','required','email','max:255', Rule::unique('usuarios','email')->ignore($usuarioId)],
-            'senha' => 'sometimes|required|string|min:6',
-            'ativo' => 'sometimes|required|boolean',
-            'ultimo_acesso' => 'sometimes|nullable|date',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+                    ->ignore($id),
+            ],
+
+            'role' => [
+                'required',
+                Rule::in([
+                    'admin',
+                    'analista',
+                    'autor',
+                ]),
+            ],
+
+            'password' => [
+                'nullable',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'required' => 'O campo :attribute é obrigatório.',
-            'string' => 'O campo :attribute deve ser uma string.',
-            'email' => 'O campo :attribute deve ser um e-mail válido.',
-            'integer' => 'O campo :attribute deve ser um número inteiro.',
-            'numeric' => 'O campo :attribute deve ser numérico.',
-            'boolean' => 'O campo :attribute deve ser verdadeiro ou falso.',
-            'date' => 'O campo :attribute deve ser uma data válida.',
-            'exists' => 'O campo :attribute é inválido.',
-            'unique' => 'O campo :attribute já está em uso.',
-            'min' => 'O campo :attribute deve ter no mínimo :min caracteres.',
-            'max' => 'O campo :attribute não pode exceder :max caracteres.',
+            'name.required' =>
+                'O nome do usuário é obrigatório.',
+
+            'email.required' =>
+                'O e-mail é obrigatório.',
+
+            'email.email' =>
+                'Informe um e-mail válido.',
+
+            'email.unique' =>
+                'Este e-mail já está cadastrado.',
+
+            'role.required' =>
+                'Selecione o perfil do usuário.',
+
+            'role.in' =>
+                'O perfil selecionado é inválido.',
+
+            'password.min' =>
+                'A senha deve ter pelo menos 8 caracteres.',
+
+            'password.confirmed' =>
+                'A confirmação da senha não confere.',
         ];
     }
 }

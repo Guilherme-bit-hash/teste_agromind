@@ -192,11 +192,6 @@ Route::apiResource(
 );
 
 Route::apiResource(
-    'usuarios',
-    UsuarioController::class
-);
-
-Route::apiResource(
     'contratos',
     ContratoController::class
 );
@@ -291,4 +286,9 @@ Route::middleware('auth:sanctum')->group(function () {
         'notificacoes',
         NotificacaoController::class
     );
+
+    Route::apiResource(
+    'usuarios',
+    UsuarioController::class
+);
 });
