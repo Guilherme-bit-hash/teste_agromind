@@ -27,19 +27,40 @@ use App\Http\Controllers\VendaController;
 |--------------------------------------------------------------------------
 */
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post(
+    '/register',
+    [AuthController::class, 'register']
+);
+
+Route::post(
+    '/login',
+    [AuthController::class, 'login']
+);
 
 /*
 |--------------------------------------------------------------------------
 | Dashboard
 |--------------------------------------------------------------------------
+|
+| Mantido público temporariamente, conforme a estrutura atual do sistema.
+|
 */
 
 Route::prefix('dashboard')->group(function () {
-    Route::get('/admin', [DashboardController::class, 'admin']);
-    Route::get('/analista', [DashboardController::class, 'analista']);
-    Route::get('/autor', [DashboardController::class, 'autor']);
+    Route::get(
+        '/admin',
+        [DashboardController::class, 'admin']
+    );
+
+    Route::get(
+        '/analista',
+        [DashboardController::class, 'analista']
+    );
+
+    Route::get(
+        '/autor',
+        [DashboardController::class, 'autor']
+    );
 });
 
 /*
@@ -58,8 +79,7 @@ Route::get(
 | Importações
 |--------------------------------------------------------------------------
 |
-| As rotas específicas devem permanecer antes de qualquer rota dinâmica
-| que utilize parâmetros.
+| As rotas específicas devem permanecer antes das rotas dinâmicas.
 |
 */
 
@@ -115,8 +135,7 @@ Route::prefix('importacoes')->group(function () {
 | Apurações
 |--------------------------------------------------------------------------
 |
-| As rotas específicas precisam vir antes do apiResource para impedir que
-| "periodo-trimestre" seja interpretado como o identificador da apuração.
+| As rotas específicas devem ficar antes do apiResource.
 |
 */
 
@@ -140,31 +159,37 @@ Route::prefix('apuracoes')->group(function () {
         '/{apuracao}/cancelar',
         [ApuracaoController::class, 'cancelar']
     );
+
     Route::post(
         '/{apuracao}/gerar-documentos',
         [ApuracaoController::class, 'gerarDocumentos']
     );
 });
 
-
 /*
 |--------------------------------------------------------------------------
-| Recursos públicos da aplicação
+| Recursos públicos temporários
 |--------------------------------------------------------------------------
 |
-| Permanecem públicos enquanto a autenticação real do frontend ainda não
-| estiver ativada.
+| Esses recursos permanecem públicos enquanto a autenticação completa
+| do frontend ainda não foi aplicada a toda a aplicação.
 |
 */
 
-Route::apiResource('autores', AutorController::class);
+Route::apiResource(
+    'autores',
+    AutorController::class
+);
 
 Route::apiResource(
     'categorias',
     CategoriaController::class
 );
 
-Route::apiResource('obras', ObraController::class);
+Route::apiResource(
+    'obras',
+    ObraController::class
+);
 
 Route::apiResource(
     'usuarios',
@@ -176,7 +201,10 @@ Route::apiResource(
     ContratoController::class
 );
 
-Route::apiResource('vendas', VendaController::class);
+Route::apiResource(
+    'vendas',
+    VendaController::class
+);
 
 Route::apiResource(
     'royalties',
@@ -204,11 +232,6 @@ Route::apiResource(
 );
 
 Route::apiResource(
-    'notificacoes',
-    NotificacaoController::class
-);
-
-Route::apiResource(
     'logs-sistema',
     LogSistemaController::class
 );
@@ -225,16 +248,17 @@ Route::apiResource(
 
 /*
 |--------------------------------------------------------------------------
-| Rotas protegidas
+| Rotas protegidas por Sanctum
 |--------------------------------------------------------------------------
-|
-| Por enquanto, apenas operações diretamente ligadas ao token permanecem
-| protegidas. Posteriormente, os recursos acima poderão ser movidos para
-| dentro deste middleware.
-|
 */
 
 Route::middleware('auth:sanctum')->group(function () {
+    /*
+    |--------------------------------------------------------------------------
+    | Autenticação
+    |--------------------------------------------------------------------------
+    */
+
     Route::post(
         '/logout',
         [AuthController::class, 'logout']
@@ -243,5 +267,28 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get(
         '/me',
         [AuthController::class, 'me']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notificações
+    |--------------------------------------------------------------------------
+    |
+    | A rota específica precisa ficar antes do apiResource para evitar que
+    | "marcar-todas-como-lidas" seja interpretado como um ID.
+    |
+    */
+
+    Route::patch(
+        '/notificacoes/marcar-todas-como-lidas',
+        [
+            NotificacaoController::class,
+            'marcarTodasComoLidas',
+        ]
+    );
+
+    Route::apiResource(
+        'notificacoes',
+        NotificacaoController::class
     );
 });

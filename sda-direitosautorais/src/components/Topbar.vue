@@ -137,7 +137,7 @@ const notificacoesDoUsuario = computed(() => {
   return notificacoes.value.filter(
     (notificacao) => {
       const idDestinatario =
-        notificacao.usuarios_id_usuarios
+        notificacao.users_id
 
       return (
         !idDestinatario ||
@@ -149,14 +149,8 @@ const notificacoesDoUsuario = computed(() => {
 })
 
 const quantidadeNaoLidas = computed(() => {
-  return notificacoesDoUsuario.value.filter(
-    (notificacao) => {
-      return (
-        notificacao.lida === false ||
-        notificacao.lida === 0 ||
-        notificacao.lida === '0'
-      )
-    },
+  return notificacoes.value.filter(
+    (notificacao) => !notificacao.lida,
   ).length
 })
 
@@ -243,6 +237,12 @@ onMounted(async () => {
   )
 
   await carregarNotificacoes()
+
+  window.addEventListener(
+  'notificacoes-atualizadas',
+  carregarNotificacoes,
+)
+
 })
 
 onBeforeUnmount(() => {

@@ -14,27 +14,51 @@ class StoreNotificacaoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'titulo' => 'required|string|max:255',
-            'mensagem' => 'required|string|max:255',
-            'lida' => 'required|boolean',
-            'usuarios_id_usuarios' => 'required|integer|exists:usuarios,id_usuarios',
+            'titulo' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'mensagem' => [
+                'required',
+                'string',
+                'max:1000',
+            ],
+
+            'lida' => [
+                'sometimes',
+                'boolean',
+            ],
+
+            'users_id' => [
+                'sometimes',
+                'integer',
+                'exists:users,id',
+            ],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'required' => 'O campo :attribute é obrigatório.',
-            'string' => 'O campo :attribute deve ser uma string.',
-            'email' => 'O campo :attribute deve ser um e-mail válido.',
-            'integer' => 'O campo :attribute deve ser um número inteiro.',
-            'numeric' => 'O campo :attribute deve ser numérico.',
-            'boolean' => 'O campo :attribute deve ser verdadeiro ou falso.',
-            'date' => 'O campo :attribute deve ser uma data válida.',
-            'exists' => 'O campo :attribute é inválido.',
-            'unique' => 'O campo :attribute já está em uso.',
-            'min' => 'O campo :attribute deve ter no mínimo :min caracteres.',
-            'max' => 'O campo :attribute não pode exceder :max caracteres.',
+            'titulo.required' =>
+                'O título da notificação é obrigatório.',
+
+            'titulo.max' =>
+                'O título não pode ultrapassar 255 caracteres.',
+
+            'mensagem.required' =>
+                'A mensagem da notificação é obrigatória.',
+
+            'mensagem.max' =>
+                'A mensagem não pode ultrapassar 1000 caracteres.',
+
+            'lida.boolean' =>
+                'O estado da notificação é inválido.',
+
+            'users_id.exists' =>
+                'O usuário informado não existe.',
         ];
     }
 }

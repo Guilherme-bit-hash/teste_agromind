@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notificacao extends Model
 {
@@ -14,6 +15,19 @@ class Notificacao extends Model
         'titulo',
         'mensagem',
         'lida',
-        'usuarios_id_usuarios',
+        'users_id',
     ];
+
+    protected $casts = [
+        'lida' => 'boolean',
+    ];
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'users_id',
+            'id',
+        );
+    }
 }
