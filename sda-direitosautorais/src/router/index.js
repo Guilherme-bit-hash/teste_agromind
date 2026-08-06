@@ -1,4 +1,8 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+} from 'vue-router'
+
 import { useAuthStore } from '../stores/auth'
 
 // Views
@@ -30,239 +34,260 @@ import DocumentosView from '../views/DocumentosView.vue'
 import SaldosRetidosView from '../views/SaldosRetidosView.vue'
 import HistoricoView from '../views/HistoricoView.vue'
 
-// Autor
+// Área do autor
 import MinhasObrasView from '../views/MinhasObrasView.vue'
 import MeusExtratosView from '../views/MeusExtratosView.vue'
 import MeusContratosView from '../views/MeusContratosView.vue'
+
+// Conta
 import TrocarsenhaView from '@/views/TrocarsenhaView.vue'
 
+const dashboards = {
+  admin: '/admin',
+  analista: '/analista',
+  autor: '/autor',
+}
+
+const permissoes = {
+  admin: [
+    '/admin',
+    '/autores',
+    '/obras',
+    '/contratos',
+    '/vendas',
+    '/canal-venda',
+    '/royalties',
+    '/pagamentos',
+    '/notificacoes',
+    '/logs-sistema',
+    '/clausulas',
+    '/usuarios',
+    '/categorias',
+    '/importar-vendas',
+    '/apuracao',
+    '/documentos',
+    '/saldos',
+    '/historico',
+    '/trocar-senha',
+  ],
+
+  analista: [
+    '/analista',
+    '/autores',
+    '/obras',
+    '/contratos',
+    '/vendas',
+    '/canal-venda',
+    '/royalties',
+    '/pagamentos',
+    '/notificacoes',
+    '/importar-vendas',
+    '/apuracao',
+    '/documentos',
+    '/historico',
+    '/trocar-senha',
+  ],
+
+  autor: [
+    '/autor',
+    '/minhas-obras',
+    '/meus-extratos',
+    '/meus-contratos',
+    '/notificacoes',
+    '/trocar-senha',
+  ],
+}
+
+const routes = [
+  {
+    path: '/',
+    name: 'login',
+    component: LoginView,
+  },
+
+  {
+    path: '/admin',
+    name: 'admin',
+    component: AdminDashboard,
+  },
+
+  {
+    path: '/analista',
+    name: 'analista',
+    component: AnalistaDashboard,
+  },
+
+  {
+    path: '/autor',
+    name: 'autor',
+    component: AutorDashboard,
+  },
+
+  {
+    path: '/autores',
+    name: 'autores',
+    component: AutoresView,
+  },
+
+  {
+    path: '/obras',
+    name: 'obras',
+    component: ObrasView,
+  },
+
+  {
+    path: '/contratos',
+    name: 'contratos',
+    component: ContratosView,
+  },
+
+  {
+    path: '/vendas',
+    name: 'vendas',
+    component: VendasView,
+  },
+
+  {
+    path: '/canal-venda',
+    name: 'canal-venda',
+    component: CanalVendaView,
+  },
+
+  {
+    path: '/royalties',
+    name: 'royalties',
+    component: RoyaltiesView,
+  },
+
+  {
+    path: '/pagamentos',
+    name: 'pagamentos',
+    component: PagamentosView,
+  },
+
+  {
+    path: '/notificacoes',
+    name: 'notificacoes',
+    component: NotificacoesView,
+  },
+
+  {
+    path: '/logs-sistema',
+    name: 'logs-sistema',
+    component: LogsSistemaView,
+  },
+
+  {
+    path: '/clausulas',
+    name: 'clausulas',
+    component: ClausulasView,
+  },
+
+  {
+    path: '/usuarios',
+    name: 'usuarios',
+    component: UsuariosView,
+  },
+
+  {
+    path: '/categorias',
+    name: 'categorias',
+    component: CategoriasView,
+  },
+
+  {
+    path: '/importar-vendas',
+    name: 'importar-vendas',
+    component: ImportarVendasView,
+  },
+
+  {
+    path: '/apuracao',
+    name: 'apuracao',
+    component: ApuracaoView,
+  },
+
+  {
+    path: '/documentos',
+    name: 'documentos',
+    component: DocumentosView,
+  },
+
+  {
+    path: '/saldos',
+    name: 'saldos',
+    component: SaldosRetidosView,
+  },
+
+  {
+    path: '/historico',
+    name: 'historico',
+    component: HistoricoView,
+  },
+
+  {
+    path: '/minhas-obras',
+    name: 'minhas-obras',
+    component: MinhasObrasView,
+  },
+
+  {
+    path: '/meus-extratos',
+    name: 'meus-extratos',
+    component: MeusExtratosView,
+  },
+
+  {
+    path: '/meus-contratos',
+    name: 'meus-contratos',
+    component: MeusContratosView,
+  },
+
+  {
+    path: '/trocar-senha',
+    name: 'trocar-senha',
+    component: TrocarsenhaView,
+  },
+
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/',
+  },
+]
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(
+    import.meta.env.BASE_URL,
+  ),
 
-  routes: [
-    // Login
-    {
-      path: '/',
-      name: 'login',
-      component: LoginView
-    },
-
-    // Dashboards
-    {
-      path: '/admin',
-      name: 'admin',
-      component: AdminDashboard
-    },
-    {
-      path: '/analista',
-      name: 'analista',
-      component: AnalistaDashboard
-    },
-    {
-      path: '/autor',
-      name: 'autor',
-      component: AutorDashboard
-    },
-
-    // Cadastros
-    {
-      path: '/autores',
-      name: 'autores',
-      component: AutoresView
-    },
-    {
-      path: '/obras',
-      name: 'obras',
-      component: ObrasView
-    },
-    {
-      path: '/contratos',
-      name: 'contratos',
-      component: ContratosView
-    },
-    {
-      path: '/vendas',
-      name: 'vendas',
-      component: VendasView
-    },
-    {
-      path: '/canal-venda',
-      name: 'canal-venda',
-      component: CanalVendaView
-    },
-    {
-      path: '/royalties',
-      name: 'royalties',
-      component: RoyaltiesView
-    },
-    {
-      path: '/pagamentos',
-      name: 'pagamentos',
-      component: PagamentosView
-    },
-    {
-      path: '/notificacoes',
-      name: 'notificacoes',
-      component: NotificacoesView
-    },
-    {
-      path: '/logs-sistema',
-      name: 'logs-sistema',
-      component: LogsSistemaView
-    },
-    {
-      path: '/clausulas',
-      name: 'clausulas',
-      component: ClausulasView
-    },
-    {
-      path: '/usuarios',
-      name: 'usuarios',
-      component: UsuariosView
-    },
-    {
-      path: '/categorias',
-      name: 'categorias',
-      component: CategoriasView
-    },
-
-    // Processos
-    {
-      path: '/importar-vendas',
-      name: 'importar-vendas',
-      component: ImportarVendasView
-    },
-    {
-      path: '/apuracao',
-      name: 'apuracao',
-      component: ApuracaoView
-    },
-    {
-      path: '/documentos',
-      name: 'documentos',
-      component: DocumentosView
-    },
-
-    // Financeiro
-    {
-      path: '/saldos',
-      name: 'saldos',
-      component: SaldosRetidosView
-    },
-    {
-      path: '/historico',
-      name: 'historico',
-      component: HistoricoView
-    },
-
-    // Área do Autor
-    {
-      path: '/minhas-obras',
-      name: 'minhas-obras',
-      component: MinhasObrasView
-    },
-    {
-      path: '/meus-extratos',
-      name: 'meus-extratos',
-      component: MeusExtratosView
-    },
-    {
-      path: '/meus-contratos',
-      name: 'meus-contratos',
-      component: MeusContratosView
-    },
-
-    // Trocar senha
-    {
-      path: '/trocar-senha',
-      name: 'trocar-senha',
-      component: TrocarsenhaView
-    },
-
-    // Página não encontrada
-    {
-      path: '/:pathMatch(.*)*',
-      redirect: '/'
-    }
-  ]
+  routes,
 })
 
-// Middleware de autenticação
 router.beforeEach((to) => {
   const auth = useAuthStore()
 
-  const rotaPublica = to.path === '/'
+  const rotaPublica = to.name === 'login'
+  const papel = auth.papel
 
-  // Usuário não autenticado
   if (!rotaPublica && !auth.autenticado) {
-    return '/'
-  }
-
-  // Usuário autenticado tentando acessar login
-  if (rotaPublica && auth.autenticado) {
-    const dashboards = {
-      admin: '/admin',
-      analista: '/analista',
-      autor: '/autor'
+    return {
+      name: 'login',
     }
-
-    return dashboards[auth.papel] || '/admin'
   }
 
-  // Proteção por perfil
-  const permissoes = {
-    admin: [
-      '/admin',
-      '/autores',
-      '/obras',
-      '/contratos',
-      '/vendas',
-      '/canal-venda',
-      '/royalties',
-      '/pagamentos',
-      '/notificacoes',
-      '/logs-sistema',
-      '/clausulas',
-      '/usuarios',
-      '/categorias',
-      '/importar-vendas',
-      '/apuracao',
-      '/documentos',
-      '/saldos',
-      '/historico',
-      '/trocar-senha'
-    ],
-
-    analista: [
-      '/analista',
-      '/autores',
-      '/obras',
-      '/contratos',
-      '/vendas',
-      '/canal-venda',
-      '/royalties',
-      '/pagamentos',
-      '/notificacoes',
-      '/importar-vendas',
-      '/apuracao',
-      '/documentos',
-      '/historico',
-      '/trocar-senha'
-    ],
-
-    autor: [
-      '/autor',
-      '/minhas-obras',
-      '/meus-extratos',
-      '/meus-contratos',
-      '/trocar-senha'
-    ]
+  if (rotaPublica && auth.autenticado) {
+    return dashboards[papel] || '/admin'
   }
 
-  const permitidas = permissoes[auth.papel] || []
+  if (!auth.autenticado) {
+    return true
+  }
 
-  if (!permitidas.includes(to.path)) {
-    return dashboards[auth.papel] || '/'
+  const rotasPermitidas =
+    permissoes[papel] || []
+
+  if (!rotasPermitidas.includes(to.path)) {
+    return dashboards[papel] || '/'
   }
 
   return true
