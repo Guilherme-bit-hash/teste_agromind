@@ -15,17 +15,19 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'role',
         'password',
+        'role',
         'ativo',
         'ultimo_acesso',
-        // 👉 NOVO — autor_id vincula o usuário ao seu registro de autor
+        'deve_trocar_senha',
+        'senha_temporaria',
         'autor_id',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'senha_temporaria',
     ];
 
     protected function casts(): array
@@ -34,15 +36,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
             'ativo'             => 'boolean',
+            'deve_trocar_senha' => 'boolean',
         ];
     }
 
-    /*
-     * 👉 NOVO — relacionamento com o Model Autor.
-     *    BelongsTo = "pertence a" (User pertence a um Autor).
-     *    Permite usar $user->autor para acessar os dados do autor vinculado.
-     *    Exemplo: $user->autor->nome, $user->autor->cpf_cnpj
-     */
     public function autor(): BelongsTo
     {
         return $this->belongsTo(Autor::class, 'autor_id', 'id_autores');

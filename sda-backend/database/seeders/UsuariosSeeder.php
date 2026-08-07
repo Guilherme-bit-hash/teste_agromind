@@ -20,9 +20,11 @@ class UsuariosSeeder extends Seeder
             User::updateOrCreate(
                 ['email' => $u['email']],
                 [
-                    'name'     => $u['name'],
-                    'role'     => $u['role'],
-                    'password' => Hash::make('123456'),
+                    'name'              => $u['name'],
+                    'role'              => $u['role'],
+                    'password'          => Hash::make('123456'),
+                    'ativo'             => true,
+                    'deve_trocar_senha' => false,
                 ]
             );
         }
