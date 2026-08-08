@@ -14,12 +14,12 @@ class UpdateAutorRequest extends FormRequest
 
     public function rules(): array
     {
-        $autorId = $this->route('autores') ?? $this->route('id');
+        $autorId = $this->route('autore');
 
         return [
             'nome' => 'sometimes|required|string|max:255',
-            'cpf_cnpj' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('autores', 'cpf_cnpj')->ignore($autorId)],
-            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('autores', 'email')->ignore($autorId)],
+            'cpf_cnpj' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('autores', 'cpf_cnpj')->ignore($autorId, 'id_autores')],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('autores', 'email')->ignore($autorId, 'id_autores')],
             'telefone' => 'sometimes|nullable|string|max:255',
             'tipo_pessoa' => 'sometimes|required|string|max:255',
             'logradouro' => 'sometimes|nullable|string|max:255',
@@ -28,7 +28,7 @@ class UpdateAutorRequest extends FormRequest
             'banco' => 'sometimes|nullable|string|max:255',
             'agencia' => 'sometimes|nullable|string|max:255',
             'conta' => 'sometimes|nullable|string|max:255',
-            'pix' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('autores', 'pix')->ignore($autorId)],
+            'pix' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('autores', 'pix')->ignore($autorId, 'id_autores')],
             'ativo' => 'sometimes|required|boolean',
         ];
     }

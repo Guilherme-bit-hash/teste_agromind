@@ -10,11 +10,7 @@
       </div>
 
       <div class="page-header-actions">
-        <button
-          class="btn btn-primary"
-          type="button"
-          @click="abrirModalNovaObra"
-        >
+        <button class="btn btn-primary" type="button" @click="abrirModalNovaObra">
           <i class="fa-solid fa-plus"></i>
           <span>Nova Obra</span>
         </button>
@@ -22,10 +18,7 @@
     </div>
 
     <!-- Autor selecionado na tela de autores -->
-    <div
-      v-if="autorSelecionadoId"
-      class="selected-author-banner"
-    >
+    <div v-if="autorSelecionadoId" class="selected-author-banner">
       <div class="selected-author-content">
         <div class="selected-author-icon">
           <i class="fa-solid fa-user"></i>
@@ -43,11 +36,7 @@
         </div>
       </div>
 
-      <button
-        class="btn btn-outline btn-sm"
-        type="button"
-        @click="limparFiltroAutor"
-      >
+      <button class="btn btn-outline btn-sm" type="button" @click="limparFiltroAutor">
         <i class="fa-solid fa-xmark"></i>
         Mostrar todas
       </button>
@@ -59,77 +48,38 @@
         <div class="search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
 
-          <input
-            v-model="busca"
-            type="search"
-            placeholder="Buscar por título, ISBN, editora ou autor..."
-          />
+          <input v-model="busca" type="search" placeholder="Buscar por título, ISBN, editora ou autor..." />
         </div>
 
         <div class="filter-chips">
-          <button
-            class="filter-chip"
-            :class="{ active: filtroStatus === 'todas' }"
-            type="button"
-            @click="filtroStatus = 'todas'"
-          >
+          <button class="filter-chip" :class="{ active: filtroStatus === 'todas' }" type="button"
+            @click="filtroStatus = 'todas'">
             Todas
           </button>
 
-          <button
-            class="filter-chip"
-            :class="{ active: filtroStatus === 'ativas' }"
-            type="button"
-            @click="filtroStatus = 'ativas'"
-          >
+          <button class="filter-chip" :class="{ active: filtroStatus === 'ativas' }" type="button"
+            @click="filtroStatus = 'ativas'">
             Ativas
           </button>
 
-          <button
-            class="filter-chip"
-            :class="{ active: filtroStatus === 'inativas' }"
-            type="button"
-            @click="filtroStatus = 'inativas'"
-          >
+          <button class="filter-chip" :class="{ active: filtroStatus === 'inativas' }" type="button"
+            @click="filtroStatus = 'inativas'">
             Inativas
           </button>
         </div>
       </div>
     </div>
 
-    <div
-      v-if="mensagemSucesso"
-      class="alert-success"
-    >
+    <div v-if="mensagemSucesso" class="alert-success">
       <i class="fa-solid fa-circle-check"></i>
       <span>{{ mensagemSucesso }}</span>
 
-      <button
-        type="button"
-        class="alert-close"
-        aria-label="Fechar mensagem"
-        @click="mensagemSucesso = ''"
-      >
+      <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemSucesso = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <div
-      v-if="mensagemErro"
-      class="alert-error"
-    >
-      <i class="fa-solid fa-circle-exclamation"></i>
-      <span>{{ mensagemErro }}</span>
 
-      <button
-        type="button"
-        class="alert-close"
-        aria-label="Fechar mensagem"
-        @click="mensagemErro = ''"
-      >
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
 
     <!-- Tabela -->
     <div class="card">
@@ -149,30 +99,20 @@
 
           <tbody>
             <tr v-if="loading">
-              <td
-                colspan="7"
-                class="table-state"
-              >
+              <td colspan="7" class="table-state">
                 <i class="fa-solid fa-spinner fa-spin"></i>
                 Carregando obras...
               </td>
             </tr>
 
             <tr v-else-if="error">
-              <td
-                colspan="7"
-                class="table-state text-danger"
-              >
+              <td colspan="7" class="table-state text-danger">
                 <div class="state-content">
                   <i class="fa-solid fa-circle-exclamation"></i>
 
                   <span>{{ error }}</span>
 
-                  <button
-                    class="btn btn-outline btn-sm"
-                    type="button"
-                    @click="carregarObras"
-                  >
+                  <button class="btn btn-outline btn-sm" type="button" @click="carregarObras">
                     Tentar novamente
                   </button>
                 </div>
@@ -180,10 +120,7 @@
             </tr>
 
             <tr v-else-if="obrasFiltradas.length === 0">
-              <td
-                colspan="7"
-                class="table-state"
-              >
+              <td colspan="7" class="table-state">
                 <div class="state-content">
                   <i class="fa-solid fa-book-open"></i>
 
@@ -191,11 +128,7 @@
                     Nenhuma obra encontrada.
                   </span>
 
-                  <button
-                    class="btn btn-primary btn-sm"
-                    type="button"
-                    @click="abrirModalNovaObra"
-                  >
+                  <button class="btn btn-primary btn-sm" type="button" @click="abrirModalNovaObra">
                     <i class="fa-solid fa-plus"></i>
                     Cadastrar obra
                   </button>
@@ -204,10 +137,7 @@
             </tr>
 
             <template v-else>
-              <tr
-                v-for="obra in obrasFiltradas"
-                :key="obterIdObra(obra)"
-              >
+              <tr v-for="obra in obrasFiltradas" :key="obterIdObra(obra)">
                 <td>
                   <div class="work-identification">
                     <div class="work-icon">
@@ -222,7 +152,7 @@
                       <div class="work-publisher">
                         {{
                           obra.editora ||
-                          'Editora não informada'
+                          'Senac'
                         }}
                       </div>
                     </div>
@@ -234,7 +164,7 @@
                 </td>
 
                 <td class="table-secondary-text">
-                  {{ obra.ano || '—' }}
+                  {{ obra.ano_publicacao || '—' }}
                 </td>
 
                 <td>
@@ -260,10 +190,7 @@
                 </td>
 
                 <td>
-                  <span
-                    v-if="obterNomeCategoria(obra) !== '—'"
-                    class="badge badge-primary"
-                  >
+                  <span v-if="obterNomeCategoria(obra) !== '—'" class="badge badge-primary">
                     {{ obterNomeCategoria(obra) }}
                   </span>
 
@@ -273,14 +200,10 @@
                 </td>
 
                 <td>
-                  <span
-                    class="badge"
-                    :class="
-                      obraEstaAtiva(obra)
-                        ? 'badge-success'
-                        : 'badge-danger'
-                    "
-                  >
+                  <span class="badge" :class="obraEstaAtiva(obra)
+                    ? 'badge-success'
+                    : 'badge-danger'
+                    ">
                     {{
                       obraEstaAtiva(obra)
                         ? 'Ativa'
@@ -291,21 +214,13 @@
 
                 <td>
                   <div class="actions-group">
-                    <button
-                      class="btn btn-outline btn-sm btn-icon"
-                      type="button"
-                      title="Editar obra"
-                      @click="abrirModalEdicao(obra)"
-                    >
+                    <button class="btn btn-outline btn-sm btn-icon" type="button" title="Editar obra"
+                      @click="abrirModalEdicao(obra)">
                       <i class="fa-solid fa-pen"></i>
                     </button>
 
-                    <button
-                      class="btn btn-outline btn-sm btn-icon action-delete"
-                      type="button"
-                      title="Excluir obra"
-                      @click="solicitarExclusao(obra)"
-                    >
+                    <button class="btn btn-outline btn-sm btn-icon action-delete" type="button" title="Excluir obra"
+                      @click="solicitarExclusao(obra)">
                       <i class="fa-solid fa-trash"></i>
                     </button>
                   </div>
@@ -318,11 +233,7 @@
     </div>
 
     <!-- Modal -->
-    <div
-      v-if="mostrarModalObra"
-      class="modal-overlay"
-      @mousedown.self="fecharModalObra"
-    >
+    <div v-if="mostrarModalObra" class="modal-overlay">
       <div class="modal-box modal-lg">
         <div class="modal-header">
           <div>
@@ -343,19 +254,21 @@
             </p>
           </div>
 
-          <button
-            class="close-btn"
-            type="button"
-            :disabled="salvando"
-            aria-label="Fechar modal"
-            @click="fecharModalObra"
-          >
+          <button class="close-btn" type="button" :disabled="salvando" aria-label="Fechar modal"
+            @click="fecharModalObra">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
         <form @submit.prevent="salvarObra">
           <div class="modal-body">
+            <div v-if="mensagemErro" class="alert-error modal-alert-error" role="alert">
+              <span>{{ mensagemErro }}</span>
+
+              <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemErro = ''">
+                ×
+              </button>
+            </div>
             <div class="form-section-title">
               <i class="fa-solid fa-book"></i>
               Dados da Obra
@@ -367,15 +280,8 @@
                 <span class="required">*</span>
               </label>
 
-              <input
-                id="obra-titulo"
-                v-model="formulario.titulo"
-                type="text"
-                class="form-input"
-                placeholder="Título da obra"
-                :disabled="salvando"
-                required
-              />
+              <input id="obra-titulo" v-model="formulario.titulo" type="text" class="form-input"
+                placeholder="Título da obra" :disabled="salvando" required />
             </div>
 
             <div class="grid-2-form">
@@ -384,14 +290,8 @@
                   ISBN
                 </label>
 
-                <input
-                  id="obra-isbn"
-                  v-model="formulario.isbn"
-                  type="text"
-                  class="form-input"
-                  placeholder="978-85-000000-0-0"
-                  :disabled="salvando"
-                />
+                <input id="obra-isbn" v-model="formulario.isbn" type="text" inputmode="numeric" class="form-input"
+                  placeholder="978-85-000000-0-0" maxlength="17" :disabled="salvando" @input="mascaraIsbn" />
               </div>
 
               <div class="form-group">
@@ -399,14 +299,7 @@
                   Editora
                 </label>
 
-                <input
-                  id="obra-editora"
-                  v-model="formulario.editora"
-                  type="text"
-                  class="form-input"
-                  placeholder="Nome da editora"
-                  :disabled="salvando"
-                />
+                <input id="obra-editora" v-model="formulario.editora" type="text" class="form-input" disabled />
               </div>
             </div>
 
@@ -416,16 +309,8 @@
                   Ano de publicação
                 </label>
 
-                <input
-                  id="obra-ano"
-                  v-model="formulario.ano"
-                  type="number"
-                  class="form-input"
-                  placeholder="2026"
-                  min="1000"
-                  :max="anoMaximo"
-                  :disabled="salvando"
-                />
+                <input id="obra-ano" v-model="formulario.ano" type="number" class="form-input" placeholder="2026"
+                  min="1000" :max="anoMaximo" :disabled="salvando" />
               </div>
 
               <div class="form-group">
@@ -433,12 +318,7 @@
                   Status
                 </label>
 
-                <select
-                  id="obra-status"
-                  v-model="formulario.ativo"
-                  class="form-input"
-                  :disabled="salvando"
-                >
+                <select id="obra-status" v-model="formulario.ativo" class="form-input" :disabled="salvando">
                   <option :value="true">
                     Ativa
                   </option>
@@ -455,16 +335,8 @@
                 Preço de Capa (R$)
               </label>
 
-              <input
-                id="obra-preco"
-                v-model="formulario.preco_capa"
-                type="number"
-                step="0.01"
-                min="0"
-                class="form-input"
-                placeholder="Ex.: 49.90"
-                :disabled="salvando"
-              />
+              <input id="obra-preco" v-model="formulario.preco_capa" type="text" inputmode="decimal" class="form-input"
+                placeholder="0,00" :disabled="salvando" @input="mascaraPreco" />
             </div>
 
             <div class="form-group form-full">
@@ -472,12 +344,7 @@
                 Tipo da Obra
               </label>
 
-              <select
-                id="obra-tipo"
-                v-model="formulario.tipo_obra"
-                class="form-input"
-                :disabled="salvando"
-              >
+              <select id="obra-tipo" v-model="formulario.tipo_obra" class="form-input" :disabled="salvando">
                 <option value="">
                   Selecione o tipo...
                 </option>
@@ -505,24 +372,15 @@
                 Categoria
               </label>
 
-              <select
-                id="obra-categoria"
-                v-model="formulario.categoria_id"
-                class="form-input"
-                :disabled="
-                  salvando ||
-                  carregandoAuxiliares
-                "
-              >
+              <select id="obra-categoria" v-model="formulario.categoria_id" class="form-input" :disabled="salvando ||
+                carregandoAuxiliares
+                ">
                 <option value="">
                   Selecione uma categoria...
                 </option>
 
-                <option
-                  v-for="categoria in categorias"
-                  :key="obterIdCategoria(categoria)"
-                  :value="obterIdCategoria(categoria)"
-                >
+                <option v-for="categoria in categorias" :key="obterIdCategoria(categoria)"
+                  :value="obterIdCategoria(categoria)">
                   {{
                     categoria.nome ||
                     `Categoria ${obterIdCategoria(categoria)}`
@@ -551,25 +409,14 @@
                 <span class="required">*</span>
               </label>
 
-              <select
-                id="obra-autor"
-                v-model="formulario.autor_id"
-                class="form-input"
-                :disabled="
-                  salvando ||
-                  carregandoAuxiliares
-                "
-                required
-              >
+              <select id="obra-autor" v-model="formulario.autor_id" class="form-input" :disabled="salvando ||
+                carregandoAuxiliares
+                " required>
                 <option value="">
                   Selecione o autor responsável...
                 </option>
 
-                <option
-                  v-for="autor in autoresDisponiveis"
-                  :key="obterIdAutor(autor)"
-                  :value="obterIdAutor(autor)"
-                >
+                <option v-for="autor in autoresDisponiveis" :key="obterIdAutor(autor)" :value="obterIdAutor(autor)">
                   {{ autor.nome }}
                   {{
                     autor.cpf_cnpj
@@ -579,13 +426,10 @@
                 </option>
               </select>
 
-              <span
-                v-if="
-                  autoresDisponiveis.length === 0 &&
-                  !carregandoAuxiliares
-                "
-                class="field-hint field-hint-error"
-              >
+              <span v-if="
+                autoresDisponiveis.length === 0 &&
+                !carregandoAuxiliares
+              " class="field-hint field-hint-error">
                 Nenhum autor ativo disponível. Cadastre ou
                 reative um autor antes de cadastrar uma obra.
               </span>
@@ -593,31 +437,18 @@
           </div>
 
           <div class="modal-footer">
-            <button
-              class="btn btn-outline"
-              type="button"
-              :disabled="salvando"
-              @click="fecharModalObra"
-            >
+            <button class="btn btn-outline" type="button" :disabled="salvando" @click="fecharModalObra">
               Cancelar
             </button>
 
-            <button
-              class="btn btn-primary"
-              type="submit"
-              :disabled="
-                salvando ||
-                carregandoAuxiliares ||
-                autoresDisponiveis.length === 0
-              "
-            >
-              <i
-                :class="
-                  salvando
-                    ? 'fa-solid fa-spinner fa-spin'
-                    : 'fa-solid fa-floppy-disk'
-                "
-              ></i>
+            <button class="btn btn-primary" type="submit" :disabled="salvando ||
+              carregandoAuxiliares ||
+              autoresDisponiveis.length === 0
+              ">
+              <i :class="salvando
+                ? 'fa-solid fa-spinner fa-spin'
+                : 'fa-solid fa-floppy-disk'
+                "></i>
 
               <span>
                 {{
@@ -635,11 +466,7 @@
     </div>
 
     <!-- Confirmação de exclusão -->
-    <div
-      v-if="mostrarConfirmacaoExclusao"
-      class="modal-overlay"
-      @mousedown.self="fecharConfirmacaoExclusao"
-    >
+    <div v-if="mostrarConfirmacaoExclusao" class="modal-overlay" @mousedown.self="fecharConfirmacaoExclusao">
       <div class="modal-box confirmation-modal">
         <div class="modal-header">
           <div>
@@ -650,13 +477,8 @@
             </p>
           </div>
 
-          <button
-            class="close-btn"
-            type="button"
-            :disabled="excluindo"
-            aria-label="Fechar confirmação"
-            @click="fecharConfirmacaoExclusao"
-          >
+          <button class="close-btn" type="button" :disabled="excluindo" aria-label="Fechar confirmação"
+            @click="fecharConfirmacaoExclusao">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -680,28 +502,15 @@
         </div>
 
         <div class="modal-footer">
-          <button
-            class="btn btn-outline"
-            type="button"
-            :disabled="excluindo"
-            @click="fecharConfirmacaoExclusao"
-          >
+          <button class="btn btn-outline" type="button" :disabled="excluindo" @click="fecharConfirmacaoExclusao">
             Cancelar
           </button>
 
-          <button
-            class="btn btn-danger"
-            type="button"
-            :disabled="excluindo"
-            @click="confirmarExclusao"
-          >
-            <i
-              :class="
-                excluindo
-                  ? 'fa-solid fa-spinner fa-spin'
-                  : 'fa-solid fa-trash'
-              "
-            ></i>
+          <button class="btn btn-danger" type="button" :disabled="excluindo" @click="confirmarExclusao">
+            <i :class="excluindo
+              ? 'fa-solid fa-spinner fa-spin'
+              : 'fa-solid fa-trash'
+              "></i>
 
             <span>
               {{
@@ -782,7 +591,7 @@ const formulario = reactive({
   titulo: '',
   isbn: '',
   tipo_obra: '',
-  editora: '',
+  editora: 'Senac',
   ano: '',
   preco_capa: '',
   ativo: true,
@@ -926,15 +735,18 @@ const obrasFiltradas = computed(() => {
       )
 
     const autorId =
-      obra.autor_id ??
-      obra.id_autor ??
-      obra.autor?.id ??
-      obra.autor?.id_autores
+      obra?.autores?.[0]?.id_autores ??
+      obra?.autores?.[0]?.id ??
+      obra?.autor?.id_autores ??
+      obra?.autor?.id ??
+      obra?.autores_id_autores ??
+      obra?.autor_id ??
+      obra?.id_autor
 
     const correspondeAutor =
       !autorSelecionadoId.value ||
       String(autorId) ===
-        String(autorSelecionadoId.value)
+      String(autorSelecionadoId.value)
 
     const nomeAutor =
       obterNomeAutor(obra)
@@ -953,7 +765,7 @@ const obrasFiltradas = computed(() => {
       String(obra.editora ?? '')
         .toLocaleLowerCase('pt-BR')
         .includes(termo) ||
-      String(obra.ano ?? '')
+      String(obra.ano_publicacao ?? '')
         .toLocaleLowerCase('pt-BR')
         .includes(termo) ||
       String(nomeAutor ?? '')
@@ -972,37 +784,51 @@ const obrasFiltradas = computed(() => {
 })
 
 const obterNomeAutor = (obra) => {
-  if (obra?.autor?.nome) {
-    return obra.autor.nome
+  const autorRelacionado =
+    obra?.autores?.[0] ??
+    obra?.autor
+
+  if (autorRelacionado?.nome) {
+    return autorRelacionado.nome
   }
 
   const autorId =
+    autorRelacionado?.id_autores ??
+    autorRelacionado?.id ??
+    obra?.autores_id_autores ??
     obra?.autor_id ??
     obra?.id_autor
 
+  if (!autorId) {
+    return 'Autor não informado'
+  }
+
   return (
-    autoresMap.value[
-      String(autorId)
-    ]?.nome ||
+    autoresMap.value[String(autorId)]?.nome ||
     'Autor não informado'
   )
 }
 
 const obterDocumentoAutor = (obra) => {
-  if (obra?.autor?.cpf_cnpj) {
+  const autorRelacionado =
+    obra?.autores?.[0] ??
+    obra?.autor
+
+  if (autorRelacionado?.cpf_cnpj) {
     return formatarDocumento(
-      obra.autor.cpf_cnpj,
+      autorRelacionado.cpf_cnpj,
     )
   }
 
   const autorId =
+    autorRelacionado?.id_autores ??
+    autorRelacionado?.id ??
+    obra?.autores_id_autores ??
     obra?.autor_id ??
     obra?.id_autor
 
   const documento =
-    autoresMap.value[
-      String(autorId)
-    ]?.cpf_cnpj
+    autoresMap.value[String(autorId)]?.cpf_cnpj
 
   return documento
     ? formatarDocumento(documento)
@@ -1015,6 +841,7 @@ const obterNomeCategoria = (obra) => {
   }
 
   const categoriaId =
+    obra?.categorias_id_categorias ??
     obra?.categoria_id ??
     obra?.id_categoria
 
@@ -1066,7 +893,18 @@ const formatarIsbn = (isbn) => {
     return '—'
   }
 
-  return String(isbn)
+  const numeros = String(isbn)
+    .replace(/\D/g, '')
+    .slice(0, 13)
+
+  if (numeros.length !== 13) {
+    return String(isbn)
+  }
+
+  return numeros.replace(
+    /(\d{3})(\d{2})(\d{6})(\d)(\d)/,
+    '$1-$2-$3-$4-$5',
+  )
 }
 
 const limparMensagens = () => {
@@ -1124,7 +962,7 @@ const limparFormulario = () => {
     titulo: '',
     isbn: '',
     tipo_obra: '',
-    editora: '',
+    editora: 'Senac',
     ano: '',
     preco_capa: '',
     ativo: true,
@@ -1147,26 +985,27 @@ const abrirModalEdicao = (obra) => {
     obterIdObra(obra)
 
   const autorId =
-    obra.autor_id ??
-    obra.id_autor ??
-    obra.autor?.id ??
-    obra.autor?.id_autores ??
+    obra.autores?.[0]?.id_autores ??
+    obra.autores?.[0]?.id ??
     ''
 
   const categoriaId =
+    obra.categorias_id_categorias ??
     obra.categoria_id ??
     obra.id_categoria ??
-    obra.categoria?.id ??
     obra.categoria?.id_categorias ??
+    obra.categoria?.id ??
     ''
 
   Object.assign(formulario, {
     titulo: obra.titulo ?? '',
     isbn: obra.isbn ?? '',
     tipo_obra: obra.tipo_obra ?? '',
-    editora: obra.editora ?? '',
-    ano: obra.ano ?? '',
-    preco_capa: obra.preco_capa ?? '',
+    editora: obra.editora ?? 'Senac',
+    ano: obra.ano_publicacao ?? '',
+    preco_capa: formatarPrecoParaInput(
+      obra.preco_capa,
+    ),
     ativo: obraEstaAtiva(obra),
     autor_id: autorId,
     categoria_id: categoriaId,
@@ -1182,6 +1021,7 @@ const fecharModalObra = () => {
 
   mostrarModalObra.value = false
   limparFormulario()
+  limparMensagens()
 }
 
 const carregarAuxiliares = async () => {
@@ -1266,10 +1106,14 @@ const validarFormulario = () => {
     return false
   }
 
+  const precoConvertido = converterPrecoParaNumero(
+    formulario.preco_capa,
+  )
+
   if (
     formulario.preco_capa === '' ||
-    Number(formulario.preco_capa) < 0 ||
-    Number.isNaN(Number(formulario.preco_capa))
+    Number.isNaN(precoConvertido) ||
+    precoConvertido < 0
   ) {
     exibirMensagemErro(
       'Informe um preço de capa válido.',
@@ -1317,19 +1161,16 @@ const salvarObra = async () => {
       formulario.tipo_obra ||
       '',
 
-    edicao:
-      formulario.editora.trim() ||
-      null,
+    editora: 'Senac',
 
     ano_publicacao:
       formulario.ano
         ? Number(formulario.ano)
         : null,
 
-    preco_capa:
-      formulario.preco_capa !== ''
-        ? Number(formulario.preco_capa)
-        : 0,
+    preco_capa: converterPrecoParaNumero(
+      formulario.preco_capa,
+    ),
 
     // O backend usa um status com 4 valores possíveis
     // (rascunho/publicado/esgotado/descontinuado). A tela mantém o
@@ -1342,19 +1183,20 @@ const salvarObra = async () => {
       : 'rascunho',
 
     categorias_id_categorias:
-      formulario.categoria_id ||
-      null,
+      formulario.categoria_id
+        ? Number(formulario.categoria_id)
+        : null,
 
     // O backend aceita múltiplos autores com percentual de
     // participação (somando 100%). Esta tela permite escolher só um
     // autor, que recebe 100% de participação automaticamente.
     autores: formulario.autor_id
       ? [
-          {
-            id_autores: formulario.autor_id,
-            percentual_participacao: 100,
-          },
-        ]
+        {
+          id_autores: Number(formulario.autor_id),
+          percentual_participacao: 100,
+        },
+      ]
       : [],
   }
 
@@ -1513,6 +1355,81 @@ watch(
 onMounted(() => {
   carregarObras()
 })
+
+const mascaraIsbn = (event) => {
+  const numeros = String(
+    event.target.value ?? '',
+  )
+    .replace(/\D/g, '')
+    .slice(0, 13)
+
+  formulario.isbn = numeros
+    .replace(/^(\d{3})(\d)/, '$1-$2')
+    .replace(/^(\d{3})-(\d{2})(\d)/, '$1-$2-$3')
+    .replace(
+      /^(\d{3})-(\d{2})-(\d{6})(\d)/,
+      '$1-$2-$3-$4',
+    )
+    .replace(
+      /^(\d{3})-(\d{2})-(\d{6})-(\d)(\d)/,
+      '$1-$2-$3-$4-$5',
+    )
+}
+
+const mascaraPreco = (event) => {
+  const numeros = String(
+    event.target.value ?? '',
+  ).replace(/\D/g, '')
+
+  if (!numeros) {
+    formulario.preco_capa = ''
+    return
+  }
+
+  formulario.preco_capa = (
+    Number(numeros) / 100
+  ).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
+const converterPrecoParaNumero = (valor) => {
+  if (
+    valor === null ||
+    valor === undefined ||
+    valor === ''
+  ) {
+    return 0
+  }
+
+  const texto = String(valor).trim()
+
+  if (texto.includes(',')) {
+    return Number(
+      texto
+        .replace(/\./g, '')
+        .replace(',', '.'),
+    )
+  }
+
+  return Number(texto)
+}
+
+const formatarPrecoParaInput = (valor) => {
+  if (
+    valor === null ||
+    valor === undefined ||
+    valor === ''
+  ) {
+    return ''
+  }
+
+  return Number(valor).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
 </script>
 
 <style scoped>
@@ -1536,7 +1453,7 @@ onMounted(() => {
   margin-bottom: 22px;
 }
 
-.page-header > div:first-child {
+.page-header>div:first-child {
   min-width: 0;
 }
 
@@ -1783,7 +1700,7 @@ onMounted(() => {
   gap: 12px;
 }
 
-.state-content > i {
+.state-content>i {
   color: #94a3b8;
   font-size: 24px;
 }
@@ -2121,6 +2038,7 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
+
   .modal-header,
   .modal-body,
   .modal-footer {

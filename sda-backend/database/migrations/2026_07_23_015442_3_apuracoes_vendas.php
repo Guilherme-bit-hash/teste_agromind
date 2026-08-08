@@ -4,12 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Parte 3/7 da antiga migration monolítica
- * `2026_07_23_015442_atualizar_modelagem_principal_do_sda`.
- *
- * Seção original: "3. Apurações x vendas".
- */
 return new class extends Migration
 {
     public function up(): void
@@ -36,7 +30,6 @@ return new class extends Migration
 
                 $table->timestamps();
 
-                // Uma venda só pode integrar uma apuração.
                 $table->unique('vendas_id_vendas', 'apuracoes_vendas_venda_unique');
 
                 $table->index(

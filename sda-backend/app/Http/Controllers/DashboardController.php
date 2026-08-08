@@ -105,12 +105,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get()
             ->map(function (Autor $autor): array {
-                $quantidadeObras = Obra::query()
-                    ->where(
-                        'autores_id_autores',
-                        $autor->id_autores
-                    )
-                    ->count();
+               $quantidadeObras = $autor->obras()->count();
 
                 $saldoRetido = SaldoRetido::query()
                     ->where(
@@ -282,9 +277,7 @@ class DashboardController extends Controller
             })
             ->sum('valor_pago');
 
-        $obrasPublicadas = Obra::query()
-            ->where('autores_id_autores', $autorId)
-            ->count();
+        $obrasPublicadas = $autor->obras()->count();
 
         $ultimoPagamento = Pagamento::query()
             ->whereHas('royalty', function ($query) use ($autorId) {

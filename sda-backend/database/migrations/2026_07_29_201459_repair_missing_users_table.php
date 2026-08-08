@@ -28,6 +28,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // NÃ£o removemos a tabela para evitar perda acidental de usuÃ¡rios.
+        
     }
 };

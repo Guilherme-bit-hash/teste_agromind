@@ -304,15 +304,25 @@ class ApuracaoController extends Controller
      * Verifica importações, vendas, obras, autores e contratos.
      */
     public function verificarImportacoes(
-        string $id
+        Request $request
     ): JsonResponse {
-        $apuracao = Apuracao::find($id);
+        $dados = $request->validate([
+            'ano' => [
+                'required',
+                'integer',
+                'between:2000,2100',
+            ],
+            'trimestre' => [
+                'required',
+                'integer',
+                'between:1,4',
+            ],
+        ]);
 
-        if (!$apuracao) {
-            return response()->json([
-                'mensagem' => 'Apuração não encontrada.',
-            ], 404);
-        }
+        $apuracao = $this->localizarOuCriarApuracao(
+            (int) $dados['ano'],
+            (int) $dados['trimestre']
+        );
 
         if ($apuracao->estaConcluida()) {
             return response()->json([
@@ -486,20 +496,37 @@ class ApuracaoController extends Controller
     /**
      * Calcula e grava os royalties da apuração.
      */
-    public function calcular(string $id): JsonResponse
+    public function calcular(Request $request): JsonResponse
     {
+        $dados = $request->validate([
+            'ano' => [
+                'required',
+                'integer',
+                'between:2000,2100',
+            ],
+            'trimestre' => [
+                'required',
+                'integer',
+                'between:1,4',
+            ],
+        ]);
+
+        $ano = (int) $dados['ano'];
+        $trimestre = (int) $dados['trimestre'];
+
         try {
-            $resultado = DB::transaction(function () use ($id) {
+            $resultado = DB::transaction(function () use ($ano, $trimestre) {
                 $apuracao = Apuracao::query()
+                    ->where('ano', $ano)
+                    ->where('trimestre', $trimestre)
                     ->lockForUpdate()
-                    ->find($id);
+                    ->first();
 
                 if (!$apuracao) {
-                    throw ValidationException::withMessages([
-                        'apuracao' => [
-                            'Apuração não encontrada.',
-                        ],
-                    ]);
+                    $apuracao = $this->localizarOuCriarApuracao(
+                        $ano,
+                        $trimestre
+                    );
                 }
 
                 if ($apuracao->estaConcluida()) {
@@ -956,6 +983,46 @@ class ApuracaoController extends Controller
                 ],
             ]);
         }
+    }
+
+    /**
+     * Localiza a apuração do período informado ou cria uma nova,
+     * seguindo os mesmos valores padrão usados em store().
+     */
+    private function localizarOuCriarApuracao(
+        int $ano,
+        int $trimestre
+    ): Apuracao {
+        $apuracao = Apuracao::query()
+            ->where('ano', $ano)
+            ->where('trimestre', $trimestre)
+            ->first();
+
+        if ($apuracao) {
+            return $apuracao;
+        }
+
+        $periodo = $this->obterPeriodoTrimestral(
+            $ano,
+            $trimestre
+        );
+
+        return Apuracao::create([
+            'ano' => $ano,
+            'trimestre' => $trimestre,
+            'periodo_inicio' => $periodo['periodo_inicio'],
+            'periodo_fim' => $periodo['periodo_fim'],
+            'status' => false,
+            'etapa' => 'verificacao',
+            'situacao' => 'em_andamento',
+            'data_processamento' => now()->toDateString(),
+            'total_importacoes' => 0,
+            'total_vendas' => 0,
+            'total_autores' => 0,
+            'total_documentos' => 0,
+            'valor_bruto' => 0,
+            'valor_royalties' => 0,
+        ]);
     }
 
     /**

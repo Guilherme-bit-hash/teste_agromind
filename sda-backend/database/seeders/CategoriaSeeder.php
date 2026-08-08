@@ -22,7 +22,7 @@ class CategoriaSeeder extends Seeder
             ['nome' => 'Conto', 'descricao' => 'Narrativas curtas com enredo condensado e poucos personagens'],
             ['nome' => 'Crônica', 'descricao' => 'Textos breves que retratam o cotidiano com olhar crítico ou humorístico'],
             ['nome' => 'Biografia', 'descricao' => 'Obras que narram a vida de uma pessoa real'],
-            ['nome' => 'Autoajuda', 'descricao' => 'Livros com orientações para desenvolvimento pessoal e profissional'],
+            ['nome' => 'Auto ajuda', 'descricao' => 'Livros com orientações para desenvolvimento pessoal e profissional'],
             ['nome' => 'História', 'descricao' => 'Obras que analisam eventos passados e suas implicações'],
             ['nome' => 'Filosofia', 'descricao' => 'Obras que discutem questões fundamentais sobre existência, conhecimento e ética'],
             ['nome' => 'Ciências', 'descricao' => 'Obras de divulgação científica e estudos das ciências naturais e exatas'],

@@ -5,15 +5,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Parte 6/7 da antiga migration monolítica
- * `2026_07_23_015442_atualizar_modelagem_principal_do_sda`.
- *
- * Seção original: "6. Canal de venda".
- *
- * Inverte a direção do relacionamento: antes `canal_venda` guardava
- * `vendas_id_vendas`; agora `vendas` guarda `canal_venda_id_canal_venda`.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -27,7 +18,6 @@ return new class extends Migration
             });
         }
 
-        // Migra a relação antiga para vendas.
         if (Schema::hasTable('canal_venda') && Schema::hasColumn('canal_venda', 'vendas_id_vendas')) {
             DB::statement(
                 'UPDATE vendas AS v

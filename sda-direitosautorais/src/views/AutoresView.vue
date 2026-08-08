@@ -19,7 +19,8 @@
         <div class="filter-chips">
           <span class="filter-chip" :class="{ active: filtro === 'todos' }" @click="filtro = 'todos'">Todos</span>
           <span class="filter-chip" :class="{ active: filtro === 'ativos' }" @click="filtro = 'ativos'">Ativos</span>
-          <span class="filter-chip" :class="{ active: filtro === 'inativos' }" @click="filtro = 'inativos'">Inativos</span>
+          <span class="filter-chip" :class="{ active: filtro === 'inativos' }"
+            @click="filtro = 'inativos'">Inativos</span>
         </div>
       </div>
     </div>
@@ -29,8 +30,15 @@
         <table>
           <thead>
             <tr>
-              <th>Nome</th><th>CPF/CNPJ</th><th>Banco</th><th>Agência/Conta</th>
-              <th>Obras</th><th>Saldo Retido</th><th>Consentimento</th><th>Status</th><th>Ações</th>
+              <th>Nome</th>
+              <th>CPF/CNPJ</th>
+              <th>Banco</th>
+              <th>Agência/Conta</th>
+              <th>Obras</th>
+              <th>Saldo Retido</th>
+              <th>Consentimento</th>
+              <th>Status</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -38,7 +46,8 @@
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
             <tr v-else-if="autoresFiltrados.length === 0">
-              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum autor encontrado.</td>
+              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum autor encontrado.
+              </td>
             </tr>
             <tr v-for="autor in autoresFiltrados" :key="autor.id_autores">
               <td>
@@ -53,7 +62,9 @@
               <td style="font-size:.83rem">{{ autor.cpf_cnpj }}</td>
               <td style="font-size:.83rem">{{ autor.banco }}</td>
               <td style="font-size:.83rem">{{ autor.agencia }} / {{ autor.conta }}</td>
-              <td><span class="badge badge-primary">{{ autor.obras_count ?? 0 }}</span></td>
+              <td><span class="obras-count">
+                  {{ autor.obras_count ?? 0 }}
+                </span></td>
               <td class="text-money">R$ {{ autor.saldo_retido ?? '0,00' }}</td>
               <td><span class="badge badge-success">Dado</span></td>
               <td>
@@ -70,8 +81,8 @@
                     @click="$router.push({ name: 'obras', query: { autor: autor.id_autores } })">
                     <i class="fa-solid fa-book"></i>
                   </button>
-                  <button class="btn btn-outline btn-sm btn-icon" title="Excluir"
-                    style="color:var(--danger)" @click="excluir(autor)">
+                  <button class="btn btn-outline btn-sm btn-icon" title="Excluir" style="color:var(--danger)"
+                    @click="excluir(autor)">
                     <i class="fa-solid fa-trash"></i>
                   </button>
                 </div>
@@ -83,15 +94,22 @@
     </div>
 
     <!-- Modal -->
-    <div v-if="modalAberto" class="modal-backdrop" @click.self="fecharModal">
+    <div v-if="modalAberto" class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
           <h3>{{ editando ? 'Editar Autor' : 'Novo Autor' }}</h3>
-          <button class="modal-close-btn" @click="fecharModal">
+          <button type="button" class="modal-close-btn" @click="fecharModal">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
         <div class="modal-body">
+          <div v-if="erroModal" class="modal-error" role="alert">
+            <span>{{ erroModal }}</span>
+
+            <button type="button" class="modal-error-close" aria-label="Fechar mensagem" @click="erroModal = ''">
+              ×
+            </button>
+          </div>
 
           <div class="form-section-title">Dados Pessoais</div>
           <div class="form-grid">
@@ -109,8 +127,8 @@
             </div>
             <div class="form-group">
               <label>CPF/CNPJ *</label>
-              <input v-model="form.cpf_cnpj" type="text" placeholder="000.000.000-00"
-                @input="mascaraCpfCnpj" maxlength="18">
+              <input v-model="form.cpf_cnpj" type="text" placeholder="000.000.000-00" @input="mascaraCpfCnpj"
+                maxlength="18">
             </div>
             <div class="form-group">
               <label>E-mail *</label>
@@ -118,8 +136,8 @@
             </div>
             <div class="form-group">
               <label>Telefone</label>
-              <input v-model="form.telefone" type="text" placeholder="(00) 00000-0000"
-                @input="mascaraTelefone" maxlength="15">
+              <input v-model="form.telefone" type="text" placeholder="(00) 00000-0000" @input="mascaraTelefone"
+                maxlength="15">
             </div>
             <div class="form-group">
               <label>Status *</label>
@@ -142,8 +160,7 @@
             </div>
             <div class="form-group">
               <label>Estado (UF)</label>
-              <input v-model="form.estado" type="text" placeholder="UF" maxlength="2"
-                style="text-transform:uppercase">
+              <input v-model="form.estado" type="text" placeholder="UF" maxlength="2" style="text-transform:uppercase">
             </div>
           </div>
 
@@ -155,11 +172,13 @@
             </div>
             <div class="form-group">
               <label>Agência</label>
-              <input v-model="form.agencia" type="text" placeholder="0000">
+              <input v-model="form.agencia" type="text" inputmode="numeric" placeholder="0000-0" maxlength="6"
+                @input="mascaraAgencia" />
             </div>
             <div class="form-group">
               <label>Conta</label>
-              <input v-model="form.conta" type="text" placeholder="00000-0">
+              <input v-model="form.conta" type="text" inputmode="numeric" placeholder="00000-0" maxlength="13"
+                @input="mascaraConta" />
             </div>
             <div class="form-group">
               <label>PIX</label>
@@ -169,8 +188,10 @@
 
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="fecharModal">Cancelar</button>
-          <button class="btn btn-primary" @click="salvar" :disabled="salvando">
+          <button type="button" class="btn btn-outline" @click="fecharModal">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" @click="salvar" :disabled="salvando">
             {{ salvando ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
@@ -192,6 +213,7 @@ const salvando = ref(false)
 const busca = ref('')
 const filtro = ref('todos')
 const modalAberto = ref(false)
+const erroModal = ref('')
 const editando = ref(null)
 
 const formVazio = () => ({
@@ -224,41 +246,99 @@ async function carregar() {
 }
 
 function abrirModal(autor = null) {
+  erroModal.value = ''
   editando.value = autor
-  form.value = autor ? { ...autor } : formVazio()
+
+  form.value = autor
+    ? {
+      ...formVazio(),
+      ...autor,
+      agencia: formatarAgencia(autor.agencia),
+      conta: formatarConta(autor.conta),
+    }
+    : formVazio()
+
   modalAberto.value = true
 }
-
 function fecharModal() {
   modalAberto.value = false
   editando.value = null
+  erroModal.value = ''
 }
 
 async function salvar() {
+  erroModal.value = ''
+
+  if (
+    !form.value.nome ||
+    !form.value.tipo_pessoa ||
+    !form.value.cpf_cnpj ||
+    !form.value.email
+  ) {
+    erroModal.value =
+      'Preencha todos os campos obrigatórios.'
+
+    return
+  }
+
   salvando.value = true
+
   try {
     const url = editando.value
       ? `${API}/autores/${editando.value.id_autores}`
       : `${API}/autores`
-    const method = editando.value ? 'PUT' : 'POST'
+
+    const method = editando.value
+      ? 'PUT'
+      : 'POST'
+
     const res = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(form.value)
+
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+
+      body: JSON.stringify(form.value),
     })
+
     const data = await res.json()
+
     if (!res.ok) {
-      if (data.errors) {
-        alert(Object.values(data.errors).flat().join('\n'))
+      if (
+        data.errors &&
+        typeof data.errors === 'object'
+      ) {
+        const mensagens = Object.values(data.errors)
+          .flat()
+          .filter(Boolean)
+
+        erroModal.value =
+          mensagens.join(' ') ||
+          'Verifique os dados informados.'
       } else {
-        alert(data.message ?? 'Erro ao salvar autor.')
+        erroModal.value =
+          data.message ||
+          'Erro ao salvar autor.'
       }
+
       return
     }
+
     await carregar()
     fecharModal()
-  } catch { alert('Erro de conexão com o servidor.') }
-  finally { salvando.value = false }
+  } catch (erro) {
+    console.error(
+      'Erro ao salvar autor:',
+      erro,
+    )
+
+    erroModal.value =
+      'Erro de conexão com o servidor.'
+  } finally {
+    salvando.value = false
+  }
 }
 
 async function excluir(autor) {
@@ -281,13 +361,13 @@ function mascaraCpfCnpj(e) {
   let v = e.target.value.replace(/\D/g, '')
   if (v.length <= 11) {
     v = v.replace(/(\d{3})(\d)/, '$1.$2')
-         .replace(/(\d{3})(\d)/, '$1.$2')
-         .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
   } else {
     v = v.replace(/^(\d{2})(\d)/, '$1.$2')
-         .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-         .replace(/\.(\d{3})(\d)/, '.$1/$2')
-         .replace(/(\d{4})(\d)/, '$1-$2')
+      .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/\.(\d{3})(\d)/, '.$1/$2')
+      .replace(/(\d{4})(\d)/, '$1-$2')
   }
   form.value.cpf_cnpj = v
 }
@@ -299,5 +379,90 @@ function mascaraTelefone(e) {
   form.value.telefone = v
 }
 
+function mascaraAgencia(event) {
+  let numeros = event.target.value
+    .replace(/\D/g, '')
+    .slice(0, 5)
+
+  if (numeros.length > 4) {
+    numeros = numeros.replace(
+      /(\d{4})(\d)/,
+      '$1-$2',
+    )
+  }
+
+  form.value.agencia = numeros
+}
+
+function mascaraConta(event) {
+  let numeros = event.target.value
+    .replace(/\D/g, '')
+    .slice(0, 12)
+
+  if (numeros.length > 1) {
+    numeros = numeros.replace(
+      /(\d+)(\d)$/,
+      '$1-$2',
+    )
+  }
+
+  form.value.conta = numeros
+}
+
+function formatarAgencia(valor) {
+  const numeros = String(valor ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 5)
+
+  return numeros.replace(
+    /(\d{4})(\d)/,
+    '$1-$2',
+  )
+}
+
+function formatarConta(valor) {
+  const numeros = String(valor ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 12)
+
+  return numeros.replace(
+    /(\d+)(\d)$/,
+    '$1-$2',
+  )
+}
+
 onMounted(carregar)
 </script>
+
+<style scoped>
+.modal-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #991b1b;
+  background: #fef2f2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.modal-error span {
+  flex: 1;
+}
+
+.modal-error-close {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  color: #991b1b;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+</style>

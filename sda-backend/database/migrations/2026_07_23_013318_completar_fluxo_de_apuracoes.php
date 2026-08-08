@@ -9,16 +9,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Apurações
-        |--------------------------------------------------------------------------
-        |
-        | A tabela original possuía somente um status booleano e uma data inicial.
-        | Estes campos permitem controlar todo o fluxo trimestral.
-        |
-        */
-
         Schema::table('apuracoes', function (Blueprint $table) {
             $table
                 ->date('periodo_fim')
@@ -106,30 +96,11 @@ return new class extends Migration
             );
         });
 
-        /*
-        |--------------------------------------------------------------------------
-        | Usuário temporariamente opcional
-        |--------------------------------------------------------------------------
-        |
-        | O login do frontend ainda está mockado. Portanto, uma apuração precisa
-        | poder ser criada mesmo sem um usuário autenticado.
-        |
-        */
-
         if (Schema::hasColumn('apuracoes', 'users_id')) {
             Schema::table('apuracoes', function (Blueprint $table) {
                 $table->foreignId('users_id')->nullable()->change();
             });
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Royalties
-        |--------------------------------------------------------------------------
-        |
-        | Cada royalty calculado precisa informar de qual apuração e obra surgiu.
-        |
-        */
 
         Schema::table('royalties', function (Blueprint $table) {
             $table
@@ -172,15 +143,6 @@ return new class extends Migration
             );
         });
 
-        /*
-        |--------------------------------------------------------------------------
-        | Documentos
-        |--------------------------------------------------------------------------
-        |
-        | Os demonstrativos gerados passam a pertencer a uma apuração.
-        |
-        */
-
         Schema::table('documentos', function (Blueprint $table) {
             $table
                 ->foreignId('apuracoes_id_apuracoes')
@@ -221,16 +183,7 @@ return new class extends Migration
                 'documentos_apuracao_index'
             );
         });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Vendas
-        |--------------------------------------------------------------------------
-        |
-        | Permite identificar qual importação originou cada venda.
-        |
-        */
-
+        
         Schema::table('vendas', function (Blueprint $table) {
             $table
                 ->foreignId('importacoes_id_importacoes')

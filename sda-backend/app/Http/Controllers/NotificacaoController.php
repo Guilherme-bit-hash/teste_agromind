@@ -2,82 +2,172 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Notificacao;
-
 use App\Http\Requests\StoreNotificacaoRequest;
 use App\Http\Requests\UpdateNotificacaoRequest;
+use App\Models\Notificacao;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class NotificacaoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        $notificacoes = Notificacao::all();
-        return response()->json($notificacoes);
+    public function index(Request $request): JsonResponse
+{
+    $usuario = $request->user();
+
+    if (!$usuario) {
+        return response()->json([
+            'message' => 'Usuário não autenticado.',
+        ], 401);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+    $query = Notificacao::query()
+        ->where('users_id', $usuario->id)
+        ->orderByDesc('created_at');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreNotificacaoRequest $request)
-    {
-        $notificacao = Notificacao::create($request->validated());
-        return response()->json($notificacao, 201);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $notificacao = Notificacao::find($id);
-        if(!$notificacao){
-            return response()->json(['mensagem' => 'Notificação não encontrada'], 404);
+        if ($request->filled('lida')) {
+            $query->where(
+                'lida',
+                filter_var(
+                    $request->query('lida'),
+                    FILTER_VALIDATE_BOOLEAN,
+                ),
+            );
         }
+
+        $notificacoes = $query->get();
+
+        return response()->json([
+            'data' => $notificacoes,
+
+            'resumo' => [
+                'total' => $notificacoes->count(),
+
+                'nao_lidas' => $notificacoes
+                    ->where('lida', false)
+                    ->count(),
+
+                'lidas' => $notificacoes
+                    ->where('lida', true)
+                    ->count(),
+            ],
+        ]);
+    }
+
+    public function store(
+        StoreNotificacaoRequest $request,
+    ): JsonResponse {
+        $dados = $request->validated();
+
+        /*
+         * Caso o usuário não seja informado,
+         * a notificação pertence ao usuário autenticado.
+         */
+        $dados['users_id'] =
+            $dados['users_id'] ??
+            $request->user()->id;
+
+        $dados['lida'] =
+            $dados['lida'] ?? false;
+
+        $notificacao = Notificacao::create($dados);
+
+        return response()->json(
+            $notificacao,
+            201,
+        );
+    }
+
+    public function show(
+        Request $request,
+        string $id,
+    ): JsonResponse {
+        $notificacao = $this->buscarDoUsuario(
+            $request,
+            $id,
+        );
+
         return response()->json($notificacao);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+    public function update(
+        UpdateNotificacaoRequest $request,
+        string $id,
+    ): JsonResponse {
+        $notificacao = $this->buscarDoUsuario(
+            $request,
+            $id,
+        );
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateNotificacaoRequest $request, string $id)
-    {
-        $notificacao = Notificacao::find($id);
-        if(!$notificacao){
-            return response()->json(['mensagem' => 'Notificação não encontrada'], 404);
-        }
-        $notificacao->update($request->validated());
+        /*
+         * Impede que um usuário transfira uma
+         * notificação para outro usuário.
+         */
+        $dados = $request->safe()->except([
+            'users_id',
+        ]);
+
+        $notificacao->update($dados);
+
         return response()->json($notificacao);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        $notificacao = Notificacao::find($id);
-        if(!$notificacao){
-            return response()->json(['mensagem' => 'Notificação não encontrada'], 404);
-        }
+    public function destroy(
+        Request $request,
+        string $id,
+    ): JsonResponse {
+        $notificacao = $this->buscarDoUsuario(
+            $request,
+            $id,
+        );
+
         $notificacao->delete();
-        return response()->json(['mensagem' => 'Notificação apagada com sucesso']);
+
+        return response()->json([
+            'mensagem' =>
+                'Notificação excluída com sucesso.',
+        ]);
+    }
+
+    public function marcarTodasComoLidas(
+    Request $request,
+): JsonResponse {
+    $usuario = $request->user();
+
+    if (!$usuario) {
+        return response()->json([
+            'message' => 'Usuário não autenticado.',
+        ], 401);
+    }
+
+    $quantidade = Notificacao::query()
+        ->where('users_id', $usuario->id)
+        ->where('lida', false)
+        ->update([
+            'lida' => true,
+        ]);
+
+    return response()->json([
+        'mensagem' =>
+            'Todas as notificações foram marcadas como lidas.',
+
+        'quantidade_atualizada' =>
+            $quantidade,
+    ]);
+}
+
+    private function buscarDoUsuario(
+        Request $request,
+        string $id,
+    ): Notificacao {
+        return Notificacao::query()
+            ->where(
+                'users_id',
+                $request->user()->id,
+            )
+            ->where(
+                'id_notificacoes',
+                $id,
+            )
+            ->firstOrFail();
     }
 }

@@ -6,17 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('cpf_cnpj')->nullable()->unique(); // 👉 NOVO — permite login por CPF
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('role')->default('autor');
+            $table->boolean('ativo')->default(true);
+            $table->date('ultimo_acesso')->nullable();
+            $table->boolean('primeiro_acesso')->default(true); // 👉 NOVO — força troca de senha
+            $table->unsignedBigInteger('autor_id')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -37,9 +40,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');
@@ -47,4 +47,3 @@ return new class extends Migration
         Schema::dropIfExists('sessions');
     }
 };
-

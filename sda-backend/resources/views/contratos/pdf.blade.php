@@ -9,7 +9,7 @@
     >
 
     <title>
-        Contrato {{ $contrato->codigo ?? $contrato->id }}
+        Contrato {{ $contrato->numero_contrato ?? $contrato->id_contratos }}
     </title>
 
     <style>
@@ -132,7 +132,9 @@
 <body>
     @php
         $obra = $contrato->obra;
-        $autor = $obra?->autor;
+
+        $autores = $obra?->autores ?? collect();
+        $autor = $autores->first();
 
         $percentual =
             $contrato->percentual_royalty
@@ -152,7 +154,10 @@
 
             <p>
                 Código:
-                {{ $contrato->codigo ?? 'CT-' . $contrato->id }}
+                {{
+                    $contrato->numero_contrato
+                    ?? 'CT-' . $contrato->id_contratos
+                }}
             </p>
         </header>
 
@@ -202,7 +207,14 @@
                     </span>
 
                     <span class="value">
-                        {{ number_format((float) $percentual, 2, ',', '.') }}%
+                        {{
+                            number_format(
+                                (float) $percentual,
+                                2,
+                                ',',
+                                '.'
+                            )
+                        }}%
                     </span>
                 </div>
 
@@ -210,7 +222,11 @@
                     <span class="label">Status</span>
 
                     <span class="value">
-                        {{ $contrato->vigente ? 'Vigente' : 'Inativo' }}
+                        {{
+                            $contrato->status
+                                ? 'Vigente'
+                                : 'Encerrado'
+                        }}
                     </span>
                 </div>
 
@@ -252,13 +268,22 @@
             <p class="clause">
                 O presente contrato estabelece a remuneração de
                 royalties referente à exploração comercial da obra
-                <strong>{{ $obra?->titulo ?? 'não informada' }}</strong>.
+                <strong>
+                    {{ $obra?->titulo ?? 'não informada' }}
+                </strong>.
             </p>
 
             <p class="clause">
                 O responsável financeiro fará jus ao percentual de
                 <strong>
-                    {{ number_format((float) $percentual, 2, ',', '.') }}%
+                    {{
+                        number_format(
+                            (float) $percentual,
+                            2,
+                            ',',
+                            '.'
+                        )
+                    }}%
                 </strong>
                 sobre os valores considerados para fins de apuração
                 dos direitos autorais, conforme as regras institucionais

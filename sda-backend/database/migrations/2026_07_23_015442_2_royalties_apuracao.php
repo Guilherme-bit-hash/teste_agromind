@@ -5,12 +5,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Parte 2/7 da antiga migration monolítica
- * `2026_07_23_015442_atualizar_modelagem_principal_do_sda`.
- *
- * Seção original: "2. Royalties vinculados à apuração".
- */
 return new class extends Migration
 {
     public function up(): void
