@@ -203,9 +203,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import api from '../api'
 
 const router = useRouter()
-const API = 'http://localhost:8000/api'
 
 const autores = ref([])
 const carregando = ref(false)
@@ -238,11 +238,24 @@ const autoresFiltrados = computed(() => {
 
 async function carregar() {
   carregando.value = true
+
   try {
-    const res = await fetch(`${API}/autores`)
-    autores.value = await res.json()
-  } catch { alert('Erro ao carregar autores.') }
-  finally { carregando.value = false }
+    const { data } = await api.get('/autores')
+
+    autores.value = Array.isArray(data)
+      ? data
+      : data.data ?? []
+  } catch (erro) {
+    console.error('Erro ao carregar autores:', erro)
+
+    alert(
+      erro.response?.data?.message ||
+      erro.response?.data?.mensagem ||
+      'Erro ao carregar autores.'
+    )
+  } finally {
+    carregando.value = false
+  }
 }
 
 function abrirModal(autor = null) {
@@ -284,77 +297,79 @@ async function salvar() {
   salvando.value = true
 
   try {
-    const url = editando.value
-      ? `${API}/autores/${editando.value.id_autores}`
-      : `${API}/autores`
-
-    const method = editando.value
-      ? 'PUT'
-      : 'POST'
-
-    const res = await fetch(url, {
-      method,
-
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-
-      body: JSON.stringify(form.value),
-    })
-
-    const data = await res.json()
-
-    if (!res.ok) {
-      if (
-        data.errors &&
-        typeof data.errors === 'object'
-      ) {
-        const mensagens = Object.values(data.errors)
-          .flat()
-          .filter(Boolean)
-
-        erroModal.value =
-          mensagens.join(' ') ||
-          'Verifique os dados informados.'
-      } else {
-        erroModal.value =
-          data.message ||
-          'Erro ao salvar autor.'
-      }
-
-      return
+    if (editando.value) {
+      await api.put(
+        `/autores/${editando.value.id_autores}`,
+        form.value
+      )
+    } else {
+      await api.post(
+        '/autores',
+        form.value
+      )
     }
 
     await carregar()
     fecharModal()
+
   } catch (erro) {
     console.error(
       'Erro ao salvar autor:',
-      erro,
+      erro
     )
 
-    erroModal.value =
-      'Erro de conexão com o servidor.'
+    if (
+      erro.response?.data?.errors &&
+      typeof erro.response.data.errors === 'object'
+    ) {
+      const mensagens = Object.values(
+        erro.response.data.errors
+      )
+        .flat()
+        .filter(Boolean)
+
+      erroModal.value =
+        mensagens.join(' ') ||
+        'Verifique os dados informados.'
+    } else {
+      erroModal.value =
+        erro.response?.data?.message ||
+        erro.response?.data?.mensagem ||
+        'Erro ao salvar autor.'
+    }
   } finally {
     salvando.value = false
   }
 }
 
 async function excluir(autor) {
-  if (!confirm(`Deseja excluir o autor "${autor.nome}"? Esta ação não pode ser desfeita.`)) return
+  if (
+    !confirm(
+      `Deseja excluir o autor "${autor.nome}"? Esta ação não pode ser desfeita.`
+    )
+  ) {
+    return
+  }
+
   try {
-    const res = await fetch(`${API}/autores/${autor.id_autores}`, {
-      method: 'DELETE',
-      headers: { 'Accept': 'application/json' }
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      alert(data.message ?? 'Erro ao excluir autor.')
-      return
-    }
+    await api.delete(
+      `/autores/${autor.id_autores}`
+    )
+
     await carregar()
-  } catch { alert('Erro de conexão com o servidor.') }
+
+  } catch (erro) {
+    console.error(
+      'Erro ao excluir autor:',
+      erro
+    )
+
+    alert(
+      erro.response?.data?.message ||
+      erro.response?.data?.mensagem ||
+      'Erro ao excluir autor.'
+    )
+  }
 }
 
 function mascaraCpfCnpj(e) {
