@@ -363,60 +363,35 @@ onMounted(carregarUsuarios)
         </p>
       </div>
 
-      <button
-        type="button"
-        class="btn btn-primary"
-        @click="abrirModal()"
-      >
+      <button type="button" class="btn btn-primary" @click="abrirModal()">
         <i class="fa-solid fa-user-plus"></i>
         Novo Usuário
       </button>
     </div>
 
-    <div
-      v-if="mensagemErro"
-      class="alert alert-danger mb-3"
-      role="alert"
-    >
+    <div v-if="mensagemErro" class="alert alert-danger mb-3" role="alert">
       <i class="fa-solid fa-circle-exclamation"></i>
       <span>{{ mensagemErro }}</span>
 
-      <button
-        type="button"
-        class="alert-close"
-        @click="mensagemErro = ''"
-      >
+      <button type="button" class="alert-close" @click="mensagemErro = ''">
         ×
       </button>
     </div>
 
-    <div
-      v-if="mensagemSucesso"
-      class="alert alert-success mb-3"
-      role="status"
-    >
+    <div v-if="mensagemSucesso" class="alert alert-success mb-3" role="status">
       <i class="fa-solid fa-circle-check"></i>
       <span>{{ mensagemSucesso }}</span>
 
-      <button
-        type="button"
-        class="alert-close"
-        @click="mensagemSucesso = ''"
-      >
+      <button type="button" class="alert-close" @click="mensagemSucesso = ''">
         ×
       </button>
     </div>
 
     <div class="user-summary">
-      <button
-        type="button"
-        class="summary-card"
-        :class="{
-          active:
-            filtroPerfil === 'todos',
-        }"
-        @click="filtroPerfil = 'todos'"
-      >
+      <button type="button" class="summary-card" :class="{
+        active:
+          filtroPerfil === 'todos',
+      }" @click="filtroPerfil = 'todos'">
         <i class="fa-solid fa-users"></i>
 
         <span>
@@ -425,15 +400,10 @@ onMounted(carregarUsuarios)
         </span>
       </button>
 
-      <button
-        type="button"
-        class="summary-card"
-        :class="{
-          active:
-            filtroPerfil === 'admin',
-        }"
-        @click="filtroPerfil = 'admin'"
-      >
+      <button type="button" class="summary-card" :class="{
+        active:
+          filtroPerfil === 'admin',
+      }" @click="filtroPerfil = 'admin'">
         <i class="fa-solid fa-user-shield"></i>
 
         <span>
@@ -444,15 +414,10 @@ onMounted(carregarUsuarios)
         </span>
       </button>
 
-      <button
-        type="button"
-        class="summary-card"
-        :class="{
-          active:
-            filtroPerfil === 'analista',
-        }"
-        @click="filtroPerfil = 'analista'"
-      >
+      <button type="button" class="summary-card" :class="{
+        active:
+          filtroPerfil === 'analista',
+      }" @click="filtroPerfil = 'analista'">
         <i class="fa-solid fa-user-gear"></i>
 
         <span>
@@ -463,15 +428,10 @@ onMounted(carregarUsuarios)
         </span>
       </button>
 
-      <button
-        type="button"
-        class="summary-card"
-        :class="{
-          active:
-            filtroPerfil === 'autor',
-        }"
-        @click="filtroPerfil = 'autor'"
-      >
+      <button type="button" class="summary-card" :class="{
+        active:
+          filtroPerfil === 'autor',
+      }" @click="filtroPerfil = 'autor'">
         <i class="fa-solid fa-user-pen"></i>
 
         <span>
@@ -486,17 +446,10 @@ onMounted(carregarUsuarios)
         <div class="search-bar">
           <i class="fa-solid fa-search"></i>
 
-          <input
-            v-model="busca"
-            type="text"
-            placeholder="Buscar por nome ou e-mail..."
-          >
+          <input v-model="busca" type="text" placeholder="Buscar por nome ou e-mail...">
         </div>
 
-        <select
-          v-model="filtroPerfil"
-          class="role-filter"
-        >
+        <select v-model="filtroPerfil" class="role-filter">
           <option value="todos">
             Todos os perfis
           </option>
@@ -531,33 +484,21 @@ onMounted(carregarUsuarios)
 
           <tbody>
             <tr v-if="carregando">
-              <td
-                colspan="5"
-                class="table-empty"
-              >
+              <td colspan="5" class="table-empty">
                 <i class="fa-solid fa-spinner fa-spin"></i>
                 Carregando usuários...
               </td>
             </tr>
 
-            <tr
-              v-else-if="
-                usuariosFiltrados.length === 0
-              "
-            >
-              <td
-                colspan="5"
-                class="table-empty"
-              >
+            <tr v-else-if="
+              usuariosFiltrados.length === 0
+            ">
+              <td colspan="5" class="table-empty">
                 Nenhum usuário encontrado.
               </td>
             </tr>
 
-            <tr
-              v-for="usuario in usuariosFiltrados"
-              v-else
-              :key="usuario.id"
-            >
+            <tr v-for="usuario in usuariosFiltrados" v-else :key="usuario.id">
               <td>
                 <div class="user-cell">
                   <div class="user-avatar">
@@ -581,12 +522,8 @@ onMounted(carregarUsuarios)
               </td>
 
               <td>
-                <span
-                  class="badge"
-                  :class="
-                    classePerfil(usuario.role)
-                  "
-                >
+                <span class="badge" :class="classePerfil(usuario.role)
+                  ">
                   {{ nomePerfil(usuario.role) }}
                 </span>
               </td>
@@ -601,33 +538,20 @@ onMounted(carregarUsuarios)
 
               <td>
                 <div class="table-actions">
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-sm btn-icon"
-                    title="Editar usuário"
-                    @click="abrirModal(usuario)"
-                  >
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Editar usuário"
+                    @click="abrirModal(usuario)">
                     <i class="fa-solid fa-pen"></i>
                   </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-sm btn-icon delete-button"
-                    title="Excluir usuário"
-                    :disabled="
-                      excluindoId === usuario.id ||
+                  <button type="button" class="btn btn-outline btn-sm btn-icon delete-button" title="Excluir usuário"
+                    :disabled="excluindoId === usuario.id ||
                       Number(usuario.id) ===
-                        Number(auth.user?.id)
-                    "
-                    @click="excluirUsuario(usuario)"
-                  >
-                    <i
-                      :class="
-                        excluindoId === usuario.id
-                          ? 'fa-solid fa-spinner fa-spin'
-                          : 'fa-solid fa-trash'
-                      "
-                    ></i>
+                      Number(auth.user?.id)
+                      " @click="excluirUsuario(usuario)">
+                    <i :class="excluindoId === usuario.id
+                        ? 'fa-solid fa-spinner fa-spin'
+                        : 'fa-solid fa-trash'
+                      "></i>
                   </button>
                 </div>
               </td>
@@ -637,10 +561,7 @@ onMounted(carregarUsuarios)
       </div>
     </div>
 
-    <div
-      v-if="modalAberto"
-      class="modal-backdrop"
-    >
+    <div v-if="modalAberto" class="modal-backdrop">
       <div class="modal-box user-modal">
         <div class="modal-header">
           <h3>
@@ -651,28 +572,17 @@ onMounted(carregarUsuarios)
             }}
           </h3>
 
-          <button
-            type="button"
-            class="modal-close-btn"
-            @click="fecharModal"
-          >
+          <button type="button" class="modal-close-btn" @click="fecharModal">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
         <form @submit.prevent="salvarUsuario">
           <div class="modal-body">
-            <div
-              v-if="erroModal"
-              class="modal-error"
-              role="alert"
-            >
+            <div v-if="erroModal" class="modal-error" role="alert">
               <span>{{ erroModal }}</span>
 
-              <button
-                type="button"
-                @click="erroModal = ''"
-              >
+              <button type="button" @click="erroModal = ''">
                 ×
               </button>
             </div>
@@ -681,25 +591,15 @@ onMounted(carregarUsuarios)
               <div class="form-group form-full">
                 <label>Nome completo *</label>
 
-                <input
-                  v-model="form.name"
-                  type="text"
-                  placeholder="Nome do usuário"
-                  maxlength="255"
-                  autocomplete="name"
-                >
+                <input v-model="form.name" type="text" placeholder="Nome do usuário" maxlength="255"
+                  autocomplete="name">
               </div>
 
               <div class="form-group form-full">
                 <label>E-mail *</label>
 
-                <input
-                  v-model="form.email"
-                  type="email"
-                  placeholder="usuario@exemplo.com"
-                  maxlength="255"
-                  autocomplete="email"
-                >
+                <input v-model="form.email" type="email" placeholder="usuario@exemplo.com" maxlength="255"
+                  autocomplete="email">
               </div>
 
               <div class="form-group form-full">
@@ -717,10 +617,6 @@ onMounted(carregarUsuarios)
                   <option value="analista">
                     Analista
                   </option>
-
-                  <option value="autor">
-                    Autor
-                  </option>
                 </select>
               </div>
 
@@ -733,12 +629,8 @@ onMounted(carregarUsuarios)
                   }}
                 </label>
 
-                <input
-                  v-model="form.password"
-                  type="password"
-                  placeholder="Mínimo de 8 caracteres"
-                  autocomplete="new-password"
-                >
+                <input v-model="form.password" type="password" placeholder="Mínimo de 8 caracteres"
+                  autocomplete="new-password">
 
                 <small v-if="editando">
                   Deixe vazio para manter a senha atual.
@@ -754,37 +646,19 @@ onMounted(carregarUsuarios)
                   }}
                 </label>
 
-                <input
-                  v-model="
-                    form.password_confirmation
-                  "
-                  type="password"
-                  placeholder="Digite a senha novamente"
-                  autocomplete="new-password"
-                >
+                <input v-model="form.password_confirmation
+                  " type="password" placeholder="Digite a senha novamente" autocomplete="new-password">
               </div>
             </div>
           </div>
 
           <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-outline"
-              :disabled="salvando"
-              @click="fecharModal"
-            >
+            <button type="button" class="btn btn-outline" :disabled="salvando" @click="fecharModal">
               Cancelar
             </button>
 
-            <button
-              type="submit"
-              class="btn btn-primary"
-              :disabled="salvando"
-            >
-              <i
-                v-if="salvando"
-                class="fa-solid fa-spinner fa-spin"
-              ></i>
+            <button type="submit" class="btn btn-primary" :disabled="salvando">
+              <i v-if="salvando" class="fa-solid fa-spinner fa-spin"></i>
 
               {{
                 salvando
@@ -834,7 +708,7 @@ onMounted(carregarUsuarios)
     0 0 0 3px var(--primary-light);
 }
 
-.summary-card > i {
+.summary-card>i {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -888,7 +762,7 @@ onMounted(carregarUsuarios)
   font-weight: 800;
 }
 
-.user-cell > div:last-child {
+.user-cell>div:last-child {
   display: flex;
   flex-direction: column;
   min-width: 0;

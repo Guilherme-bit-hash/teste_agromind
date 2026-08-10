@@ -19,6 +19,7 @@ use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\RoyaltyController;
 use App\Http\Controllers\SaldoRetidoController;
 use App\Http\Controllers\VendaController;
+use App\Http\Controllers\UsuarioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +27,6 @@ use App\Http\Controllers\VendaController;
 | Apenas login e registro ficam fora do middleware
 |--------------------------------------------------------------------------
 */
-Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login']);
 
 /*
@@ -89,4 +89,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('logs-sistema',          LogSistemaController::class);
     Route::apiResource('clausulas-contratuais', ClausulaContratualController::class);
     Route::apiResource('canal-venda',           CanalVendaController::class);
+
+    Route::apiResource('usuarios', UsuarioController::class);
 });

@@ -32,13 +32,12 @@ class UpdateUsuarioRequest extends FormRequest
             ],
 
             'role' => [
-                'required',
-                Rule::in([
-                    'admin',
-                    'analista',
-                    'autor',
-                ]),
-            ],
+    'required',
+    Rule::in([
+        'admin',
+        'analista',
+    ]),
+],
 
             'password' => [
                 'nullable',

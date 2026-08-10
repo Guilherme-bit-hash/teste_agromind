@@ -10,14 +10,23 @@ use Illuminate\Http\Request;
 
 class UsuarioController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        if ($request->user()?->role !== 'admin') {
+            return response()->json([
+                'mensagem' => 'Acesso não autorizado.',
+            ], 403);
+        }
+
         $usuarios = User::query()
             ->select([
                 'id',
                 'name',
                 'email',
                 'role',
+                'ativo',
+                'deve_trocar_senha',
+                'ultimo_acesso',
                 'email_verified_at',
                 'created_at',
                 'updated_at',
@@ -29,28 +38,51 @@ class UsuarioController extends Controller
     }
 
     public function store(
-        StoreUsuarioRequest $request,
+        StoreUsuarioRequest $request
     ): JsonResponse {
-        $usuario = User::create(
-            $request->validated(),
-        );
+        $dados = $request->validated();
+
+        $usuario = User::create([
+            'name' => $dados['name'],
+            'email' => strtolower($dados['email']),
+            'role' => $dados['role'],
+            'password' => $dados['password'],
+
+            // Novo usuário começa ativo
+            'ativo' => true,
+
+            // Primeiro acesso exige troca de senha
+            'deve_trocar_senha' => true,
+
+            // Não existe senha temporária armazenada
+            'senha_temporaria' => null,
+        ]);
 
         return response()->json([
-            'mensagem' =>
-                'Usuário cadastrado com sucesso.',
-
+            'mensagem' => 'Usuário cadastrado com sucesso.',
             'usuario' => $usuario,
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
-    {
+    public function show(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        if ($request->user()?->role !== 'admin') {
+            return response()->json([
+                'mensagem' => 'Acesso não autorizado.',
+            ], 403);
+        }
+
         $usuario = User::query()
             ->select([
                 'id',
                 'name',
                 'email',
                 'role',
+                'ativo',
+                'deve_trocar_senha',
+                'ultimo_acesso',
                 'email_verified_at',
                 'created_at',
                 'updated_at',
@@ -59,8 +91,7 @@ class UsuarioController extends Controller
 
         if (!$usuario) {
             return response()->json([
-                'mensagem' =>
-                    'Usuário não encontrado.',
+                'mensagem' => 'Usuário não encontrado.',
             ], 404);
         }
 
@@ -69,55 +100,58 @@ class UsuarioController extends Controller
 
     public function update(
         UpdateUsuarioRequest $request,
-        string $id,
+        string $id
     ): JsonResponse {
         $usuario = User::find($id);
 
         if (!$usuario) {
             return response()->json([
-                'mensagem' =>
-                    'Usuário não encontrado.',
+                'mensagem' => 'Usuário não encontrado.',
             ], 404);
         }
 
         $dados = $request->validated();
 
-        /*
-         * Senha vazia significa que ela não será alterada.
-         */
         if (
             !array_key_exists('password', $dados) ||
             empty($dados['password'])
         ) {
             unset($dados['password']);
+        } else {
+            // Se o administrador redefinir a senha,
+            // o usuário deverá trocá-la no próximo acesso.
+            $dados['deve_trocar_senha'] = true;
         }
 
         $usuario->update($dados);
 
         return response()->json([
-            'mensagem' =>
-                'Usuário atualizado com sucesso.',
-
+            'mensagem' => 'Usuário atualizado com sucesso.',
             'usuario' => $usuario->fresh(),
         ]);
     }
 
     public function destroy(
         Request $request,
-        string $id,
+        string $id
     ): JsonResponse {
+        if ($request->user()?->role !== 'admin') {
+            return response()->json([
+                'mensagem' => 'Acesso não autorizado.',
+            ], 403);
+        }
+
         $usuario = User::find($id);
 
         if (!$usuario) {
             return response()->json([
-                'mensagem' =>
-                    'Usuário não encontrado.',
+                'mensagem' => 'Usuário não encontrado.',
             ], 404);
         }
 
         if (
-            $request->user() &&
-            (int) $request->user()->id === (int) $usuario->id
+            (int) $request->user()->id ===
+            (int) $usuario->id
         ) {
             return response()->json([
                 'mensagem' =>
@@ -125,7 +159,24 @@ class UsuarioController extends Controller
             ], 422);
         }
 
+        // Impede excluir o último administrador
+        if ($usuario->role === 'admin') {
+            $totalAdmins = User::where(
+                'role',
+                'admin'
+            )->count();
+
+            if ($totalAdmins <= 1) {
+                return response()->json([
+                    'mensagem' =>
+                        'O último administrador não pode ser excluído.',
+                ], 422);
+            }
+        }
+
+        // Revoga todos os tokens antes de excluir
         $usuario->tokens()->delete();
+
         $usuario->delete();
 
         return response()->json([
