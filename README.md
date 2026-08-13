@@ -91,6 +91,17 @@ cd SDA
 - npm install
 - npm run dev
 
+## Usuários de Teste
+
+Para facilitar os testes do sistema, estão disponíveis os seguintes usuários:
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador | admin@editorasenac.com.br | 123456 |
+| Analista | admin@editorasenac.com.br | 123456 |
+
+> **Observação:** Os usuários acima são destinados exclusivamente ao ambiente de desenvolvimento e testes. Não utilize essas credenciais em ambientes de produção.
+
 
 ## Banco de Dados
 
