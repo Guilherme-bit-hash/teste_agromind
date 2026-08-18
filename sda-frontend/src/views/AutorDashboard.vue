@@ -22,28 +22,28 @@
             <div class="kpi-card">
                 <div class="kpi-icon blue"><i class="fa-solid fa-wallet"></i></div>
                 <div class="kpi-info">
-                    <div class="kpi-value">R$ 3.240,50</div>
+                    <div class="kpi-value">R$ {{ saldoAReceber }}</div>
                     <div class="kpi-label">Saldo a Receber</div>
                 </div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon green"><i class="fa-solid fa-money-bill-trend-up"></i></div>
                 <div class="kpi-info">
-                    <div class="kpi-value">R$ 12.850,00</div>
+                    <div class="kpi-value">R$ {{  totalRecebido }}</div>
                     <div class="kpi-label">Total Recebido (2026)</div>
                 </div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon orange"><i class="fa-solid fa-book"></i></div>
                 <div class="kpi-info">
-                    <div class="kpi-value">4</div>
-                    <div class="kpi-label">Obras Publicadas</div>
+                    <div class="kpi-value">{{ obrasPublicadas }}</div>
+                    <div class="kpi-label">Obras Publicadas{{  }}</div>
                 </div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon yellow"><i class="fa-solid fa-calendar-check"></i></div>
                 <div class="kpi-info">
-                    <div class="kpi-value">20/04/2026</div>
+                    <div class="kpi-value">{{ PrevisaoProximoRepasse  }}</div>
                     <div class="kpi-label">Previsão do Próximo Repasse</div>
                 </div>
             </div>
@@ -165,7 +165,15 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+
+const saldoAReceber = ref(0)
+const totalRecebido = ref(0)
+const obrasPublicadas = ref(0)
+const previsaoProximoRepasse = ref('Não disponível')
+const autorNome = ref('')
+
+
 
 // Variável que controla se o modal aparece (true) ou esconde (false)
 const mostrarModalConta = ref(false)
