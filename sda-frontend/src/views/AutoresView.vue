@@ -139,8 +139,8 @@
               <input v-model="form.telefone" type="text" placeholder="(00) 00000-0000" @input="mascaraTelefone"
                 maxlength="15">
             </div>
-            <div class="form-group">
-              <label>Status *</label>
+            <div v-if="editando" class="form-group">
+              <label>Status</label>
               <select v-model="form.ativo">
                 <option :value="true">Ativo</option>
                 <option :value="false">Inativo</option>
