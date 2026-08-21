@@ -487,7 +487,9 @@
       </div>
 
       <!-- Filtros -->
-      <div class="history-filters">
+      <div class="history-filters " >
+        <input v-model="filtroData" type="date" class="filter-select"/>
+
         <div class="search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
 
@@ -929,6 +931,7 @@ const arrastandoMxm = ref(false)
 const arrastandoSinke = ref(false)
 
 const busca = ref('')
+const filtroData = ref('')
 const filtroOrigem = ref('todas')
 const filtroStatus = ref('todos')
 
@@ -1063,6 +1066,11 @@ const importacoesFiltradas = computed(() => {
         .toLocaleLowerCase('pt-BR')
         .includes(termo)
 
+        const correspondeData =
+      !filtroData.value ||
+      String(importacao.created_at ?? '')
+        .startsWith(filtroData.value)
+
     return (
       correspondeOrigem &&
       correspondeStatus &&
@@ -1122,7 +1130,7 @@ const obterStatusImportacao = (importacao) => {
     return 'erro'
   }
 
-  return status
+  return status                                                                                    
 }
 
 const textoStatusImportacao = (importacao) => {
