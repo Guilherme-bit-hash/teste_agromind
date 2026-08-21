@@ -164,28 +164,6 @@
             </div>
           </div>
 
-          <div class="form-section-title">Dados Bancários</div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Banco</label>
-              <input v-model="form.banco" type="text" placeholder="Nome do banco">
-            </div>
-            <div class="form-group">
-              <label>Agência</label>
-              <input v-model="form.agencia" type="text" inputmode="numeric" placeholder="0000-0" maxlength="6"
-                @input="mascaraAgencia" />
-            </div>
-            <div class="form-group">
-              <label>Conta</label>
-              <input v-model="form.conta" type="text" inputmode="numeric" placeholder="00000-0" maxlength="13"
-                @input="mascaraConta" />
-            </div>
-            <div class="form-group">
-              <label>PIX</label>
-              <input v-model="form.pix" type="text" placeholder="CPF, e-mail ou chave">
-            </div>
-          </div>
-
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" @click="fecharModal">
@@ -217,9 +195,15 @@ const erroModal = ref('')
 const editando = ref(null)
 
 const formVazio = () => ({
-  nome: '', cpf_cnpj: '', email: '', telefone: '', tipo_pessoa: '',
-  logradouro: '', cidade: '', estado: '',
-  banco: '', agencia: '', conta: '', pix: '', ativo: true
+  nome: '',
+  cpf_cnpj: '',
+  email: '',
+  telefone: '',
+  tipo_pessoa: '',
+  logradouro: '',
+  cidade: '',
+  estado: '',
+  ativo: true
 })
 
 const form = ref(formVazio())
