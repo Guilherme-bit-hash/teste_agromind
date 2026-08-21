@@ -46,7 +46,11 @@
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
             <tr v-else-if="autoresFiltrados.length === 0">
-              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum autor encontrado.
+              <td colspan="9" class="table-state">
+                <div class="state-content">
+                  <i class="fa-solid fa-user-pen"></i>
+                  <span>Nenhum autor encontrado.</span>
+                </div>
               </td>
             </tr>
             <tr v-for="autor in autoresFiltrados" :key="autor.id_autores">
@@ -479,5 +483,24 @@ onMounted(carregar)
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
+}
+
+.table-state {
+  padding: 48px 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+.state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.state-content>i {
+  color: #94a3b8;
+  font-size: 24px;
 }
 </style>

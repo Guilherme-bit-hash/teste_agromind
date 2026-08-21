@@ -262,10 +262,9 @@
             v-if="!todasImportacoesConcluidas"
             class="pending-notice"
           >
-            <i class="fa-solid fa-triangle-exclamation"></i>
-
-            <div>
-              <strong>
+          <div>
+            <strong>
+                <i class="fa-solid fa-triangle-exclamation"></i>
                 Existem importações pendentes
               </strong>
 
@@ -1570,7 +1569,7 @@ async function atualizarPeriodo() {
 }
 
 function irParaImportacoes() {
-  router.push('/importacoes')
+  router.push('/importar-vendas')
 }
 
 function formatarMoeda(valor) {
@@ -1669,8 +1668,8 @@ onMounted(() => {
 .steps-line {
   position: absolute;
   top: 20px;
-  right: 10%;
-  left: 10%;
+  right: 5%;
+  left: 5%;
   z-index: 1;
   height: 2px;
   background: var(--border);
@@ -1683,7 +1682,6 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   padding: 0 10px;
-  background: var(--bg);
   color: var(--text-muted);
   text-align: center;
 }

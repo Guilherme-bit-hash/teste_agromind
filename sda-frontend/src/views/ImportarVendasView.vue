@@ -31,23 +31,6 @@
       </div>
     </div>
 
-    <!-- Regra operacional -->
-    <div class="alert-info mb-4">
-      <i class="fa-solid fa-calendar-day"></i>
-
-      <div>
-        <strong>RN-OP-003:</strong>
-        a extração dos relatórios deve ser realizada no primeiro
-        dia útil do mês.
-
-        <br />
-
-        <strong>RN-OP-004:</strong>
-        somente vendas referentes às obras da Editora SENAC
-        devem ser consideradas no processamento.
-      </div>
-    </div>
-
     <!-- Mensagens -->
     <div
       v-if="mensagemSucesso"
@@ -102,36 +85,16 @@
               <i class="fa-solid fa-plug"></i>
               Integração automática
             </div>
-
-            <p>
-              Estrutura preparada para consultar o relatório de
-              vendas diretamente no MXM assim que as credenciais
-              e especificações forem fornecidas.
-            </p>
           </div>
 
           <button
             class="btn btn-primary"
             type="button"
-            :disabled="
-              sincronizandoMxm ||
-              !integracaoMxmDisponivel
-            "
+            :disabled="sincronizandoMxm || !integracaoMxmDisponivel"
             @click="sincronizarMxm"
           >
-            <i
-              :class="
-                sincronizandoMxm
-                  ? 'fa-solid fa-spinner fa-spin'
-                  : 'fa-solid fa-cloud-arrow-down'
-              "
-            ></i>
-
-            {{
-              sincronizandoMxm
-                ? 'Sincronizando...'
-                : 'Sincronizar MXM'
-            }}
+            <i :class="sincronizandoMxm ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-cloud-arrow-down'"></i>
+            {{ sincronizandoMxm ? 'Sincronizando...' : 'Sincronizar MXM' }}
           </button>
         </div>
 
