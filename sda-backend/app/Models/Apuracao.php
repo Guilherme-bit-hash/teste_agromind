@@ -77,9 +77,9 @@ class Apuracao extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(
-            Usuario::class,
+            User::class,
             'usuarios_id_usuarios',
-            'id_usuarios'
+            'id'
         );
     }
 
