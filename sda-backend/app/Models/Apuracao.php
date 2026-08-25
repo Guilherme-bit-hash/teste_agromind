@@ -44,7 +44,7 @@ class Apuracao extends Model
         'trimestre',
         'ano',
 
-        'usuarios_id_usuarios',
+        'users_id',
     ];
 
     protected $casts = [
@@ -78,7 +78,7 @@ class Apuracao extends Model
     {
         return $this->belongsTo(
             User::class,
-            'usuarios_id_usuarios',
+            'users_id',
             'id'
         );
     }

@@ -753,16 +753,16 @@ class ApuracaoController extends Controller
     ): Collection {
         $resultados = collect();
 
+              $percentualFixo = 10.0; // TODO: extrair para config/constante se precisar mudar no futuro
+
         foreach ($vendas as $venda) {
             $contrato = $this->obterContratoValido($venda);
             $autorRoyalty = $venda->obra->autorRoyalty;
 
-            $percentualContrato = (float)
-            $contrato->percentual_royalty;
+            $percentualContrato = $percentualFixo;
 
             $valorLiquido = (float)
             $venda->valor_liquido;
-
             $valorAutor = round(
                 $valorLiquido * ($percentualContrato / 100),
                 2
