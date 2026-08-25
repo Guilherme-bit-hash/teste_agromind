@@ -1074,7 +1074,8 @@ const importacoesFiltradas = computed(() => {
     return (
       correspondeOrigem &&
       correspondeStatus &&
-      correspondeBusca
+      correspondeBusca  &&
+      correspondeData
     )
   })
 })
