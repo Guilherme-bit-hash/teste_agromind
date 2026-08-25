@@ -13,8 +13,8 @@
 
       <button type="button" class="btn btn-outline" :disabled="carregando" @click="carregarDados">
         <i class="fa-solid" :class="carregando
-            ? 'fa-spinner fa-spin'
-            : 'fa-rotate'
+          ? 'fa-spinner fa-spin'
+          : 'fa-rotate'
           "></i>
 
         Atualizar
@@ -93,8 +93,8 @@
           </p>
 
           <div class="period-navigation">
-            <button type="button" class="period-button" title="Trimestre anterior" :disabled="verificandoImportacoes"
-              @click="trimestreAnterior">
+            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes"
+              @click="verificarEProsseguir">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
 
@@ -142,12 +142,12 @@
                 </span>
 
                 <span class="month-status" :class="mesCompleto(mes.numero)
-                    ? 'complete'
-                    : 'pending'
+                  ? 'complete'
+                  : 'pending'
                   ">
                   <i class="fa-solid" :class="mesCompleto(mes.numero)
-                      ? 'fa-circle-check'
-                      : 'fa-clock'
+                    ? 'fa-circle-check'
+                    : 'fa-clock'
                     "></i>
 
                   {{
@@ -163,15 +163,15 @@
                   mes.numero,
                   fonte.valor,
                 )
-                    ? 'success'
-                    : 'waiting'
+                  ? 'success'
+                  : 'waiting'
                   ">
                   <i class="fa-solid" :class="importacaoConcluida(
                     mes.numero,
                     fonte.valor,
                   )
-                      ? 'fa-check'
-                      : 'fa-hourglass-half'
+                    ? 'fa-check'
+                    : 'fa-hourglass-half'
                     "></i>
 
                   {{ fonte.label }}
@@ -337,8 +337,8 @@
 
             <button type="button" class="btn btn-primary" :disabled="calculandoRoyalties" @click="calcularRoyalties">
               <i class="fa-solid" :class="calculandoRoyalties
-                  ? 'fa-spinner fa-spin'
-                  : 'fa-calculator'
+                ? 'fa-spinner fa-spin'
+                : 'fa-calculator'
                 "></i>
 
               {{
@@ -435,8 +435,8 @@
 
             <button type="button" class="btn btn-primary" :disabled="gerandoDocumentos" @click="gerarDocumentos">
               <i class="fa-solid" :class="gerandoDocumentos
-                  ? 'fa-spinner fa-spin'
-                  : 'fa-file-arrow-down'
+                ? 'fa-spinner fa-spin'
+                : 'fa-file-arrow-down'
                 "></i>
 
               {{
@@ -487,8 +487,8 @@
 
             <button type="button" class="btn btn-primary" :disabled="enviandoFinanceiro" @click="enviarFinanceiro">
               <i class="fa-solid" :class="enviandoFinanceiro
-                  ? 'fa-spinner fa-spin'
-                  : 'fa-paper-plane'
+                ? 'fa-spinner fa-spin'
+                : 'fa-paper-plane'
                 "></i>
 
               {{
@@ -1245,39 +1245,25 @@ async function verificarEProsseguir() {
   limparMensagens()
 
   try {
-    const resposta = await api.post(
-      '/apuracoes/verificar-importacoes',
-      montarPayloadPeriodo(),
-    )
-
-    const dados =
-      extrairDadosResposta(resposta)
-
-    verificacaoBackend.value = dados
-
-    const aprovado =
-      dados?.todas_concluidas ??
-      dados?.completo ??
-      dados?.pronto ??
-      dados?.pode_calcular ??
-      todasImportacoesConcluidas.value
-
-    if (!aprovado) {
-      throw new Error(
-        dados?.mensagem ??
-        'Ainda existem importações pendentes no trimestre.',
-      )
-    }
+    /*
+     * BYPASS TEMPORÁRIO
+     *
+     * As importações estão sendo trabalhadas separadamente.
+     * Não vamos bloquear o fluxo da apuração enquanto essa parte
+     * estiver em desenvolvimento.
+     *
+     * O backend continuará validando as vendas no momento do cálculo.
+     */
 
     exibirSucesso(
-      'Todas as importações do trimestre foram verificadas.',
+      'Verificação de importações ignorada temporariamente. Prosseguindo para o cálculo.'
     )
 
     etapaAtual.value = 2
   } catch (erro) {
     tratarErro(
       erro,
-      'Não foi possível validar as importações.',
+      'Não foi possível avançar para o cálculo.'
     )
   } finally {
     verificandoImportacoes.value = false

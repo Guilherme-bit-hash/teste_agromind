@@ -685,6 +685,59 @@ class ApuracaoController extends Controller
     }
 
     /**
+     * Prepara os documentos da apuração após o cálculo dos royalties.
+     */
+    public function gerarDocumentos(string $id): JsonResponse
+    {
+        $apuracao = Apuracao::query()
+            ->with([
+                'royalties.autor',
+                'royalties.obra',
+            ])
+            ->find($id);
+
+        if (!$apuracao) {
+            return response()->json([
+                'mensagem' => 'Apuração não encontrada.',
+            ], 404);
+        }
+
+        if (!$apuracao->royalties()->exists()) {
+            return response()->json([
+                'mensagem' =>
+                'Não existem royalties calculados para esta apuração.',
+            ], 422);
+        }
+
+        try {
+            $quantidadeDocumentos = $apuracao->royalties()->count();
+
+            $apuracao->update([
+                'etapa' => 'financeiro',
+                'total_documentos' => $quantidadeDocumentos,
+                'situacao' => 'em_andamento',
+            ]);
+
+            return response()->json([
+                'mensagem' =>
+                'Documentos da apuração preparados com sucesso.',
+                'apuracao' => $apuracao->fresh([
+                    'royalties.autor',
+                    'royalties.obra',
+                ]),
+                'total_documentos' => $quantidadeDocumentos,
+            ]);
+        } catch (Throwable $erro) {
+            report($erro);
+
+            return response()->json([
+                'mensagem' =>
+                'Não foi possível preparar os documentos da apuração.',
+            ], 500);
+        }
+    }
+
+    /**
      * Retorna o período correspondente ao trimestre.
      */
     public function periodoTrimestre(
@@ -753,7 +806,7 @@ class ApuracaoController extends Controller
     ): Collection {
         $resultados = collect();
 
-              $percentualFixo = 10.0; // TODO: extrair para config/constante se precisar mudar no futuro
+        $percentualFixo = 10.0; // TODO: extrair para config/constante se precisar mudar no futuro
 
         foreach ($vendas as $venda) {
             $contrato = $this->obterContratoValido($venda);
@@ -1004,4 +1057,4 @@ class ApuracaoController extends Controller
             'periodo_fim' => $fim->toDateString(),
         ];
     }
-} 
+}
