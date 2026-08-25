@@ -6,7 +6,8 @@ use App\Models\Importacao;
 
 use App\Http\Requests\StoreImportacaoRequest;
 use App\Http\Requests\UpdateImportacaoRequest;
-
+use Illuminate\Http\Request;
+use Carbon\Carbon;
 class ImportacaoController extends Controller
 {
   
@@ -51,7 +52,26 @@ class ImportacaoController extends Controller
         }
         $importacao->update($request->validated());
         return response()->json($importacao);
+
+
     }
+        public function calcularRoyalties(Request $request)
+    {
+        $competencia = $request->input('competencia');
+
+        $referencia = $competencia
+            ? Carbon::createFromFormat('Y-m', $competencia)->startOfMonth()
+            : now();
+
+        $request->merge([
+            'ano' => $referencia->year,
+            'trimestre' => $referencia->quarter,
+        ]);
+
+        return app(ApuracaoController::class)->calcular($request);
+    }
+
+    
     public function destroy(string $id)
     {
         $importacao = Importacao::find($id);
