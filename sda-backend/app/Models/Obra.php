@@ -26,6 +26,7 @@ class Obra extends Model
         'preco_capa',
         'status',
         'categorias_id_categorias',
+        'autor_royalty_id',
     ];
 
     protected $casts = [
@@ -63,6 +64,15 @@ class Obra extends Model
                 'percentual_participacao',
             ])
             ->withTimestamps();
+    }
+
+    public function autorRoyalty(): BelongsTo
+    {
+        return $this->belongsTo(
+            Autor::class,
+            'autor_royalty_id',
+            'id_autores'
+        );
     }
 
     public function vendas(): HasMany
