@@ -2359,4 +2359,24 @@ onMounted(() => {
     grid-column: auto;
   }
 }
+
+/* === ImportarVendasView - Responsividade === */
+@media (max-width: 768px) {
+  .sources-grid { grid-template-columns: 1fr !important; }
+  .history-header { flex-direction: column !important; align-items: stretch !important; }
+  .calculation-status { flex-direction: column !important; align-items: stretch !important; }
+  .calculation-status .btn { width: 100% !important; }
+  .history-filters { flex-direction: column !important; }
+  .history-filters .search-bar { width: 100% !important; }
+  .filter-select { width: 100% !important; }
+}
+
+@media (max-width: 480px) {
+  .summary-grid { grid-template-columns: 1fr !important; }
+  .source-card { padding: 12px !important; }
+  .upload-zone { min-height: 100px !important; padding: 12px !important; }
+  .upload-main-icon { font-size: 28px !important; }
+  .details-grid { grid-template-columns: 1fr !important; }
+}
+
 </style>

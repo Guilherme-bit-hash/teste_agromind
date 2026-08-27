@@ -466,4 +466,22 @@ tr:last-child td { border-bottom: none !important; }
     justify-content: flex-end;
     gap: 12px;
 }
+
+/* === AutorDashboard - Responsividade === */
+@media (max-width: 1024px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+@media (max-width: 768px) {
+  .grid-2 { grid-template-columns: 1fr !important; }
+  .quick-actions { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr !important; }
+  .quick-actions { grid-template-columns: 1fr !important; }
+  .modal-box { max-width: 100% !important; margin: 12px !important; }
+  .grid-2-form { grid-template-columns: 1fr !important; }
+}
+
 </style>

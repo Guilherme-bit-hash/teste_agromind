@@ -765,4 +765,19 @@ function obterMensagemErro(error) {
         gap: 0.5rem;
     }
 }
+
+/* === HistoricoView - Responsividade === */
+.table-wrapper table { min-width: 1000px !important; }
+
+@media (max-width: 1100px) {
+  .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .filter-search { grid-column: 1 / -1 !important; }
+}
+
+@media (max-width: 640px) {
+  .filters-grid { grid-template-columns: 1fr !important; }
+  .filter-search { grid-column: auto !important; }
+  .table-footer { flex-direction: column !important; align-items: flex-start !important; gap: 0.5rem; }
+}
+
 </style>

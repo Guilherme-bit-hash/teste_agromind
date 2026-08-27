@@ -810,4 +810,18 @@ onMounted(() => {
     white-space: normal;
   }
 }
+
+/* === NotificacoesView - Responsividade === */
+.notification-summary {
+  display: grid !important;
+  gap: 12px !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+
+@media (max-width: 768px) {
+  .notification-summary { grid-template-columns: 1fr !important; }
+  .notification-item { grid-template-columns: 10px 40px 1fr !important; gap: 10px !important; padding: 16px 12px !important; }
+  .notification-title-row { flex-direction: column !important; gap: 4px !important; }
+}
+
 </style>

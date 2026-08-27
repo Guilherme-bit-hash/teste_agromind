@@ -1011,4 +1011,29 @@ tr:last-child td { border-bottom: none !important; }
 .page-header-actions .btn {
   box-sizing: border-box;
 }
+
+/* === AdminDashboard - Responsividade === */
+@media (max-width: 1024px) {
+  .page-content-wrapper { padding: 16px !important; }
+  .page-title { font-size: clamp(18px, 2.5vw, 24px) !important; }
+}
+
+@media (max-width: 768px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid-2 { grid-template-columns: 1fr !important; }
+  .quick-actions { grid-template-columns: repeat(2, 1fr) !important; }
+  .authors-table { min-width: 500px; }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr !important; }
+  .quick-actions { grid-template-columns: 1fr !important; }
+  .kpi-card { padding: 12px !important; }
+  .kpi-card .kpi-value { font-size: 16px !important; }
+}
+
+.dashboard-loading {
+  min-height: 180px;
+  padding: 20px;
+}
 </style>

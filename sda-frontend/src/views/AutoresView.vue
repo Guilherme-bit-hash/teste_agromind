@@ -487,4 +487,22 @@ onMounted(carregar)
   color: #94a3b8;
   font-size: 24px;
 }
+
+/* === AutoresView - Responsividade === */
+.table-wrapper table { min-width: 900px !important; }
+
+@media (max-width: 768px) {
+  .card-header-custom { flex-direction: column !important; align-items: stretch !important; }
+  .card-header-custom .search-bar { width: 100% !important; }
+  .form-grid { grid-template-columns: 1fr !important; }
+  .modal-box { max-width: 100% !important; margin: 12px !important; }
+}
+
+@media (max-width: 480px) {
+  .page-content-wrapper { padding: 12px !important; }
+  .table-wrapper table { min-width: 550px !important; }
+  .actions-group .btn { padding: 4px 6px !important; font-size: 10px !important; }
+  .modal-footer .btn { flex: 1 !important; min-width: 100px !important; }
+}
+
 </style>

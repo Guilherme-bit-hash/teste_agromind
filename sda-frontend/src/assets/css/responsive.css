@@ -1,0 +1,375 @@
+/* ============================================================
+   responsive.css - Estilos responsivos globais
+   ============================================================ */
+
+/* === Breakpoints Globais === */
+:root {
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+/* === Utilitários === */
+.hide-mobile {
+  @media (max-width: 768px) {
+    display: none !important;
+  }
+}
+
+.hide-desktop {
+  @media (min-width: 769px) {
+    display: none !important;
+  }
+}
+
+/* === Ajustes Globais === */
+* {
+  box-sizing: border-box;
+}
+
+.page-content-wrapper {
+  padding: 24px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+/* === KPIs Responsivos === */
+.kpi-grid {
+  display: grid !important;
+  gap: 16px !important;
+  margin-bottom: 24px !important;
+  width: 100% !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+}
+
+@media (max-width: 1200px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+}
+
+.kpi-card {
+  padding: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.kpi-card .kpi-value {
+  font-size: clamp(16px, 2.5vw, 22px) !important;
+}
+
+.kpi-card .kpi-label {
+  font-size: clamp(10px, 1vw, 13px) !important;
+}
+
+.kpi-icon {
+  width: clamp(36px, 5vw, 48px) !important;
+  height: clamp(36px, 5vw, 48px) !important;
+  font-size: clamp(14px, 2vw, 20px) !important;
+  flex-shrink: 0 !important;
+}
+
+/* === Grid de 2 Colunas === */
+.grid-2 {
+  display: grid !important;
+  gap: 20px !important;
+  width: 100% !important;
+  grid-template-columns: 1fr 1fr !important;
+}
+
+@media (max-width: 992px) {
+  .grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+}
+
+/* === Quick Actions === */
+.quick-actions {
+  display: grid !important;
+  gap: 12px !important;
+  width: 100% !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+
+@media (max-width: 768px) {
+  .quick-actions {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .quick-actions {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+}
+
+.quick-action-card {
+  padding: 16px 10px !important;
+  min-height: 80px;
+}
+
+/* === Page Header === */
+.page-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin-bottom: 20px !important;
+  width: 100% !important;
+}
+
+.page-header-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .page-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .page-header-actions {
+    width: 100% !important;
+    flex-direction: column !important;
+  }
+
+  .page-header-actions .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+}
+
+/* === Card Header com Filtros === */
+.card-header-custom {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+}
+
+.card-header-custom .search-bar {
+  flex: 1;
+  min-width: 180px;
+}
+
+.card-header-custom .filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .card-header-custom {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .card-header-custom .search-bar {
+    width: 100% !important;
+    min-width: unset;
+  }
+}
+
+/* === Tabelas === */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* === Modais === */
+.modal-overlay,
+.modal-backdrop {
+  padding: 16px !important;
+}
+
+.modal-box {
+  max-width: min(95vw, 560px) !important;
+  max-height: min(95vh, 90vh) !important;
+  margin: auto !important;
+}
+
+.modal-lg {
+  max-width: min(95vw, 720px) !important;
+}
+
+@media (max-width: 480px) {
+  .modal-box {
+    max-width: 100% !important;
+    max-height: 98vh !important;
+    border-radius: 12px !important;
+  }
+
+  .modal-header {
+    padding: 14px 16px !important;
+  }
+
+  .modal-body {
+    padding: 16px !important;
+    max-height: calc(98vh - 140px) !important;
+  }
+
+  .modal-footer {
+    padding: 12px 16px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .modal-footer .btn {
+    flex: 1 !important;
+    min-width: 120px !important;
+  }
+}
+
+/* === Formulários === */
+.form-grid {
+  display: grid !important;
+  gap: 14px !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+.form-group.form-full {
+  grid-column: 1 / -1 !important;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+}
+
+.grid-2-form {
+  display: grid !important;
+  gap: 14px !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+@media (max-width: 640px) {
+  .grid-2-form {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+}
+
+/* === Summary Grid === */
+.summary-grid {
+  display: grid !important;
+  gap: 16px !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+@media (max-width: 992px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* === Steps (Apuração) === */
+.steps-container {
+  overflow-x: auto !important;
+  padding-bottom: 12px !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.steps-line {
+  display: none !important;
+}
+
+.step-item {
+  min-width: 100px !important;
+  flex-shrink: 0 !important;
+}
+
+/* === Alertas === */
+.alert {
+  padding: 12px 14px !important;
+  font-size: clamp(12px, 1.2vw, 14px) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.alert-close {
+  margin-left: auto !important;
+}
+
+/* === Upload Zone === */
+.upload-zone {
+  min-height: 140px !important;
+  padding: 20px 16px !important;
+}
+
+.upload-main-icon {
+  font-size: clamp(28px, 4vw, 40px) !important;
+}
+
+/* === Badges === */
+.badge {
+  font-size: clamp(0.6rem, 1.2vw, 0.75rem);
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+}
+
+/* === Botões === */
+.btn {
+  font-size: clamp(0.7rem, 1.2vw, 0.875rem);
+  padding: 0.4rem 0.8rem;
+  min-height: 36px;
+}
+
+.btn-sm {
+  font-size: clamp(0.6rem, 1vw, 0.75rem);
+  padding: 0.25rem 0.5rem;
+  min-height: 30px;
+}
+
+/* === Extra small (360px) === */
+@media (max-width: 360px) {
+  .kpi-card {
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 12px !important;
+  }
+
+  .kpi-info {
+    align-items: center !important;
+  }
+}

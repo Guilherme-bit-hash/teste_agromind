@@ -640,4 +640,21 @@ onMounted(async () => {
   color: #94a3b8;
   font-size: 24px;
 }
+
+/* === ContratosView - Responsividade === */
+.table-wrapper table { min-width: 900px !important; }
+
+@media (max-width: 768px) {
+  .form-grid { grid-template-columns: 1fr !important; }
+  .modal-box { max-width: 100% !important; margin: 12px !important; }
+  .table-wrapper table { min-width: 700px !important; }
+}
+
+@media (max-width: 480px) {
+  .page-content-wrapper { padding: 12px !important; }
+  .table-wrapper table { min-width: 550px !important; }
+  .actions-group .btn { padding: 4px 6px !important; font-size: 10px !important; }
+  .obra-dropdown-item { flex-wrap: wrap !important; gap: 4px !important; }
+}
+
 </style>

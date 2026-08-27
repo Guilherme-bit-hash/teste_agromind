@@ -2070,4 +2070,26 @@ onMounted(() => {
     flex-direction: column;
   }
 }
+
+/* === ApuracaoView - Responsividade === */
+.apuracao-card { padding: clamp(16px, 3vw, 32px) !important; }
+
+@media (max-width: 768px) {
+  .steps-container { display: flex !important; gap: 8px !important; }
+  .step-item { min-width: 70px !important; }
+  .step-item span { font-size: 9px !important; }
+  .step-icon { width: 28px !important; height: 28px !important; font-size: 11px !important; }
+  .summary-grid { grid-template-columns: 1fr !important; }
+  .month-card { flex-direction: column !important; align-items: stretch !important; }
+  .actions { flex-direction: column-reverse !important; }
+  .actions .btn { width: 100% !important; justify-content: center !important; }
+}
+
+@media (max-width: 480px) {
+  .result-grid { grid-template-columns: 1fr !important; }
+  .apuracao-card { padding: 12px !important; }
+  .content-icon { width: 50px !important; height: 50px !important; font-size: 20px !important; }
+  .apuracao-content h2 { font-size: 16px !important; }
+}
+
 </style>

@@ -1682,4 +1682,27 @@ onMounted(() => {
     width: 100%;
   }
 }
+
+/* === RoyaltiesView - Responsividade === */
+.table-wrapper table { min-width: 1200px !important; }
+
+@media (max-width: 992px) {
+  .summary-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+@media (max-width: 768px) {
+  .filters { flex-direction: column !important; }
+  .filters .search-bar { width: 100% !important; }
+  .filter-select { width: 100% !important; }
+  .filters .btn { width: 100% !important; }
+  .details-grid { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 480px) {
+  .summary-grid { grid-template-columns: 1fr !important; }
+  .table-wrapper table { min-width: 800px !important; }
+  .modal-box { max-width: 100% !important; margin: 8px !important; }
+  .memory-grid { grid-template-columns: 1fr !important; }
+}
+
 </style>
