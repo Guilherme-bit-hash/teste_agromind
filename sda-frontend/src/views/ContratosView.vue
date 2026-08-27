@@ -10,12 +10,6 @@
       </button>
     </div>
 
-    <div class="alert alert-info mb-3">
-      <i class="fa-solid fa-circle-info"></i>
-      <div><strong>Regra Padrão:</strong> 10% sobre o valor de venda. Caso haja um valor diferente em contrato,
-        prevalece o valor contratual. Após criação, o contrato pode ser enviado ao SEI para assinatura do autor.</div>
-    </div>
-
     <div class="card">
       <div class="table-wrapper">
         <table>
@@ -37,7 +31,11 @@
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
             <tr v-else-if="contratos.length === 0">
-              <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum contrato encontrado.
+              <td colspan="9" class="table-state">
+                <div class="state-content">
+                  <i class="fa-solid fa-file-contract"></i>
+                  <span>Nenhum contrato encontrado.</span>
+                </div>
               </td>
             </tr>
             <tr v-for="c in contratos" :key="c.id_contratos">
@@ -622,5 +620,24 @@ onMounted(async () => {
   font-size: .78rem;
   margin-top: .25rem;
   display: block;
+}
+
+.table-state {
+  padding: 48px 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+.state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.state-content>i {
+  color: #94a3b8;
+  font-size: 24px;
 }
 </style>

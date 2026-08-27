@@ -180,34 +180,36 @@
             </article>
           </div>
 
-          <div v-if="!todasImportacoesConcluidas" class="pending-notice">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-
+          <div
+            v-if="!todasImportacoesConcluidas"
+            class="pending-notice"
+          >
             <div>
               <strong>
-                Existem importações pendentes
-              </strong>
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  Existem importações pendentes
+                </strong>
 
-              <span>
-                Finalize as importações MXM e Sinke de todos os
-                meses do trimestre antes de iniciar o cálculo.
-              </span>
+                <span>
+                  Finalize as importações MXM e Sinke de todos os
+                  meses do trimestre antes de iniciar o cálculo.
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div v-else class="pending-notice success-notice">
-            <i class="fa-solid fa-circle-check"></i>
+            <div v-else class="pending-notice success-notice">
+              <i class="fa-solid fa-circle-check"></i>
 
-            <div>
-              <strong>
-                Importações verificadas
-              </strong>
+              <div>
+                <strong>
+                  Importações verificadas
+                </strong>
 
-              <span>
-                Todos os arquivos necessários para
-                {{ cicloLabel }} foram identificados.
-              </span>
-            </div>
+                <span>
+                  Todos os arquivos necessários para
+                  {{ cicloLabel }} foram identificados.
+                </span>
+              </div>
           </div>
 
           <div class="actions">
@@ -1437,7 +1439,7 @@ async function atualizarPeriodo() {
 }
 
 function irParaImportacoes() {
-  router.push('/importacoes')
+  router.push('/importar-vendas')
 }
 
 function formatarMoeda(valor) {
@@ -1536,8 +1538,8 @@ onMounted(() => {
 .steps-line {
   position: absolute;
   top: 20px;
-  right: 10%;
-  left: 10%;
+  right: 5%;
+  left: 5%;
   z-index: 1;
   height: 2px;
   background: var(--border);
@@ -1550,7 +1552,6 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   padding: 0 10px;
-  background: var(--bg);
   color: var(--text-muted);
   text-align: center;
 }

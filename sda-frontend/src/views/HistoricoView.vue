@@ -5,7 +5,7 @@
                 <h1 class="page-title">Histórico de Apurações</h1>
 
                 <p class="page-subtitle">
-                    Consulta de apurações trimestrais encerradas (RF-013)
+                    Consulta de apurações trimestrais encerradas
                 </p>
             </div>
 
@@ -14,20 +14,6 @@
 
                 Atualizar
             </button>
-        </div>
-
-        <div class="alert alert-info mb-4" style="
-        background: #f0f9ff;
-        border: 1px solid #bae6fd;
-        color: #0369a1;
-      ">
-            <i class="fa-solid fa-shield-halved"></i>
-
-            <div>
-                <strong>RF-013 / RN-LG-003:</strong>
-                Dados de trimestres fechados podem ser consultados a qualquer
-                momento. Documentos são imutáveis após o fechamento do ciclo.
-            </div>
         </div>
 
         <div class="card filters-card">
@@ -65,9 +51,10 @@
                         <input id="filtro-busca" v-model.trim="filtros.busca" type="text" class="form-control"
                             placeholder="Código, responsável ou ciclo" />
                     </div>
+
                 </div>
 
-                <div class="filter-actions">
+                <div class="form-group">
                     <button type="button" class="btn btn-outline" :disabled="!possuiFiltros" @click="limparFiltros">
                         <i class="fa-solid fa-filter-circle-xmark"></i>
                         Limpar filtros
