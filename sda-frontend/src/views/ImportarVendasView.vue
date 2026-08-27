@@ -561,10 +561,10 @@
             <tr>
               <th>Arquivo</th>
               <th>Origem</th>
-              <th>Competência</th>
-              <th>Registros</th>
-              <th>Valor importado</th>
-              <th>Data do envio</th>
+              <th>Período</th>
+              <th>QTD. Registros</th>
+              <th>Data Importação</th>
+              <th>Importado por</th>
               <th>Status</th>
               <th>Ações</th>
             </tr>
@@ -624,35 +624,11 @@
             >
               <td>
                 <div class="file-cell">
-                  <div
-                    class="file-origin-icon"
-                    :class="
-                      obterOrigem(importacao) === 'mxm'
-                        ? 'file-origin-mxm'
-                        : 'file-origin-sinke'
-                    "
-                  >
-                    <i
-                      :class="
-                        obterOrigem(importacao) === 'mxm'
-                          ? 'fa-solid fa-file-excel'
-                          : 'fa-solid fa-file-csv'
-                      "
-                    ></i>
-                  </div>
-
                   <div class="file-information">
                     <strong>
+                      <i class="fa-solid fa-file" style="color:var(--text-muted)"></i>
                       {{ obterNomeArquivo(importacao) }}
                     </strong>
-
-                    <span>
-                      {{
-                        importacao.protocolo ||
-                        importacao.hash ||
-                        `ID ${obterIdImportacao(importacao)}`
-                      }}
-                    </span>
                   </div>
                 </div>
               </td>
@@ -684,18 +660,12 @@
                 }}
               </td>
 
-              <td class="text-money">
-                {{
-                  formatarMoeda(
-                    importacao.valor_total ??
-                    importacao.total_importado ??
-                    0,
-                  )
-                }}
+              <td>
+                {{ formatarData(importacao.processado_em) }}
               </td>
 
               <td>
-                {{ formatarDataHora(importacao.created_at) }}
+                <span>{{ importacao?.users?.name }}</span>
               </td>
 
               <td>
@@ -718,16 +688,11 @@
 
               <td>
                 <div class="actions-group">
-                  <button
-                    class="btn btn-outline btn-sm btn-icon"
-                    type="button"
-                    title="Visualizar detalhes"
-                    @click="abrirDetalhes(importacao)"
-                  >
-                    <i class="fa-solid fa-eye"></i>
+                  <button class="btn btn-link btn-sm" @click="abrirDetalhes(importacao)" title="Visualizar detalhes">
+                    <i class="fa-solid fa-eye"></i> Resumo
                   </button>
 
-                  <button
+                  <!-- <button
                     v-if="importacaoTemErros(importacao)"
                     class="btn btn-outline btn-sm btn-icon"
                     type="button"
@@ -735,9 +700,9 @@
                     @click="baixarRelatorioErros(importacao)"
                   >
                     <i class="fa-solid fa-file-arrow-down"></i>
-                  </button>
+                  </button> -->
 
-                  <button
+                  <!-- <button
                     v-if="podeReprocessar(importacao)"
                     class="btn btn-outline btn-sm btn-icon"
                     type="button"
@@ -756,16 +721,16 @@
                           : 'fa-solid fa-rotate'
                       "
                     ></i>
-                  </button>
+                  </button> -->
 
-                  <button
+                  <!-- <button
                     class="btn btn-outline btn-sm btn-icon action-delete"
                     type="button"
                     title="Excluir importação"
                     @click="excluirImportacao(importacao)"
                   >
                     <i class="fa-solid fa-trash"></i>
-                  </button>
+                  </button> -->
                 </div>
               </td>
             </tr>
@@ -1663,7 +1628,7 @@ const formatarMoeda = (valor) => {
   })
 }
 
-const formatarDataHora = (data) => {
+const formatarData = (data) => {
   if (!data) {
     return '—'
   }
@@ -1674,7 +1639,7 @@ const formatarDataHora = (data) => {
     return String(data)
   }
 
-  return objetoData.toLocaleString('pt-BR')
+  return objetoData.toLocaleDateString('pt-BR')
 }
 
 const limparMensagens = () => {
