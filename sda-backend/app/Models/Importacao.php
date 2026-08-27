@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Importacao extends Model
 {
+    use HasFactory;
+
     protected $table = 'importacoes';
 
     protected $primaryKey = 'id_importacoes';
@@ -54,6 +57,11 @@ class Importacao extends Model
             'usuarios_id_usuarios',
             'id'
         );
+    }
+
+    public function users(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'users_id', 'id');
     }
 
     public function vendas(): HasMany
