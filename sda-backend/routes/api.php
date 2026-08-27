@@ -69,7 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('apuracoes')->group(function () {
         Route::get('/periodo-trimestre',                 [ApuracaoController::class, 'periodoTrimestre']);
         Route::post('/calcular',                         [ApuracaoController::class, 'calcular']);
-        Route::post('/{apuracao}/verificar-importacoes', [ApuracaoController::class, 'verificarImportacoes']);
+Route::post('/verificar-importacoes', [ApuracaoController::class, 'verificarImportacoes']);
         Route::post('/{apuracao}/cancelar',              [ApuracaoController::class, 'cancelar']);
         Route::post('/{apuracao}/gerar-documentos',      [ApuracaoController::class, 'gerarDocumentos']);
     });

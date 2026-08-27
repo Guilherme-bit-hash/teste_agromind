@@ -20,7 +20,7 @@ class Documento extends Model
         'status',
         'data_geracao',
         'autores_id_autores',
-        'usuarios_id_usuarios',
+        'users_id',
         'apuracoes_id_apuracoes',
         'royalties_id_royalties',
     ];
@@ -42,9 +42,9 @@ class Documento extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(
-            Usuario::class,
+            User::class,
             'usuarios_id_usuarios',
-            'id_usuarios'
+            'id'
         );
     }
 
