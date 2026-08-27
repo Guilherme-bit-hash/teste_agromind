@@ -19,7 +19,7 @@ class StoreContratoRequest extends FormRequest
         return [
             'numero_contrato' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('contratos', 'numero_contrato')->ignore($contratoId, 'id_contratos')],
             'tipo_contrato' => 'sometimes|required|string|max:255',
-            'percentual_royalty' => 'sometimes|required|numeric|min:0|max:100',
+            'percentual_royalty' => 'sometimes|numeric|in:10',
             'adiantamento' => 'sometimes|required|numeric|min:0',
             'data_inicio' => [
                 'sometimes',

@@ -354,7 +354,7 @@ class ApuracaoController extends Controller
 
         $vendas = Venda::query()
             ->with([
-                'obra.autores',
+                'obra.autorRoyalty',
                 'obra.contratos',
             ])
             ->whereBetween('data_venda', [
@@ -371,17 +371,8 @@ class ApuracaoController extends Controller
         $vendasSemAutores = $vendas->filter(
             fn(Venda $venda) =>
             $venda->obra
-                && $venda->obra->autores->isEmpty()
+                && !$venda->obra->autorRoyalty
         );
-
-        $obrasComParticipacaoInvalida = $vendas
-            ->filter(fn(Venda $venda) => $venda->obra)
-            ->pluck('obra')
-            ->unique('id_obras')
-            ->filter(
-                fn($obra) =>
-                !$obra->participacoesSaoValidas()
-            );
 
         $vendasSemContrato = $vendas->filter(
             fn(Venda $venda) =>
@@ -397,11 +388,9 @@ class ApuracaoController extends Controller
         );
 
         $totalAutores = $vendas
-            ->filter(fn(Venda $venda) => $venda->obra)
-            ->flatMap(
-                fn(Venda $venda) => $venda->obra->autores
-            )
-            ->unique('id_autores')
+            ->filter(fn(Venda $venda) => $venda->obra && $venda->obra->autorRoyalty)
+            ->pluck('obra.autorRoyalty.id_autores')
+            ->unique()
             ->count();
 
         $podeAvancar =
@@ -409,7 +398,6 @@ class ApuracaoController extends Controller
             && $importacoesComErro->isEmpty()
             && $vendasSemObra->isEmpty()
             && $vendasSemAutores->isEmpty()
-            && $obrasComParticipacaoInvalida->isEmpty()
             && $vendasSemContrato->isEmpty();
 
         $pendencias = [];
@@ -431,12 +419,7 @@ class ApuracaoController extends Controller
 
         if ($vendasSemAutores->isNotEmpty()) {
             $pendencias[] =
-                'Existem obras vendidas sem autores vinculados.';
-        }
-
-        if ($obrasComParticipacaoInvalida->isNotEmpty()) {
-            $pendencias[] =
-                'Existem obras cuja participação autoral não totaliza 100%.';
+                'Existem obras vendidas sem autor definido para receber royalty.';
         }
 
         if ($vendasSemContrato->isNotEmpty()) {
@@ -476,8 +459,6 @@ class ApuracaoController extends Controller
                     'vendas_sem_obra' => $vendasSemObra->count(),
                     'vendas_sem_autores' =>
                     $vendasSemAutores->count(),
-                    'obras_com_participacao_invalida' =>
-                    $obrasComParticipacaoInvalida->count(),
                     'vendas_sem_contrato' =>
                     $vendasSemContrato->count(),
                 ],
@@ -547,7 +528,7 @@ class ApuracaoController extends Controller
 
                 $vendas = Venda::query()
                     ->with([
-                        'obra.autores',
+                        'obra.autorRoyalty',
                         'obra.contratos',
                     ])
                     ->whereBetween('data_venda', [
@@ -704,6 +685,59 @@ class ApuracaoController extends Controller
     }
 
     /**
+     * Prepara os documentos da apuração após o cálculo dos royalties.
+     */
+    public function gerarDocumentos(string $id): JsonResponse
+    {
+        $apuracao = Apuracao::query()
+            ->with([
+                'royalties.autor',
+                'royalties.obra',
+            ])
+            ->find($id);
+
+        if (!$apuracao) {
+            return response()->json([
+                'mensagem' => 'Apuração não encontrada.',
+            ], 404);
+        }
+
+        if (!$apuracao->royalties()->exists()) {
+            return response()->json([
+                'mensagem' =>
+                'Não existem royalties calculados para esta apuração.',
+            ], 422);
+        }
+
+        try {
+            $quantidadeDocumentos = $apuracao->royalties()->count();
+
+            $apuracao->update([
+                'etapa' => 'financeiro',
+                'total_documentos' => $quantidadeDocumentos,
+                'situacao' => 'em_andamento',
+            ]);
+
+            return response()->json([
+                'mensagem' =>
+                'Documentos da apuração preparados com sucesso.',
+                'apuracao' => $apuracao->fresh([
+                    'royalties.autor',
+                    'royalties.obra',
+                ]),
+                'total_documentos' => $quantidadeDocumentos,
+            ]);
+        } catch (Throwable $erro) {
+            report($erro);
+
+            return response()->json([
+                'mensagem' =>
+                'Não foi possível preparar os documentos da apuração.',
+            ], 500);
+        }
+    }
+
+    /**
      * Retorna o período correspondente ao trimestre.
      */
     public function periodoTrimestre(
@@ -745,18 +779,10 @@ class ApuracaoController extends Controller
                 ]);
             }
 
-            if ($venda->obra->autores->isEmpty()) {
+            if (!$venda->obra->autorRoyalty) {
                 throw ValidationException::withMessages([
                     'autores' => [
-                        "A obra {$venda->obra->titulo} não possui autores.",
-                    ],
-                ]);
-            }
-
-            if (!$venda->obra->participacoesSaoValidas()) {
-                throw ValidationException::withMessages([
-                    'participacoes' => [
-                        "As participações da obra {$venda->obra->titulo} não totalizam 100%.",
+                        "A obra {$venda->obra->titulo} não possui autor definido para receber royalty.",
                     ],
                 ]);
             }
@@ -772,141 +798,116 @@ class ApuracaoController extends Controller
     }
 
     /**
-     * Calcula os royalties agrupados por obra, autor,
-     * competência e percentual contratual.
+     * Calcula os royalties agrupados por obra e competência,
+     * pagando integralmente ao autor responsável pela obra.
      */
     private function calcularRoyaltiesDasVendas(
         Collection $vendas
     ): Collection {
         $resultados = collect();
 
+        $percentualFixo = 10.0; // TODO: extrair para config/constante se precisar mudar no futuro
+
         foreach ($vendas as $venda) {
             $contrato = $this->obterContratoValido($venda);
+            $autorRoyalty = $venda->obra->autorRoyalty;
 
-            $percentualContrato = (float)
-            $contrato->percentual_royalty;
+            $percentualContrato = $percentualFixo;
 
-            foreach ($venda->obra->autores as $autor) {
-                $percentualParticipacao = (float)
-                $autor->pivot->percentual_participacao;
+            $valorLiquido = (float)
+            $venda->valor_liquido;
+            $valorAutor = round(
+                $valorLiquido * ($percentualContrato / 100),
+                2
+            );
 
-                $valorLiquido = (float)
-                $venda->valor_liquido;
+            $chave = implode(':', [
+                $venda->obras_id_obras,
+                $venda->competencia,
+                number_format(
+                    $percentualContrato,
+                    2,
+                    '.',
+                    ''
+                ),
+            ]);
 
-                $valorRoyaltyObra = round(
-                    $valorLiquido
-                        * ($percentualContrato / 100),
-                    2
-                );
-
-                $valorAutor = round(
-                    $valorRoyaltyObra
-                        * ($percentualParticipacao / 100),
-                    2
-                );
-
-                $chave = implode(':', [
+            if (!$resultados->has($chave)) {
+                $resultados->put($chave, [
+                    'autores_id_autores' =>
+                    $autorRoyalty->id_autores,
+                    'obras_id_obras' =>
                     $venda->obras_id_obras,
-                    $autor->id_autores,
-                    $venda->competencia,
-                    number_format(
+                    'valor_bruto' => 0,
+                    'percentual' => $percentualContrato,
+                    'impostos' => 0,
+                    'valor_calculado' => 0,
+                    'valor_final' => 0,
+                    'status_pagamento' => false,
+                    'quantidade_vendida' => 0,
+                    'valor_liquido_vendas' => 0,
+                    'competencia' => $venda->competencia,
+                    'memoria_calculo' => [
+                        'percentual_contrato' =>
                         $percentualContrato,
-                        2,
-                        '.',
-                        ''
-                    ),
-                    number_format(
-                        $percentualParticipacao,
-                        2,
-                        '.',
-                        ''
-                    ),
+                        'contrato' =>
+                        $contrato->numero_contrato,
+                        'vendas' => [],
+                    ],
                 ]);
-
-                if (!$resultados->has($chave)) {
-                    $resultados->put($chave, [
-                        'autores_id_autores' =>
-                        $autor->id_autores,
-                        'obras_id_obras' =>
-                        $venda->obras_id_obras,
-                        'valor_bruto' => 0,
-                        'percentual' =>
-                        $percentualContrato
-                            * ($percentualParticipacao / 100),
-                        'impostos' => 0,
-                        'valor_calculado' => 0,
-                        'valor_final' => 0,
-                        'status_pagamento' => false,
-                        'quantidade_vendida' => 0,
-                        'valor_liquido_vendas' => 0,
-                        'competencia' => $venda->competencia,
-                        'memoria_calculo' => [
-                            'percentual_contrato' =>
-                            $percentualContrato,
-                            'percentual_participacao' =>
-                            $percentualParticipacao,
-                            'contrato' =>
-                            $contrato->numero_contrato,
-                            'vendas' => [],
-                        ],
-                    ]);
-                }
-
-                $resultado = $resultados->get($chave);
-
-                $resultado['valor_bruto'] +=
-                    (float) $venda->valor_bruto;
-
-                $resultado['valor_liquido_vendas'] +=
-                    $valorLiquido;
-
-                $resultado['quantidade_vendida'] +=
-                    (int) $venda->quantidade;
-
-                $resultado['valor_calculado'] +=
-                    $valorAutor;
-
-                $resultado['valor_final'] +=
-                    $valorAutor;
-
-                $resultado['memoria_calculo']['vendas'][] = [
-                    'id_venda' => $venda->id_vendas,
-                    'data_venda' => Carbon::parse(
-                        $venda->data_venda
-                    )->toDateString(),
-                    'quantidade' =>
-                    (int) $venda->quantidade,
-                    'valor_liquido' =>
-                    round($valorLiquido, 2),
-                    'royalty_calculado' =>
-                    round($valorAutor, 2),
-                ];
-
-                $resultado['valor_bruto'] = round(
-                    $resultado['valor_bruto'],
-                    2
-                );
-
-                $resultado['valor_liquido_vendas'] = round(
-                    $resultado['valor_liquido_vendas'],
-                    2
-                );
-
-                $resultado['valor_calculado'] = round(
-                    $resultado['valor_calculado'],
-                    2
-                );
-
-                $resultado['valor_final'] = round(
-                    $resultado['valor_final'],
-                    2
-                );
-
-                $resultado['memoria_calculo'] =
-                    $resultado['memoria_calculo'];
-
-                $resultados->put($chave, $resultado);
             }
+
+            $resultado = $resultados->get($chave);
+
+            $resultado['valor_bruto'] +=
+                (float) $venda->valor_bruto;
+
+            $resultado['valor_liquido_vendas'] +=
+                $valorLiquido;
+
+            $resultado['quantidade_vendida'] +=
+                (int) $venda->quantidade;
+
+            $resultado['valor_calculado'] +=
+                $valorAutor;
+
+            $resultado['valor_final'] +=
+                $valorAutor;
+
+            $resultado['memoria_calculo']['vendas'][] = [
+                'id_venda' => $venda->id_vendas,
+                'data_venda' => Carbon::parse(
+                    $venda->data_venda
+                )->toDateString(),
+                'quantidade' =>
+                (int) $venda->quantidade,
+                'valor_liquido' =>
+                round($valorLiquido, 2),
+                'royalty_calculado' =>
+                round($valorAutor, 2),
+            ];
+
+            $resultado['valor_bruto'] = round(
+                $resultado['valor_bruto'],
+                2
+            );
+
+            $resultado['valor_liquido_vendas'] = round(
+                $resultado['valor_liquido_vendas'],
+                2
+            );
+
+            $resultado['valor_calculado'] = round(
+                $resultado['valor_calculado'],
+                2
+            );
+
+            $resultado['valor_final'] = round(
+                $resultado['valor_final'],
+                2
+            );
+
+            $resultados->put($chave, $resultado);
         }
 
         return $resultados->values();
@@ -935,6 +936,10 @@ class ApuracaoController extends Controller
                 $inicio = Carbon::parse(
                     $contrato->data_inicio
                 )->startOfDay();
+
+                if (!$contrato->data_fim) {
+                    return $dataVenda->greaterThanOrEqualTo($inicio);
+                }
 
                 $fim = Carbon::parse(
                     $contrato->data_fim

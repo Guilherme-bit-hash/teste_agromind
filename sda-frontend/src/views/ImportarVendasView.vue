@@ -71,10 +71,10 @@
 
           <span
             class="badge"
-            :class="classeStatusIntegracao(statusMxm)"
+            :class="classeStatusIntegracao(statusIntegration)"
           >
-            <i :class="iconeStatusIntegracao(statusMxm)"></i>
-            {{ textoStatusIntegracao(statusMxm) }}
+            <i :class="iconeStatusIntegracao(statusIntegration)"></i>
+            {{ textoStatusIntegracao(statusIntegration) }}
           </span>
         </div>
 
@@ -98,15 +98,10 @@
           </button>
         </div>
 
-        <div
-          v-if="!integracaoMxmDisponivel"
-          class="integration-pending"
-        >
-          <i class="fa-solid fa-clock"></i>
-
+        <div class="integration-pending">
           <span>
-            Aguardando credenciais e documentação da equipe
-            responsável pelo MXM.
+            <i class="fa-solid fa-circle-info"></i>
+            Exporte o relatório no MXM em formato CSV, mantendo a coluna Subtotal.
           </span>
         </div>
 
@@ -234,13 +229,35 @@
           </span>
         </div>
 
-        <div class="sinke-instructions">
-          <i class="fa-solid fa-circle-info"></i>
+        <div class="integration-box">
+          <div class="integration-description">
+            <div class="integration-title">
+              <i class="fa-solid fa-plug"></i>
+              Integração automática
+            </div>
+          </div>
 
-          <div>
+          <button
+            class="btn btn-primary"
+            type="button"
+            :disabled="sincronizandoSinke || !integracaoSinkeDisponivel"
+            @click="sincronizarSinke"
+          >
+            <i :class="sincronizandoSinke ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-cloud-arrow-down'"></i>
+            {{ sincronizandoSinke ? 'Sincronizando...' : 'Sincronizar Sinke' }}
+          </button>
+        </div>
+
+        <div class="integration-pending">
+          <span>
+            <i class="fa-solid fa-circle-info"></i>
             Exporte o relatório no Sinke em formato CSV,
             mantendo a coluna <strong>Subtotal</strong>.
-          </div>
+          </span>
+        </div>
+
+        <div class="divider">
+          <span>ou envie manualmente</span>
         </div>
 
         <div
@@ -450,7 +467,9 @@
       </div>
 
       <!-- Filtros -->
-      <div class="history-filters">
+      <div class="history-filters " >
+        <input v-model="filtroData" type="date" class="filter-select"/>
+
         <div class="search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
 
@@ -878,6 +897,7 @@ const error = ref(null)
 const enviandoMxm = ref(false)
 const enviandoSinke = ref(false)
 const sincronizandoMxm = ref(false)
+const sincronizandoSinke = ref(false)
 const calculandoRoyalties = ref(false)
 
 const reprocessandoId = ref(null)
@@ -892,6 +912,7 @@ const arrastandoMxm = ref(false)
 const arrastandoSinke = ref(false)
 
 const busca = ref('')
+const filtroData = ref('')
 const filtroOrigem = ref('todas')
 const filtroStatus = ref('todos')
 
@@ -938,19 +959,27 @@ const normalizarLista = (resposta) => {
   return []
 }
 
-const statusMxm = computed(() => {
+const statusIntegration = computed(() => {
   return (
     statusIntegracoes.value?.mxm?.status ??
-    statusIntegracoes.value?.mxm_status ??
+    statusIntegracoes.value?.sinke_status ??
     'aguardando_configuracao'
   )
 })
 
 const integracaoMxmDisponivel = computed(() => {
   return (
-    statusMxm.value === 'conectado' ||
-    statusMxm.value === 'disponivel' ||
-    statusMxm.value === 'ativo'
+    statusIntegration.value === 'conectado' ||
+    statusIntegration.value === 'disponivel' ||
+    statusIntegration.value === 'ativo'
+  )
+})
+
+const integracaoSinkeDisponivel = computed(() => {
+  return (
+    statusIntegration.value === 'conectado' ||
+    statusIntegration.value === 'disponivel' ||
+    statusIntegration.value === 'ativo'
   )
 })
 
@@ -1026,10 +1055,16 @@ const importacoesFiltradas = computed(() => {
         .toLocaleLowerCase('pt-BR')
         .includes(termo)
 
+        const correspondeData =
+      !filtroData.value ||
+      String(importacao.created_at ?? '')
+        .startsWith(filtroData.value)
+
     return (
       correspondeOrigem &&
       correspondeStatus &&
-      correspondeBusca
+      correspondeBusca  &&
+      correspondeData
     )
   })
 })
@@ -1085,7 +1120,7 @@ const obterStatusImportacao = (importacao) => {
     return 'erro'
   }
 
-  return status
+  return status                                                                                    
 }
 
 const textoStatusImportacao = (importacao) => {

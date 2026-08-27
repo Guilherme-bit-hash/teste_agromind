@@ -28,10 +28,8 @@ class UpdateContratoRequest extends FormRequest
             'tipo_contrato' => 'sometimes|required|string|max:255',
             'percentual_royalty' => [
                 'sometimes',
-                'required',
                 'numeric',
-                'min:0',
-                'max:100',
+                'in:10',
             ],
             'adiantamento' => [
                 'sometimes',

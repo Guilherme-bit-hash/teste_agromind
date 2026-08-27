@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Throwable;
+use App\Http\Requests\AtualizarAutorRoyaltyRequest;
+
 
 class ObraController extends Controller
 {
@@ -291,6 +293,38 @@ class ObraController extends Controller
             );
         }
     }
+
+
+public function atualizarAutorRoyalty(
+    AtualizarAutorRoyaltyRequest $request,
+    Obra $obra
+): JsonResponse {
+    try {
+        $obra->update([
+            'autor_royalty_id' => $request->validated('autor_royalty_id'),
+        ]);
+
+        $obra->refresh()->load([
+            'categoria',
+            'autores',
+            'autorRoyalty',
+        ]);
+
+        return response()->json([
+            'mensagem' => 'Autor responsável pelo royalty atualizado com sucesso.',
+            'obra' => $obra,
+        ]);
+    } catch (Throwable $exception) {
+        report($exception);
+
+        return response()->json(
+            [
+                'mensagem' => 'Não foi possível atualizar o autor responsável pelo royalty.',
+            ],
+            500
+        );
+    }
+}
 
     /**
      * Converte a lista recebida no formato esperado pelo método sync().

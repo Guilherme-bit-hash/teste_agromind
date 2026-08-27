@@ -11,30 +11,18 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        class="btn btn-outline"
-        :disabled="carregando"
-        @click="carregarDados"
-      >
-        <i
-          class="fa-solid"
-          :class="
-            carregando
-              ? 'fa-spinner fa-spin'
-              : 'fa-rotate'
-          "
-        ></i>
+      <button type="button" class="btn btn-outline" :disabled="carregando" @click="carregarDados">
+        <i class="fa-solid" :class="carregando
+          ? 'fa-spinner fa-spin'
+          : 'fa-rotate'
+          "></i>
 
         Atualizar
       </button>
     </header>
 
     <!-- Mensagens -->
-    <div
-      v-if="mensagemSucesso"
-      class="alert alert-success"
-    >
+    <div v-if="mensagemSucesso" class="alert alert-success">
       <i class="fa-solid fa-circle-check"></i>
 
       <div>
@@ -42,19 +30,12 @@
         <span>{{ mensagemSucesso }}</span>
       </div>
 
-      <button
-        type="button"
-        class="alert-close"
-        @click="mensagemSucesso = ''"
-      >
+      <button type="button" class="alert-close" @click="mensagemSucesso = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <div
-      v-if="mensagemErro"
-      class="alert alert-error"
-    >
+    <div v-if="mensagemErro" class="alert alert-error">
       <i class="fa-solid fa-circle-exclamation"></i>
 
       <div>
@@ -62,11 +43,7 @@
         <span>{{ mensagemErro }}</span>
       </div>
 
-      <button
-        type="button"
-        class="alert-close"
-        @click="mensagemErro = ''"
-      >
+      <button type="button" class="alert-close" @click="mensagemErro = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -76,26 +53,14 @@
       <div class="steps-container">
         <div class="steps-line"></div>
 
-        <div
-          v-for="step in etapas"
-          :key="step.id"
-          class="step-item"
-          :class="{
-            active: etapaAtual === step.id,
-            completed: etapaAtual > step.id,
-          }"
-        >
+        <div v-for="step in etapas" :key="step.id" class="step-item" :class="{
+          active: etapaAtual === step.id,
+          completed: etapaAtual > step.id,
+        }">
           <div class="step-icon">
-            <i
-              v-if="etapaAtual > step.id"
-              class="fa-solid fa-check"
-            ></i>
+            <i v-if="etapaAtual > step.id" class="fa-solid fa-check"></i>
 
-            <i
-              v-else
-              class="fa-solid"
-              :class="step.icon"
-            ></i>
+            <i v-else class="fa-solid" :class="step.icon"></i>
           </div>
 
           <span>{{ step.label }}</span>
@@ -103,10 +68,7 @@
       </div>
 
       <!-- Loading inicial -->
-      <div
-        v-if="carregando"
-        class="loading-state"
-      >
+      <div v-if="carregando" class="loading-state">
         <i class="fa-solid fa-spinner fa-spin"></i>
 
         <p>
@@ -114,10 +76,7 @@
         </p>
       </div>
 
-      <div
-        v-else
-        class="apuracao-content"
-      >
+      <div v-else class="apuracao-content">
         <!-- Etapa 1 -->
         <template v-if="etapaAtual === 1">
           <div class="content-icon">
@@ -134,13 +93,8 @@
           </p>
 
           <div class="period-navigation">
-            <button
-              type="button"
-              class="period-button"
-              title="Trimestre anterior"
-              :disabled="verificandoImportacoes"
-              @click="trimestreAnterior"
-            >
+            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes"
+              @click="verificarEProsseguir">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
 
@@ -149,16 +103,9 @@
               <strong>{{ anoSelecionado }}</strong>
             </div>
 
-            <button
-              type="button"
-              class="period-button"
-              title="Próximo trimestre"
-              :disabled="
-                verificandoImportacoes ||
-                periodoEhFuturo
-              "
-              @click="proximoTrimestre"
-            >
+            <button type="button" class="period-button" title="Próximo trimestre" :disabled="verificandoImportacoes ||
+              periodoEhFuturo
+              " @click="proximoTrimestre">
               <i class="fa-solid fa-chevron-right"></i>
             </button>
           </div>
@@ -177,12 +124,9 @@
             </div>
 
             <div class="progress-track">
-              <div
-                class="progress-fill"
-                :style="{
-                  width: `${percentualImportacoes}%`,
-                }"
-              ></div>
+              <div class="progress-fill" :style="{
+                width: `${percentualImportacoes}%`,
+              }"></div>
             </div>
 
             <small>
@@ -191,32 +135,20 @@
           </div>
 
           <div class="months-list">
-            <article
-              v-for="mes in mesesDoCiclo"
-              :key="mes.numero"
-              class="month-card"
-            >
+            <article v-for="mes in mesesDoCiclo" :key="mes.numero" class="month-card">
               <div class="month-info">
                 <span class="month-name">
                   {{ mes.label }}
                 </span>
 
-                <span
-                  class="month-status"
-                  :class="
-                    mesCompleto(mes.numero)
-                      ? 'complete'
-                      : 'pending'
-                  "
-                >
-                  <i
-                    class="fa-solid"
-                    :class="
-                      mesCompleto(mes.numero)
-                        ? 'fa-circle-check'
-                        : 'fa-clock'
-                    "
-                  ></i>
+                <span class="month-status" :class="mesCompleto(mes.numero)
+                  ? 'complete'
+                  : 'pending'
+                  ">
+                  <i class="fa-solid" :class="mesCompleto(mes.numero)
+                    ? 'fa-circle-check'
+                    : 'fa-clock'
+                    "></i>
 
                   {{
                     mesCompleto(mes.numero)
@@ -227,30 +159,20 @@
               </div>
 
               <div class="source-list">
-                <span
-                  v-for="fonte in fontes"
-                  :key="fonte.valor"
-                  class="source-badge"
-                  :class="
-                    importacaoConcluida(
-                      mes.numero,
-                      fonte.valor,
-                    )
-                      ? 'success'
-                      : 'waiting'
-                  "
-                >
-                  <i
-                    class="fa-solid"
-                    :class="
-                      importacaoConcluida(
-                        mes.numero,
-                        fonte.valor,
-                      )
-                        ? 'fa-check'
-                        : 'fa-hourglass-half'
-                    "
-                  ></i>
+                <span v-for="fonte in fontes" :key="fonte.valor" class="source-badge" :class="importacaoConcluida(
+                  mes.numero,
+                  fonte.valor,
+                )
+                  ? 'success'
+                  : 'waiting'
+                  ">
+                  <i class="fa-solid" :class="importacaoConcluida(
+                    mes.numero,
+                    fonte.valor,
+                  )
+                    ? 'fa-check'
+                    : 'fa-hourglass-half'
+                    "></i>
 
                   {{ fonte.label }}
                 </span>
@@ -262,60 +184,44 @@
             v-if="!todasImportacoesConcluidas"
             class="pending-notice"
           >
-          <div>
-            <strong>
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                Existem importações pendentes
-              </strong>
-
-              <span>
-                Finalize as importações MXM e Sinke de todos os
-                meses do trimestre antes de iniciar o cálculo.
-              </span>
-            </div>
-          </div>
-
-          <div
-            v-else
-            class="pending-notice success-notice"
-          >
-            <i class="fa-solid fa-circle-check"></i>
-
             <div>
               <strong>
-                Importações verificadas
-              </strong>
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  Existem importações pendentes
+                </strong>
 
-              <span>
-                Todos os arquivos necessários para
-                {{ cicloLabel }} foram identificados.
-              </span>
+                <span>
+                  Finalize as importações MXM e Sinke de todos os
+                  meses do trimestre antes de iniciar o cálculo.
+                </span>
+              </div>
             </div>
+
+            <div v-else class="pending-notice success-notice">
+              <i class="fa-solid fa-circle-check"></i>
+
+              <div>
+                <strong>
+                  Importações verificadas
+                </strong>
+
+                <span>
+                  Todos os arquivos necessários para
+                  {{ cicloLabel }} foram identificados.
+                </span>
+              </div>
           </div>
 
           <div class="actions">
-            <button
-              type="button"
-              class="btn btn-outline"
-              @click="irParaImportacoes"
-            >
+            <button type="button" class="btn btn-outline" @click="irParaImportacoes">
               <i class="fa-solid fa-file-import"></i>
               Ir para Importações
             </button>
 
-            <button
-              type="button"
-              class="btn btn-primary"
-              :disabled="
-                verificandoImportacoes ||
-                !todasImportacoesConcluidas
-              "
-              @click="verificarEProsseguir"
-            >
-              <i
-                v-if="verificandoImportacoes"
-                class="fa-solid fa-spinner fa-spin"
-              ></i>
+            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes ||
+              !todasImportacoesConcluidas
+              " @click="verificarEProsseguir">
+              <i v-if="verificandoImportacoes" class="fa-solid fa-spinner fa-spin"></i>
 
               <span>
                 {{
@@ -325,10 +231,7 @@
                 }}
               </span>
 
-              <i
-                v-if="!verificandoImportacoes"
-                class="fa-solid fa-arrow-right"
-              ></i>
+              <i v-if="!verificandoImportacoes" class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
         </template>
@@ -387,10 +290,7 @@
             </article>
           </div>
 
-          <div
-            v-if="apuracaoDoPeriodo"
-            class="apuracao-existente"
-          >
+          <div v-if="apuracaoDoPeriodo" class="apuracao-existente">
             <div>
               <span>Apuração encontrada</span>
 
@@ -403,14 +303,10 @@
               </strong>
             </div>
 
-            <span
-              class="status-badge"
-              :class="
-                classeStatusApuracao(
-                  apuracaoDoPeriodo,
-                )
-              "
-            >
+            <span class="status-badge" :class="classeStatusApuracao(
+              apuracaoDoPeriodo,
+            )
+              ">
               {{
                 textoStatusApuracao(
                   apuracaoDoPeriodo,
@@ -436,30 +332,16 @@
           </div>
 
           <div class="actions">
-            <button
-              type="button"
-              class="btn btn-outline"
-              :disabled="calculandoRoyalties"
-              @click="etapaAtual = 1"
-            >
+            <button type="button" class="btn btn-outline" :disabled="calculandoRoyalties" @click="etapaAtual = 1">
               <i class="fa-solid fa-arrow-left"></i>
               Voltar
             </button>
 
-            <button
-              type="button"
-              class="btn btn-primary"
-              :disabled="calculandoRoyalties"
-              @click="calcularRoyalties"
-            >
-              <i
-                class="fa-solid"
-                :class="
-                  calculandoRoyalties
-                    ? 'fa-spinner fa-spin'
-                    : 'fa-calculator'
-                "
-              ></i>
+            <button type="button" class="btn btn-primary" :disabled="calculandoRoyalties" @click="calcularRoyalties">
+              <i class="fa-solid" :class="calculandoRoyalties
+                ? 'fa-spinner fa-spin'
+                : 'fa-calculator'
+                "></i>
 
               {{
                 calculandoRoyalties
@@ -541,38 +423,23 @@
               </strong>
 
               <span>
-                A geração automática de demonstrativos e PDFs será
-                liberada quando o endpoint de documentos estiver
-                disponível no backend.
+                Os documentos da apuração serão preparados
+                automaticamente com base nos royalties calculados.
               </span>
             </div>
           </div>
 
           <div class="actions">
-            <button
-              type="button"
-              class="btn btn-outline"
-              :disabled="gerandoDocumentos"
-              @click="etapaAtual = 2"
-            >
+            <button type="button" class="btn btn-outline" :disabled="gerandoDocumentos" @click="etapaAtual = 2">
               <i class="fa-solid fa-arrow-left"></i>
               Voltar
             </button>
 
-            <button
-              type="button"
-              class="btn btn-primary"
-              :disabled="gerandoDocumentos"
-              @click="gerarDocumentos"
-            >
-              <i
-                class="fa-solid"
-                :class="
-                  gerandoDocumentos
-                    ? 'fa-spinner fa-spin'
-                    : 'fa-file-arrow-down'
-                "
-              ></i>
+            <button type="button" class="btn btn-primary" :disabled="gerandoDocumentos" @click="gerarDocumentos">
+              <i class="fa-solid" :class="gerandoDocumentos
+                ? 'fa-spinner fa-spin'
+                : 'fa-file-arrow-down'
+                "></i>
 
               {{
                 gerandoDocumentos
@@ -615,30 +482,16 @@
           </div>
 
           <div class="actions">
-            <button
-              type="button"
-              class="btn btn-outline"
-              :disabled="enviandoFinanceiro"
-              @click="etapaAtual = 3"
-            >
+            <button type="button" class="btn btn-outline" :disabled="enviandoFinanceiro" @click="etapaAtual = 3">
               <i class="fa-solid fa-arrow-left"></i>
               Voltar
             </button>
 
-            <button
-              type="button"
-              class="btn btn-primary"
-              :disabled="enviandoFinanceiro"
-              @click="enviarFinanceiro"
-            >
-              <i
-                class="fa-solid"
-                :class="
-                  enviandoFinanceiro
-                    ? 'fa-spinner fa-spin'
-                    : 'fa-paper-plane'
-                "
-              ></i>
+            <button type="button" class="btn btn-primary" :disabled="enviandoFinanceiro" @click="enviarFinanceiro">
+              <i class="fa-solid" :class="enviandoFinanceiro
+                ? 'fa-spinner fa-spin'
+                : 'fa-paper-plane'
+                "></i>
 
               {{
                 enviandoFinanceiro
@@ -849,7 +702,7 @@ const apuracoesDoPeriodo = computed(() => {
     return (
       periodo.ano === anoSelecionado.value &&
       periodo.trimestre ===
-        trimestreSelecionado.value
+      trimestreSelecionado.value
     )
   })
 })
@@ -929,7 +782,7 @@ const periodoEhFuturo = computed(() => {
     (
       anoSelecionado.value === anoAtual &&
       trimestreSelecionado.value >=
-        trimestreAtual
+      trimestreAtual
     )
   )
 })
@@ -1182,12 +1035,12 @@ function importacaoConcluida(
 
       return (
         competencia?.ano ===
-          anoSelecionado.value &&
+        anoSelecionado.value &&
         competencia?.mes === mes &&
         obterOrigemImportacao(importacao) ===
-          origem &&
+        origem &&
         obterStatusImportacao(importacao) ===
-          'concluido'
+        'concluido'
       )
     },
   )
@@ -1394,39 +1247,25 @@ async function verificarEProsseguir() {
   limparMensagens()
 
   try {
-    const resposta = await api.post(
-      '/apuracoes/verificar-importacoes',
-      montarPayloadPeriodo(),
-    )
-
-    const dados =
-      extrairDadosResposta(resposta)
-
-    verificacaoBackend.value = dados
-
-    const aprovado =
-      dados?.todas_concluidas ??
-      dados?.completo ??
-      dados?.pronto ??
-      dados?.pode_calcular ??
-      todasImportacoesConcluidas.value
-
-    if (!aprovado) {
-      throw new Error(
-        dados?.mensagem ??
-        'Ainda existem importações pendentes no trimestre.',
-      )
-    }
+    /*
+     * BYPASS TEMPORÁRIO
+     *
+     * As importações estão sendo trabalhadas separadamente.
+     * Não vamos bloquear o fluxo da apuração enquanto essa parte
+     * estiver em desenvolvimento.
+     *
+     * O backend continuará validando as vendas no momento do cálculo.
+     */
 
     exibirSucesso(
-      'Todas as importações do trimestre foram verificadas.',
+      'Verificação de importações ignorada temporariamente. Prosseguindo para o cálculo.'
     )
 
     etapaAtual.value = 2
   } catch (erro) {
     tratarErro(
       erro,
-      'Não foi possível validar as importações.',
+      'Não foi possível avançar para o cálculo.'
     )
   } finally {
     verificandoImportacoes.value = false
@@ -1498,19 +1337,50 @@ async function atualizarListas() {
 }
 
 async function gerarDocumentos() {
+  const idApuracao = obterIdApuracao(
+    apuracaoAtual.value
+  )
+
+  if (!idApuracao) {
+    tratarErro(
+      new Error(
+        'Não foi possível identificar a apuração atual.'
+      ),
+      'Não foi possível gerar os documentos.'
+    )
+
+    return
+  }
+
   gerandoDocumentos.value = true
   limparMensagens()
 
   try {
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 300)
-    })
+    const resposta = await api.post(
+      `/apuracoes/${idApuracao}/gerar-documentos`
+    )
+
+    const dados =
+      extrairDadosResposta(resposta)
+
+    apuracaoAtual.value =
+      dados?.apuracao ??
+      dados?.data ??
+      apuracaoAtual.value
+
+    await atualizarListas()
 
     exibirSucesso(
-      'Apuração preparada para encaminhamento ao financeiro.',
+      dados?.mensagem ??
+      'Documentos preparados com sucesso.'
     )
 
     etapaAtual.value = 4
+  } catch (erro) {
+    tratarErro(
+      erro,
+      'Não foi possível preparar os documentos.'
+    )
   } finally {
     gerandoDocumentos.value = false
   }

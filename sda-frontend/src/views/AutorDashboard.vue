@@ -166,12 +166,44 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useAuthStore } from '../stores/auth'
+import api from '../api'
+
+const auth = useAuthStore()
 
 const saldoAReceber = ref(0)
 const totalRecebido = ref(0)
 const obrasPublicadas = ref(0)
 const previsaoProximoRepasse = ref('Não disponível')
 const autorNome = ref('')
+
+const carregarDashboard = async () => {
+    try {
+        console.log('usuario logado:', auth.user)
+        
+        const autorId = auth.user?.id_autores 
+
+        const { data } = await api.get('/dashboard/autor', {
+            params: {
+                autor_id: autorId
+            }
+        }) 
+
+        saldoAReceber.value = data.saldo_a_receber
+        totalRecebido.value = data.total_recebido
+        obrasPublicadas.value = data.obras_publicadas
+        previsaoProximoRepasse.value = data.previsao_proximo_repasse
+        autorNome.value = data.autor_nome
+
+    }catch (error) {
+        console.error('Erro ao carregar dashboard do autor:', error)
+
+    }
+}
+
+onMounted(() => {
+    carregarDashboard()
+})
 
 
 

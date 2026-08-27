@@ -617,6 +617,10 @@ onMounted(carregarUsuarios)
                   <option value="analista">
                     Analista
                   </option>
+
+                  <option value="autor">
+                    Autor
+                  </option>
                 </select>
               </div>
 
