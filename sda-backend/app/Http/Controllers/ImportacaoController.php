@@ -13,10 +13,13 @@ class ImportacaoController extends Controller
   
     public function index()
     {
-        $importacao = Importacao::all();
+        $importacao = Importacao::query()
+            ->with('users:id,name,email')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return response()->json($importacao);
     }
-
    
     public function create()
     {
@@ -80,5 +83,15 @@ class ImportacaoController extends Controller
         }
         $importacao->delete();
         return response()->json(['mensagem' => 'Importação apagada com sucesso']);
+    }
+
+    public function statusIntegracoes()
+    {
+        return;
+    }
+
+    public function importarArquivo()
+    {
+        return;
     }
 }
