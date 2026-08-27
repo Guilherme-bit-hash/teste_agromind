@@ -1247,25 +1247,34 @@ async function verificarEProsseguir() {
   limparMensagens()
 
   try {
-    /*
-     * BYPASS TEMPORÁRIO
-     *
-     * As importações estão sendo trabalhadas separadamente.
-     * Não vamos bloquear o fluxo da apuração enquanto essa parte
-     * estiver em desenvolvimento.
-     *
-     * O backend continuará validando as vendas no momento do cálculo.
-     */
-
-    exibirSucesso(
-      'Verificação de importações ignorada temporariamente. Prosseguindo para o cálculo.'
+    const resposta = await api.post(
+      '/apuracoes/verificar-importacoes',
+      montarPayloadPeriodo(),
     )
 
-    etapaAtual.value = 2
+    const dados = extrairDadosResposta(resposta)
+
+    verificacaoBackend.value = dados
+
+    if (dados?.pode_avancar) {
+      exibirSucesso(
+        dados?.mensagem ?? 'Verificação concluída com sucesso.'
+      )
+
+      etapaAtual.value = 2
+    } else {
+      const pendencias = Array.isArray(dados?.pendencias)
+        ? dados.pendencias.join(' ')
+        : ''
+
+      exibirErro(
+        pendencias || dados?.mensagem || 'A verificação encontrou pendências.'
+      )
+    }
   } catch (erro) {
     tratarErro(
       erro,
-      'Não foi possível avançar para o cálculo.'
+      'Não foi possível verificar as importações.'
     )
   } finally {
     verificandoImportacoes.value = false
