@@ -31,23 +31,6 @@
       </div>
     </div>
 
-    <!-- Regra operacional -->
-    <div class="alert-info mb-4">
-      <i class="fa-solid fa-calendar-day"></i>
-
-      <div>
-        <strong>RN-OP-003:</strong>
-        a extração dos relatórios deve ser realizada no primeiro
-        dia útil do mês.
-
-        <br />
-
-        <strong>RN-OP-004:</strong>
-        somente vendas referentes às obras da Editora SENAC
-        devem ser consideradas no processamento.
-      </div>
-    </div>
-
     <!-- Mensagens -->
     <div
       v-if="mensagemSucesso"
@@ -88,10 +71,10 @@
 
           <span
             class="badge"
-            :class="classeStatusIntegracao(statusMxm)"
+            :class="classeStatusIntegracao(statusIntegration)"
           >
-            <i :class="iconeStatusIntegracao(statusMxm)"></i>
-            {{ textoStatusIntegracao(statusMxm) }}
+            <i :class="iconeStatusIntegracao(statusIntegration)"></i>
+            {{ textoStatusIntegracao(statusIntegration) }}
           </span>
         </div>
 
@@ -102,48 +85,23 @@
               <i class="fa-solid fa-plug"></i>
               Integração automática
             </div>
-
-            <p>
-              Estrutura preparada para consultar o relatório de
-              vendas diretamente no MXM assim que as credenciais
-              e especificações forem fornecidas.
-            </p>
           </div>
 
           <button
             class="btn btn-primary"
             type="button"
-            :disabled="
-              sincronizandoMxm ||
-              !integracaoMxmDisponivel
-            "
+            :disabled="sincronizandoMxm || !integracaoMxmDisponivel"
             @click="sincronizarMxm"
           >
-            <i
-              :class="
-                sincronizandoMxm
-                  ? 'fa-solid fa-spinner fa-spin'
-                  : 'fa-solid fa-cloud-arrow-down'
-              "
-            ></i>
-
-            {{
-              sincronizandoMxm
-                ? 'Sincronizando...'
-                : 'Sincronizar MXM'
-            }}
+            <i :class="sincronizandoMxm ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-cloud-arrow-down'"></i>
+            {{ sincronizandoMxm ? 'Sincronizando...' : 'Sincronizar MXM' }}
           </button>
         </div>
 
-        <div
-          v-if="!integracaoMxmDisponivel"
-          class="integration-pending"
-        >
-          <i class="fa-solid fa-clock"></i>
-
+        <div class="integration-pending">
           <span>
-            Aguardando credenciais e documentação da equipe
-            responsável pelo MXM.
+            <i class="fa-solid fa-circle-info"></i>
+            Exporte o relatório no MXM em formato CSV, mantendo a coluna Subtotal.
           </span>
         </div>
 
@@ -271,13 +229,35 @@
           </span>
         </div>
 
-        <div class="sinke-instructions">
-          <i class="fa-solid fa-circle-info"></i>
+        <div class="integration-box">
+          <div class="integration-description">
+            <div class="integration-title">
+              <i class="fa-solid fa-plug"></i>
+              Integração automática
+            </div>
+          </div>
 
-          <div>
+          <button
+            class="btn btn-primary"
+            type="button"
+            :disabled="sincronizandoSinke || !integracaoSinkeDisponivel"
+            @click="sincronizarSinke"
+          >
+            <i :class="sincronizandoSinke ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-cloud-arrow-down'"></i>
+            {{ sincronizandoSinke ? 'Sincronizando...' : 'Sincronizar Sinke' }}
+          </button>
+        </div>
+
+        <div class="integration-pending">
+          <span>
+            <i class="fa-solid fa-circle-info"></i>
             Exporte o relatório no Sinke em formato CSV,
             mantendo a coluna <strong>Subtotal</strong>.
-          </div>
+          </span>
+        </div>
+
+        <div class="divider">
+          <span>ou envie manualmente</span>
         </div>
 
         <div
@@ -561,10 +541,10 @@
             <tr>
               <th>Arquivo</th>
               <th>Origem</th>
-              <th>Competência</th>
-              <th>Registros</th>
-              <th>Valor importado</th>
-              <th>Data do envio</th>
+              <th>Período</th>
+              <th>QTD. Registros</th>
+              <th>Data Importação</th>
+              <th>Importado por</th>
               <th>Status</th>
               <th>Ações</th>
             </tr>
@@ -624,35 +604,11 @@
             >
               <td>
                 <div class="file-cell">
-                  <div
-                    class="file-origin-icon"
-                    :class="
-                      obterOrigem(importacao) === 'mxm'
-                        ? 'file-origin-mxm'
-                        : 'file-origin-sinke'
-                    "
-                  >
-                    <i
-                      :class="
-                        obterOrigem(importacao) === 'mxm'
-                          ? 'fa-solid fa-file-excel'
-                          : 'fa-solid fa-file-csv'
-                      "
-                    ></i>
-                  </div>
-
                   <div class="file-information">
                     <strong>
+                      <i class="fa-solid fa-file" style="color:var(--text-muted)"></i>
                       {{ obterNomeArquivo(importacao) }}
                     </strong>
-
-                    <span>
-                      {{
-                        importacao.protocolo ||
-                        importacao.hash ||
-                        `ID ${obterIdImportacao(importacao)}`
-                      }}
-                    </span>
                   </div>
                 </div>
               </td>
@@ -684,18 +640,12 @@
                 }}
               </td>
 
-              <td class="text-money">
-                {{
-                  formatarMoeda(
-                    importacao.valor_total ??
-                    importacao.total_importado ??
-                    0,
-                  )
-                }}
+              <td>
+                {{ formatarData(importacao.processado_em) }}
               </td>
 
               <td>
-                {{ formatarDataHora(importacao.created_at) }}
+                <span>{{ importacao?.users?.name }}</span>
               </td>
 
               <td>
@@ -718,16 +668,11 @@
 
               <td>
                 <div class="actions-group">
-                  <button
-                    class="btn btn-outline btn-sm btn-icon"
-                    type="button"
-                    title="Visualizar detalhes"
-                    @click="abrirDetalhes(importacao)"
-                  >
-                    <i class="fa-solid fa-eye"></i>
+                  <button class="btn btn-link btn-sm" @click="abrirDetalhes(importacao)" title="Visualizar detalhes">
+                    <i class="fa-solid fa-eye"></i> Resumo
                   </button>
 
-                  <button
+                  <!-- <button
                     v-if="importacaoTemErros(importacao)"
                     class="btn btn-outline btn-sm btn-icon"
                     type="button"
@@ -735,9 +680,9 @@
                     @click="baixarRelatorioErros(importacao)"
                   >
                     <i class="fa-solid fa-file-arrow-down"></i>
-                  </button>
+                  </button> -->
 
-                  <button
+                  <!-- <button
                     v-if="podeReprocessar(importacao)"
                     class="btn btn-outline btn-sm btn-icon"
                     type="button"
@@ -756,16 +701,16 @@
                           : 'fa-solid fa-rotate'
                       "
                     ></i>
-                  </button>
+                  </button> -->
 
-                  <button
+                  <!-- <button
                     class="btn btn-outline btn-sm btn-icon action-delete"
                     type="button"
                     title="Excluir importação"
                     @click="excluirImportacao(importacao)"
                   >
                     <i class="fa-solid fa-trash"></i>
-                  </button>
+                  </button> -->
                 </div>
               </td>
             </tr>
@@ -917,6 +862,7 @@ const error = ref(null)
 const enviandoMxm = ref(false)
 const enviandoSinke = ref(false)
 const sincronizandoMxm = ref(false)
+const sincronizandoSinke = ref(false)
 const calculandoRoyalties = ref(false)
 
 const reprocessandoId = ref(null)
@@ -978,19 +924,27 @@ const normalizarLista = (resposta) => {
   return []
 }
 
-const statusMxm = computed(() => {
+const statusIntegration = computed(() => {
   return (
     statusIntegracoes.value?.mxm?.status ??
-    statusIntegracoes.value?.mxm_status ??
+    statusIntegracoes.value?.sinke_status ??
     'aguardando_configuracao'
   )
 })
 
 const integracaoMxmDisponivel = computed(() => {
   return (
-    statusMxm.value === 'conectado' ||
-    statusMxm.value === 'disponivel' ||
-    statusMxm.value === 'ativo'
+    statusIntegration.value === 'conectado' ||
+    statusIntegration.value === 'disponivel' ||
+    statusIntegration.value === 'ativo'
+  )
+})
+
+const integracaoSinkeDisponivel = computed(() => {
+  return (
+    statusIntegration.value === 'conectado' ||
+    statusIntegration.value === 'disponivel' ||
+    statusIntegration.value === 'ativo'
   )
 })
 
@@ -1663,7 +1617,7 @@ const formatarMoeda = (valor) => {
   })
 }
 
-const formatarDataHora = (data) => {
+const formatarData = (data) => {
   if (!data) {
     return '—'
   }
@@ -1674,7 +1628,7 @@ const formatarDataHora = (data) => {
     return String(data)
   }
 
-  return objetoData.toLocaleString('pt-BR')
+  return objetoData.toLocaleDateString('pt-BR')
 }
 
 const limparMensagens = () => {

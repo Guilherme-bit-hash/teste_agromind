@@ -127,11 +127,6 @@
                   <span>
                     Nenhuma obra encontrada.
                   </span>
-
-                  <button class="btn btn-primary btn-sm" type="button" @click="abrirModalNovaObra">
-                    <i class="fa-solid fa-plus"></i>
-                    Cadastrar obra
-                  </button>
                 </div>
               </td>
             </tr>
