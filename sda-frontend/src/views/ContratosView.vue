@@ -57,16 +57,13 @@
               <td><span class="badge badge-warning"><i class="fa-solid fa-clock"></i> enviado</span></td>
               <td>
                 <div style="display:flex;gap:.3rem">
-                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar PDF"
-                    @click="visualizarPdf(c)">
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar PDF" @click="visualizarPdf(c)">
                     <i class="fa-solid fa-file-pdf"></i>
                   </button>
-                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI"
-                    @click="informarSeiIndisponivel">
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI" @click="informarSeiIndisponivel">
                     <i class="fa-solid fa-paper-plane"></i>
                   </button>
-                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo"
-                    @click="informarAditivoIndisponivel">
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo" @click="informarAditivoIndisponivel">
                     <i class="fa-solid fa-file-circle-plus"></i>
                   </button>
                   <button type="button" class="btn btn-outline btn-sm btn-icon" title="Editar" @click="abrirModal(c)">
@@ -92,15 +89,13 @@
         <div class="modal-body">
           <div v-if="erroModal" class="modal-error" role="alert">
             <span>{{ erroModal }}</span>
-            <button type="button" class="modal-error-close" aria-label="Fechar mensagem"
-              @click="erroModal = ''">×</button>
+            <button type="button" class="modal-error-close" aria-label="Fechar mensagem" @click="erroModal = ''">×</button>
           </div>
 
           <div class="form-grid">
             <div class="form-group form-full">
               <label>Número do Contrato</label>
-              <input :value="form.numero_contrato" type="text" disabled
-                style="background:var(--bg);color:var(--text-muted);font-family:monospace">
+              <input :value="form.numero_contrato" type="text" disabled style="background:var(--bg);color:var(--text-muted);font-family:monospace">
               <small style="color:var(--text-muted);font-size:.75rem">Gerado automaticamente pelo sistema</small>
             </div>
 
@@ -111,16 +106,14 @@
                   @input="mostrarDropdownObra = true" @focus="mostrarDropdownObra = true"
                   @blur="setTimeout(() => mostrarDropdownObra = false, 200)" autocomplete="off">
                 <div v-if="mostrarDropdownObra && obrasFiltradas.length > 0" class="obra-dropdown">
-                  <div v-for="o in obrasFiltradas" :key="obterIdObra(o)" class="obra-dropdown-item"
-                    @mousedown.prevent="selecionarObra(o)">
+                  <div v-for="o in obrasFiltradas" :key="obterIdObra(o)" class="obra-dropdown-item" @mousedown.prevent="selecionarObra(o)">
                     <strong>{{ o.titulo }}</strong>
                     <span class="obra-isbn">{{ o.isbn }}</span>
                   </div>
                 </div>
               </div>
               <small v-if="obraSelecionada" class="obra-selecionada-label">
-                <i class="fa-solid fa-check"></i> {{ obraSelecionada.titulo }} selecionada — autor(es): {{
-                  nomesAutoresDaObra(obraSelecionada) }}
+                <i class="fa-solid fa-check"></i> {{ obraSelecionada.titulo }} selecionada — autor(es): {{ nomesAutoresDaObra(obraSelecionada) }}
               </small>
             </div>
 
@@ -434,11 +427,7 @@ function informarAditivoIndisponivel() {
   window.$toast.info('O módulo de aditivos ainda não foi implementado.', 'Em desenvolvimento')
 }
 
-
-// ==================== LIFECYCLE - CORRIGIDO ====================
-
 watch([paginaAtual, itensPorPagina], () => carregar())
-
 
 onMounted(async () => {
   await carregarObras()
