@@ -12,11 +12,7 @@
       </div>
 
       <button type="button" class="btn btn-outline" :disabled="carregando" @click="carregarDados">
-        <i class="fa-solid" :class="carregando
-          ? 'fa-spinner fa-spin'
-          : 'fa-rotate'
-          "></i>
-
+        <i class="fa-solid" :class="carregando ? 'fa-spinner fa-spin' : 'fa-rotate'"></i>
         Atualizar
       </button>
     </header>
@@ -24,12 +20,10 @@
     <!-- Mensagens -->
     <div v-if="mensagemSucesso" class="alert alert-success">
       <i class="fa-solid fa-circle-check"></i>
-
       <div>
         <strong>Operação concluída</strong>
         <span>{{ mensagemSucesso }}</span>
       </div>
-
       <button type="button" class="alert-close" @click="mensagemSucesso = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -37,12 +31,10 @@
 
     <div v-if="mensagemErro" class="alert alert-error">
       <i class="fa-solid fa-circle-exclamation"></i>
-
       <div>
         <strong>Não foi possível concluir a operação</strong>
         <span>{{ mensagemErro }}</span>
       </div>
-
       <button type="button" class="alert-close" @click="mensagemErro = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -59,10 +51,8 @@
         }">
           <div class="step-icon">
             <i v-if="etapaAtual > step.id" class="fa-solid fa-check"></i>
-
             <i v-else class="fa-solid" :class="step.icon"></i>
           </div>
-
           <span>{{ step.label }}</span>
         </div>
       </div>
@@ -70,31 +60,24 @@
       <!-- Loading inicial -->
       <div v-if="carregando" class="loading-state">
         <i class="fa-solid fa-spinner fa-spin"></i>
-
-        <p>
-          Carregando informações da apuração...
-        </p>
+        <p>Carregando informações da apuração...</p>
       </div>
 
       <div v-else class="apuracao-content">
-        <!-- Etapa 1 -->
+        <!-- Etapa 1: Verificar Importações -->
         <template v-if="etapaAtual === 1">
           <div class="content-icon">
             <i class="fa-solid fa-clock-rotate-left"></i>
           </div>
 
-          <h2>
-            Verificação Pré-Apuração
-          </h2>
+          <h2>Verificação Pré-Apuração</h2>
 
           <p class="cycle-description">
-            Ciclo:
-            <strong>{{ cicloLabel }}</strong>
+            Ciclo: <strong>{{ cicloLabel }}</strong>
           </p>
 
           <div class="period-navigation">
-            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes"
-              @click="verificarEProsseguir">
+            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes" @click="trimestreAnterior">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
 
@@ -103,401 +86,215 @@
               <strong>{{ anoSelecionado }}</strong>
             </div>
 
-            <button type="button" class="period-button" title="Próximo trimestre" :disabled="verificandoImportacoes ||
-              periodoEhFuturo
-              " @click="proximoTrimestre">
+            <button type="button" class="period-button" title="Próximo trimestre" :disabled="verificandoImportacoes || periodoEhFuturo" @click="proximoTrimestre">
               <i class="fa-solid fa-chevron-right"></i>
             </button>
           </div>
 
           <div class="progress-section">
             <div class="progress-header">
-              <span>
-                Importações concluídas
-              </span>
-
-              <strong>
-                {{ totalImportacoesConcluidas }}/{{
-                  totalImportacoesEsperadas
-                }}
-              </strong>
+              <span>Importações concluídas</span>
+              <strong>{{ totalImportacoesConcluidas }}/{{ totalImportacoesEsperadas }}</strong>
             </div>
 
             <div class="progress-track">
-              <div class="progress-fill" :style="{
-                width: `${percentualImportacoes}%`,
-              }"></div>
+              <div class="progress-fill" :style="{ width: `${percentualImportacoes}%` }"></div>
             </div>
 
-            <small>
-              {{ percentualImportacoes }}% do trimestre importado
-            </small>
+            <small>{{ percentualImportacoes }}% do trimestre importado</small>
           </div>
 
           <div class="months-list">
             <article v-for="mes in mesesDoCiclo" :key="mes.numero" class="month-card">
               <div class="month-info">
-                <span class="month-name">
-                  {{ mes.label }}
-                </span>
-
-                <span class="month-status" :class="mesCompleto(mes.numero)
-                  ? 'complete'
-                  : 'pending'
-                  ">
-                  <i class="fa-solid" :class="mesCompleto(mes.numero)
-                    ? 'fa-circle-check'
-                    : 'fa-clock'
-                    "></i>
-
-                  {{
-                    mesCompleto(mes.numero)
-                      ? 'Completo'
-                      : 'Pendente'
-                  }}
+                <span class="month-name">{{ mes.label }}</span>
+                <span class="month-status" :class="mesCompleto(mes.numero) ? 'complete' : 'pending'">
+                  <i class="fa-solid" :class="mesCompleto(mes.numero) ? 'fa-circle-check' : 'fa-clock'"></i>
+                  {{ mesCompleto(mes.numero) ? 'Completo' : 'Pendente' }}
                 </span>
               </div>
 
               <div class="source-list">
-                <span v-for="fonte in fontes" :key="fonte.valor" class="source-badge" :class="importacaoConcluida(
-                  mes.numero,
-                  fonte.valor,
-                )
-                  ? 'success'
-                  : 'waiting'
-                  ">
-                  <i class="fa-solid" :class="importacaoConcluida(
-                    mes.numero,
-                    fonte.valor,
-                  )
-                    ? 'fa-check'
-                    : 'fa-hourglass-half'
-                    "></i>
-
+                <span v-for="fonte in fontes" :key="fonte.valor" class="source-badge" :class="importacaoConcluida(mes.numero, fonte.valor) ? 'success' : 'waiting'">
+                  <i class="fa-solid" :class="importacaoConcluida(mes.numero, fonte.valor) ? 'fa-check' : 'fa-hourglass-half'"></i>
                   {{ fonte.label }}
                 </span>
               </div>
             </article>
           </div>
 
-          <div
-            v-if="!todasImportacoesConcluidas"
-            class="pending-notice"
-          >
+          <div v-if="!todasImportacoesConcluidas" class="pending-notice">
             <div>
-              <strong>
-                  <i class="fa-solid fa-triangle-exclamation"></i>
-                  Existem importações pendentes
-                </strong>
-
-                <span>
-                  Finalize as importações MXM e Sinke de todos os
-                  meses do trimestre antes de iniciar o cálculo.
-                </span>
-              </div>
+              <strong><i class="fa-solid fa-triangle-exclamation"></i> Existem importações pendentes</strong>
+              <span>Finalize as importações MXM e Sinke de todos os meses do trimestre antes de iniciar o cálculo.</span>
             </div>
+          </div>
 
-            <div v-else class="pending-notice success-notice">
-              <i class="fa-solid fa-circle-check"></i>
-
-              <div>
-                <strong>
-                  Importações verificadas
-                </strong>
-
-                <span>
-                  Todos os arquivos necessários para
-                  {{ cicloLabel }} foram identificados.
-                </span>
-              </div>
+          <div v-else class="pending-notice success-notice">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+              <strong>Importações verificadas</strong>
+              <span>Todos os arquivos necessários para {{ cicloLabel }} foram identificados.</span>
+            </div>
           </div>
 
           <div class="actions">
             <button type="button" class="btn btn-outline" @click="irParaImportacoes">
-              <i class="fa-solid fa-file-import"></i>
-              Ir para Importações
+              <i class="fa-solid fa-file-import"></i> Ir para Importações
             </button>
 
-            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes ||
-              !todasImportacoesConcluidas
-              " @click="verificarEProsseguir">
+            <button type="button" class="btn btn-primary" :disabled="verificandoImportacoes || !todasImportacoesConcluidas" @click="verificarEProsseguir">
               <i v-if="verificandoImportacoes" class="fa-solid fa-spinner fa-spin"></i>
-
-              <span>
-                {{
-                  verificandoImportacoes
-                    ? 'Verificando...'
-                    : 'Confirmar e Prosseguir'
-                }}
-              </span>
-
+              <span>{{ verificandoImportacoes ? 'Verificando...' : 'Confirmar e Prosseguir' }}</span>
               <i v-if="!verificandoImportacoes" class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
         </template>
 
-        <!-- Etapa 2 -->
+        <!-- Etapa 2: Calcular Royalties -->
         <template v-else-if="etapaAtual === 2">
           <div class="content-icon">
             <i class="fa-solid fa-calculator"></i>
           </div>
 
-          <h2>
-            Cálculo de Royalties
-          </h2>
+          <h2>Cálculo de Royalties</h2>
 
           <p class="cycle-description">
-            As importações de
-            <strong>{{ cicloLabel }}</strong>
-            foram verificadas.
+            As importações de <strong>{{ cicloLabel }}</strong> foram verificadas.
           </p>
 
           <div class="summary-grid">
             <article class="summary-card">
               <span>Importações</span>
-
-              <strong>
-                {{ totalImportacoesConcluidas }}
-              </strong>
-
-              <small>
-                arquivos validados
-              </small>
+              <strong>{{ totalImportacoesConcluidas }}</strong>
+              <small>arquivos validados</small>
             </article>
 
             <article class="summary-card">
               <span>Apurações existentes</span>
-
-              <strong>
-                {{ totalApuracoes }}
-              </strong>
-
-              <small>
-                registros do período
-              </small>
+              <strong>{{ totalApuracoes }}</strong>
+              <small>registros do período</small>
             </article>
 
             <article class="summary-card">
               <span>Período</span>
-
-              <strong>
-                {{ trimestreSelecionado }}º
-              </strong>
-
-              <small>
-                trimestre de {{ anoSelecionado }}
-              </small>
+              <strong>{{ trimestreSelecionado }}º</strong>
+              <small>trimestre de {{ anoSelecionado }}</small>
             </article>
           </div>
 
           <div v-if="apuracaoDoPeriodo" class="apuracao-existente">
             <div>
               <span>Apuração encontrada</span>
-
-              <strong>
-                {{
-                  obterIdentificadorApuracao(
-                    apuracaoDoPeriodo,
-                  )
-                }}
-              </strong>
+              <strong>{{ obterIdentificadorApuracao(apuracaoDoPeriodo) }}</strong>
             </div>
-
-            <span class="status-badge" :class="classeStatusApuracao(
-              apuracaoDoPeriodo,
-            )
-              ">
-              {{
-                textoStatusApuracao(
-                  apuracaoDoPeriodo,
-                )
-              }}
+            <span class="status-badge" :class="classeStatusApuracao(apuracaoDoPeriodo)">
+              {{ textoStatusApuracao(apuracaoDoPeriodo) }}
             </span>
           </div>
 
           <div class="pending-notice neutral">
             <i class="fa-solid fa-circle-info"></i>
-
             <div>
-              <strong>
-                Cálculo consolidado
-              </strong>
-
-              <span>
-                O sistema utilizará as vendas importadas, obras,
-                autores, contratos e percentuais cadastrados para
-                gerar os royalties do período.
-              </span>
+              <strong>Cálculo consolidado</strong>
+              <span>O sistema utilizará as vendas importadas, obras, autores, contratos e percentuais cadastrados para gerar os royalties do período.</span>
             </div>
           </div>
 
           <div class="actions">
             <button type="button" class="btn btn-outline" :disabled="calculandoRoyalties" @click="etapaAtual = 1">
-              <i class="fa-solid fa-arrow-left"></i>
-              Voltar
+              <i class="fa-solid fa-arrow-left"></i> Voltar
             </button>
 
             <button type="button" class="btn btn-primary" :disabled="calculandoRoyalties" @click="calcularRoyalties">
-              <i class="fa-solid" :class="calculandoRoyalties
-                ? 'fa-spinner fa-spin'
-                : 'fa-calculator'
-                "></i>
-
-              {{
-                calculandoRoyalties
-                  ? 'Calculando...'
-                  : 'Calcular Royalties'
-              }}
+              <i class="fa-solid" :class="calculandoRoyalties ? 'fa-spinner fa-spin' : 'fa-calculator'"></i>
+              {{ calculandoRoyalties ? 'Calculando...' : 'Calcular Royalties' }}
             </button>
           </div>
         </template>
 
-        <!-- Etapa 3 -->
+        <!-- Etapa 3: Gerar Documentos -->
         <template v-else-if="etapaAtual === 3">
           <div class="content-icon success">
             <i class="fa-solid fa-file-lines"></i>
           </div>
 
-          <h2>
-            Geração de Documentos
-          </h2>
+          <h2>Geração de Documentos</h2>
 
           <p class="cycle-description">
-            Os royalties de
-            <strong>{{ cicloLabel }}</strong>
-            foram calculados.
+            Os royalties de <strong>{{ cicloLabel }}</strong> foram calculados.
           </p>
 
           <div class="result-grid">
             <article class="result-card">
               <span>Apuração</span>
-
-              <strong>
-                {{
-                  obterIdentificadorApuracao(
-                    apuracaoAtual,
-                  )
-                }}
-              </strong>
+              <strong>{{ obterIdentificadorApuracao(apuracaoAtual) }}</strong>
             </article>
 
             <article class="result-card">
               <span>Status</span>
-
-              <strong>
-                {{
-                  textoStatusApuracao(
-                    apuracaoAtual,
-                  )
-                }}
-              </strong>
+              <strong>{{ textoStatusApuracao(apuracaoAtual) }}</strong>
             </article>
 
             <article class="result-card">
               <span>Royalties gerados</span>
-
-              <strong>
-                {{ totalRoyaltiesApuracao }}
-              </strong>
+              <strong>{{ totalRoyaltiesApuracao }}</strong>
             </article>
 
             <article class="result-card">
               <span>Valor final</span>
-
-              <strong>
-                {{
-                  formatarMoeda(
-                    valorFinalApuracao,
-                  )
-                }}
-              </strong>
+              <strong>{{ formatarMoeda(valorFinalApuracao) }}</strong>
             </article>
           </div>
 
           <div class="pending-notice neutral">
             <i class="fa-solid fa-file-pdf"></i>
-
             <div>
-              <strong>
-                Documentos da apuração
-              </strong>
-
-              <span>
-                Os documentos da apuração serão preparados
-                automaticamente com base nos royalties calculados.
-              </span>
+              <strong>Documentos da apuração</strong>
+              <span>Os documentos da apuração serão preparados automaticamente com base nos royalties calculados.</span>
             </div>
           </div>
 
           <div class="actions">
             <button type="button" class="btn btn-outline" :disabled="gerandoDocumentos" @click="etapaAtual = 2">
-              <i class="fa-solid fa-arrow-left"></i>
-              Voltar
+              <i class="fa-solid fa-arrow-left"></i> Voltar
             </button>
 
             <button type="button" class="btn btn-primary" :disabled="gerandoDocumentos" @click="gerarDocumentos">
-              <i class="fa-solid" :class="gerandoDocumentos
-                ? 'fa-spinner fa-spin'
-                : 'fa-file-arrow-down'
-                "></i>
-
-              {{
-                gerandoDocumentos
-                  ? 'Preparando...'
-                  : 'Prosseguir'
-              }}
+              <i class="fa-solid" :class="gerandoDocumentos ? 'fa-spinner fa-spin' : 'fa-file-arrow-down'"></i>
+              {{ gerandoDocumentos ? 'Preparando...' : 'Prosseguir' }}
             </button>
           </div>
         </template>
 
-        <!-- Etapa 4 -->
+        <!-- Etapa 4: Enviar Financeiro -->
         <template v-else>
           <div class="content-icon success">
             <i class="fa-solid fa-building-columns"></i>
           </div>
 
-          <h2>
-            Envio para o Financeiro
-          </h2>
+          <h2>Envio para o Financeiro</h2>
 
           <p class="cycle-description">
-            A apuração de
-            <strong>{{ cicloLabel }}</strong>
-            está pronta para seguir ao setor financeiro.
+            A apuração de <strong>{{ cicloLabel }}</strong> está pronta para seguir ao setor financeiro.
           </p>
 
           <div class="pending-notice success-notice">
             <i class="fa-solid fa-circle-check"></i>
-
             <div>
-              <strong>
-                Apuração concluída
-              </strong>
-
-              <span>
-                Os royalties foram calculados e o período está
-                disponível para acompanhamento e pagamento.
-              </span>
+              <strong>Apuração concluída</strong>
+              <span>Os royalties foram calculados e o período está disponível para acompanhamento e pagamento.</span>
             </div>
           </div>
 
           <div class="actions">
             <button type="button" class="btn btn-outline" :disabled="enviandoFinanceiro" @click="etapaAtual = 3">
-              <i class="fa-solid fa-arrow-left"></i>
-              Voltar
+              <i class="fa-solid fa-arrow-left"></i> Voltar
             </button>
 
             <button type="button" class="btn btn-primary" :disabled="enviandoFinanceiro" @click="enviarFinanceiro">
-              <i class="fa-solid" :class="enviandoFinanceiro
-                ? 'fa-spinner fa-spin'
-                : 'fa-paper-plane'
-                "></i>
-
-              {{
-                enviandoFinanceiro
-                  ? 'Redirecionando...'
-                  : 'Visualizar Royalties'
-              }}
+              <i class="fa-solid" :class="enviandoFinanceiro ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+              {{ enviandoFinanceiro ? 'Redirecionando...' : 'Visualizar Royalties' }}
             </button>
           </div>
         </template>
@@ -507,17 +304,13 @@
 </template>
 
 <script setup>
-import {
-  computed,
-  onMounted,
-  ref,
-} from 'vue'
-
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/api.js'
 
 const router = useRouter()
 
+// ==================== ESTADO ====================
 const carregando = ref(false)
 const verificandoImportacoes = ref(false)
 const calculandoRoyalties = ref(false)
@@ -535,661 +328,252 @@ const apuracaoAtual = ref(null)
 const etapaAtual = ref(1)
 
 const dataAtual = new Date()
+const anoSelecionado = ref(dataAtual.getFullYear())
+const trimestreSelecionado = ref(Math.floor(dataAtual.getMonth() / 3) + 1)
 
-const anoSelecionado = ref(
-  dataAtual.getFullYear(),
-)
-
-const trimestreSelecionado = ref(
-  Math.floor(dataAtual.getMonth() / 3) + 1,
-)
-
+// ==================== DADOS ESTÁTICOS ====================
 const fontes = [
-  {
-    valor: 'mxm',
-    label: 'MXM',
-  },
-  {
-    valor: 'sinke',
-    label: 'Sinke',
-  },
+  { valor: 'mxm', label: 'MXM' },
+  { valor: 'sinke', label: 'Sinke' },
 ]
 
 const etapas = [
-  {
-    id: 1,
-    label: 'Verificar Importações',
-    icon: 'fa-file-arrow-up',
-  },
-  {
-    id: 2,
-    label: 'Calcular Royalties',
-    icon: 'fa-calculator',
-  },
-  {
-    id: 3,
-    label: 'Gerar Documentos',
-    icon: 'fa-file-lines',
-  },
-  {
-    id: 4,
-    label: 'Enviar Financeiro',
-    icon: 'fa-building-columns',
-  },
+  { id: 1, label: 'Verificar Importações', icon: 'fa-file-arrow-up' },
+  { id: 2, label: 'Calcular Royalties', icon: 'fa-calculator' },
+  { id: 3, label: 'Gerar Documentos', icon: 'fa-file-lines' },
+  { id: 4, label: 'Enviar Financeiro', icon: 'fa-building-columns' },
 ]
 
-const nomesMeses = [
-  'Jan',
-  'Fev',
-  'Mar',
-  'Abr',
-  'Mai',
-  'Jun',
-  'Jul',
-  'Ago',
-  'Set',
-  'Out',
-  'Nov',
-  'Dez',
-]
+const nomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 
-const ordinalTrimestre = computed(() => {
-  return `${trimestreSelecionado.value}º`
-})
+// ==================== COMPUTED ====================
+const ordinalTrimestre = computed(() => `${trimestreSelecionado.value}º`)
 
-const cicloLabel = computed(() => {
-  return `${ordinalTrimestre.value} Trimestre ${anoSelecionado.value}`
-})
+const cicloLabel = computed(() => `${ordinalTrimestre.value} Trimestre ${anoSelecionado.value}`)
 
 const mesesDoCiclo = computed(() => {
-  const primeiroMes =
-    (trimestreSelecionado.value - 1) * 3 + 1
-
-  return Array.from(
-    {
-      length: 3,
-    },
-    (_, indice) => {
-      const numero = primeiroMes + indice
-
-      return {
-        numero,
-        label: `${nomesMeses[numero - 1]}/${anoSelecionado.value}`,
-      }
-    },
-  )
+  const primeiroMes = (trimestreSelecionado.value - 1) * 3 + 1
+  return Array.from({ length: 3 }, (_, indice) => {
+    const numero = primeiroMes + indice
+    return { numero, label: `${nomesMeses[numero - 1]}/${anoSelecionado.value}` }
+  })
 })
 
-const totalImportacoesEsperadas = computed(() => {
-  return mesesDoCiclo.value.length * fontes.length
-})
+const totalImportacoesEsperadas = computed(() => mesesDoCiclo.value.length * fontes.length)
 
 const importacoesDoPeriodo = computed(() => {
   return importacoes.value.filter((importacao) => {
-    const competencia =
-      extrairCompetencia(importacao)
-
-    if (!competencia) {
-      return false
-    }
-
-    return (
-      competencia.ano === anoSelecionado.value &&
-      mesesDoCiclo.value.some(
-        (mes) => mes.numero === competencia.mes,
-      )
-    )
+    const competencia = extrairCompetencia(importacao)
+    if (!competencia) return false
+    return competencia.ano === anoSelecionado.value &&
+      mesesDoCiclo.value.some((mes) => mes.numero === competencia.mes)
   })
 })
 
 const totalImportacoesConcluidas = computed(() => {
   let total = 0
-
   mesesDoCiclo.value.forEach((mes) => {
     fontes.forEach((fonte) => {
-      if (
-        importacaoConcluida(
-          mes.numero,
-          fonte.valor,
-        )
-      ) {
-        total += 1
-      }
+      if (importacaoConcluida(mes.numero, fonte.valor)) total += 1
     })
   })
-
   return total
 })
 
 const percentualImportacoes = computed(() => {
-  if (!totalImportacoesEsperadas.value) {
-    return 0
-  }
-
-  return Math.round(
-    (
-      totalImportacoesConcluidas.value /
-      totalImportacoesEsperadas.value
-    ) * 100,
-  )
+  if (!totalImportacoesEsperadas.value) return 0
+  return Math.round((totalImportacoesConcluidas.value / totalImportacoesEsperadas.value) * 100)
 })
 
 const todasImportacoesConcluidas = computed(() => {
-  const respostaBackend =
-    verificacaoBackend.value
-
-  const valorBackend =
-    respostaBackend?.todas_concluidas ??
-    respostaBackend?.completo ??
-    respostaBackend?.pronto ??
-    respostaBackend?.pode_calcular
-
-  if (typeof valorBackend === 'boolean') {
-    return valorBackend
-  }
-
-  return (
-    totalImportacoesConcluidas.value ===
-    totalImportacoesEsperadas.value
-  )
+  const respostaBackend = verificacaoBackend.value
+  const valorBackend = respostaBackend?.todas_concluidas ?? respostaBackend?.completo ?? respostaBackend?.pronto ?? respostaBackend?.pode_calcular
+  if (typeof valorBackend === 'boolean') return valorBackend
+  return totalImportacoesConcluidas.value === totalImportacoesEsperadas.value
 })
 
 const apuracoesDoPeriodo = computed(() => {
   return apuracoes.value.filter((apuracao) => {
-    const periodo =
-      extrairPeriodoApuracao(apuracao)
-
-    return (
-      periodo.ano === anoSelecionado.value &&
-      periodo.trimestre ===
-      trimestreSelecionado.value
-    )
+    const periodo = extrairPeriodoApuracao(apuracao)
+    return periodo.ano === anoSelecionado.value && periodo.trimestre === trimestreSelecionado.value
   })
 })
 
-const totalApuracoes = computed(() => {
-  return apuracoesDoPeriodo.value.length
-})
+const totalApuracoes = computed(() => apuracoesDoPeriodo.value.length)
 
 const apuracaoDoPeriodo = computed(() => {
-  if (!apuracoesDoPeriodo.value.length) {
-    return null
-  }
-
-  return [...apuracoesDoPeriodo.value].sort(
-    (a, b) => {
-      const dataA = new Date(
-        a.updated_at ??
-        a.created_at ??
-        0,
-      ).getTime()
-
-      const dataB = new Date(
-        b.updated_at ??
-        b.created_at ??
-        0,
-      ).getTime()
-
-      return dataB - dataA
-    },
-  )[0]
+  if (!apuracoesDoPeriodo.value.length) return null
+  return [...apuracoesDoPeriodo.value].sort((a, b) => {
+    const dataA = new Date(a.updated_at ?? a.created_at ?? 0).getTime()
+    const dataB = new Date(b.updated_at ?? b.created_at ?? 0).getTime()
+    return dataB - dataA
+  })[0]
 })
 
 const totalRoyaltiesApuracao = computed(() => {
-  const apuracao =
-    apuracaoAtual.value ??
-    apuracaoDoPeriodo.value
-
-  if (!apuracao) {
-    return 0
-  }
-
-  if (Array.isArray(apuracao.royalties)) {
-    return apuracao.royalties.length
-  }
-
-  return Number(
-    apuracao.total_royalties ??
-    apuracao.quantidade_royalties ??
-    apuracao.royalties_count ??
-    0,
-  )
+  const apuracao = apuracaoAtual.value ?? apuracaoDoPeriodo.value
+  if (!apuracao) return 0
+  if (Array.isArray(apuracao.royalties)) return apuracao.royalties.length
+  return Number(apuracao.total_royalties ?? apuracao.quantidade_royalties ?? apuracao.royalties_count ?? 0)
 })
 
 const valorFinalApuracao = computed(() => {
-  const apuracao =
-    apuracaoAtual.value ??
-    apuracaoDoPeriodo.value
-
-  return Number(
-    apuracao?.valor_final ??
-    apuracao?.valor_total ??
-    apuracao?.total_royalties ??
-    apuracao?.valor_liquido ??
-    0,
-  )
+  const apuracao = apuracaoAtual.value ?? apuracaoDoPeriodo.value
+  return Number(apuracao?.valor_final ?? apuracao?.valor_total ?? apuracao?.total_royalties ?? apuracao?.valor_liquido ?? 0)
 })
 
 const periodoEhFuturo = computed(() => {
-  const anoAtual =
-    dataAtual.getFullYear()
-
-  const trimestreAtual =
-    Math.floor(dataAtual.getMonth() / 3) + 1
-
-  return (
-    anoSelecionado.value > anoAtual ||
-    (
-      anoSelecionado.value === anoAtual &&
-      trimestreSelecionado.value >=
-      trimestreAtual
-    )
-  )
+  const anoAtual = dataAtual.getFullYear()
+  const trimestreAtual = Math.floor(dataAtual.getMonth() / 3) + 1
+  return anoSelecionado.value > anoAtual || (anoSelecionado.value === anoAtual && trimestreSelecionado.value >= trimestreAtual)
 })
 
+// ==================== FUNÇÕES AUXILIARES ====================
 function normalizarTexto(valor) {
-  return String(valor ?? '')
-    .trim()
-    .toLocaleLowerCase('pt-BR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  return String(valor ?? '').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 function normalizarLista(resposta) {
-  const dados =
-    resposta?.data ??
-    resposta
-
-  if (Array.isArray(dados)) {
-    return dados
-  }
-
-  if (Array.isArray(dados?.data)) {
-    return dados.data
-  }
-
-  if (Array.isArray(dados?.importacoes)) {
-    return dados.importacoes
-  }
-
-  if (Array.isArray(dados?.apuracoes)) {
-    return dados.apuracoes
-  }
-
-  if (Array.isArray(dados?.resultado)) {
-    return dados.resultado
-  }
-
+  const dados = resposta?.data ?? resposta
+  if (Array.isArray(dados)) return dados
+  if (Array.isArray(dados?.data)) return dados.data
+  if (Array.isArray(dados?.importacoes)) return dados.importacoes
+  if (Array.isArray(dados?.apuracoes)) return dados.apuracoes
+  if (Array.isArray(dados?.resultado)) return dados.resultado
   return []
 }
 
 function extrairDadosResposta(resposta) {
-  return (
-    resposta?.data?.data ??
-    resposta?.data ??
-    resposta ??
-    {}
-  )
+  return resposta?.data?.data ?? resposta?.data ?? resposta ?? {}
 }
 
 function obterIdApuracao(apuracao) {
-  return (
-    apuracao?.id ??
-    apuracao?.id_apuracoes ??
-    apuracao?.id_apuracao ??
-    null
-  )
+  return apuracao?.id ?? apuracao?.id_apuracoes ?? apuracao?.id_apuracao ?? null
 }
 
 function obterIdentificadorApuracao(apuracao) {
-  if (!apuracao) {
-    return '—'
-  }
-
-  return (
-    apuracao.protocolo ??
-    apuracao.codigo ??
-    `#${obterIdApuracao(apuracao) ?? '—'}`
-  )
+  if (!apuracao) return '—'
+  return apuracao.protocolo ?? apuracao.codigo ?? `#${obterIdApuracao(apuracao) ?? '—'}`
 }
 
 function extrairCompetencia(importacao) {
-  const competencia =
-    importacao?.competencia ??
-    importacao?.data_referencia ??
-    importacao?.data_importacao ??
-    importacao?.created_at
-
-  if (
-    typeof competencia === 'string'
-  ) {
-    const correspondencia =
-      competencia.match(/^(\d{4})-(\d{1,2})/)
-
-    if (correspondencia) {
-      return {
-        ano: Number(correspondencia[1]),
-        mes: Number(correspondencia[2]),
-      }
-    }
-
+  const competencia = importacao?.competencia ?? importacao?.data_referencia ?? importacao?.data_importacao ?? importacao?.created_at
+  if (typeof competencia === 'string') {
+    const correspondencia = competencia.match(/^(\d{4})-(\d{1,2})/)
+    if (correspondencia) return { ano: Number(correspondencia[1]), mes: Number(correspondencia[2]) }
     const data = new Date(competencia)
-
-    if (!Number.isNaN(data.getTime())) {
-      return {
-        ano: data.getFullYear(),
-        mes: data.getMonth() + 1,
-      }
-    }
+    if (!Number.isNaN(data.getTime())) return { ano: data.getFullYear(), mes: data.getMonth() + 1 }
   }
-
-  const ano = Number(
-    importacao?.ano ??
-    importacao?.ano_referencia ??
-    importacao?.competencia_ano,
-  )
-
-  const mes = Number(
-    importacao?.mes ??
-    importacao?.mes_referencia ??
-    importacao?.competencia_mes,
-  )
-
-  if (ano && mes) {
-    return {
-      ano,
-      mes,
-    }
-  }
-
+  const ano = Number(importacao?.ano ?? importacao?.ano_referencia ?? importacao?.competencia_ano)
+  const mes = Number(importacao?.mes ?? importacao?.mes_referencia ?? importacao?.competencia_mes)
+  if (ano && mes) return { ano, mes }
   return null
 }
 
 function extrairPeriodoApuracao(apuracao) {
-  const ano = Number(
-    apuracao?.ano ??
-    apuracao?.ano_referencia ??
-    apuracao?.competencia_ano ??
-    0,
-  )
-
-  const trimestre = Number(
-    apuracao?.trimestre ??
-    apuracao?.trimestre_referencia ??
-    apuracao?.numero_trimestre ??
-    0,
-  )
-
-  if (ano && trimestre) {
-    return {
-      ano,
-      trimestre,
-    }
-  }
-
-  const inicio =
-    apuracao?.data_inicio ??
-    apuracao?.periodo_inicio ??
-    apuracao?.inicio
-
+  const ano = Number(apuracao?.ano ?? apuracao?.ano_referencia ?? apuracao?.competencia_ano ?? 0)
+  const trimestre = Number(apuracao?.trimestre ?? apuracao?.trimestre_referencia ?? apuracao?.numero_trimestre ?? 0)
+  if (ano && trimestre) return { ano, trimestre }
+  const inicio = apuracao?.data_inicio ?? apuracao?.periodo_inicio ?? apuracao?.inicio
   if (inicio) {
     const data = new Date(inicio)
-
-    if (!Number.isNaN(data.getTime())) {
-      return {
-        ano: data.getFullYear(),
-        trimestre:
-          Math.floor(data.getMonth() / 3) + 1,
-      }
-    }
+    if (!Number.isNaN(data.getTime())) return { ano: data.getFullYear(), trimestre: Math.floor(data.getMonth() / 3) + 1 }
   }
-
-  const competencia =
-    apuracao?.competencia
-
+  const competencia = apuracao?.competencia
   if (competencia) {
-    const correspondencia = String(
-      competencia,
-    ).match(/^(\d{4})-(\d{1,2})/)
-
+    const correspondencia = String(competencia).match(/^(\d{4})-(\d{1,2})/)
     if (correspondencia) {
-      const mes =
-        Number(correspondencia[2])
-
-      return {
-        ano: Number(correspondencia[1]),
-        trimestre:
-          Math.floor((mes - 1) / 3) + 1,
-      }
+      const mes = Number(correspondencia[2])
+      return { ano: Number(correspondencia[1]), trimestre: Math.floor((mes - 1) / 3) + 1 }
     }
   }
-
-  return {
-    ano: 0,
-    trimestre: 0,
-  }
+  return { ano: 0, trimestre: 0 }
 }
 
 function obterOrigemImportacao(importacao) {
-  const origem = normalizarTexto(
-    importacao?.origem ??
-    importacao?.sistema ??
-    importacao?.fonte ??
-    importacao?.tipo,
-  )
-
-  if (origem.includes('mxm')) {
-    return 'mxm'
-  }
-
-  if (origem.includes('sinke')) {
-    return 'sinke'
-  }
-
+  const origem = normalizarTexto(importacao?.origem ?? importacao?.sistema ?? importacao?.fonte ?? importacao?.tipo)
+  if (origem.includes('mxm')) return 'mxm'
+  if (origem.includes('sinke')) return 'sinke'
   return origem
 }
 
 function obterStatusImportacao(importacao) {
-  const status = normalizarTexto(
-    importacao?.status ??
-    importacao?.situacao ??
-    importacao?.estado ??
-    'pendente',
-  )
-
-  if (
-    [
-      'concluida',
-      'processado',
-      'processada',
-      'sucesso',
-      'finalizado',
-      'finalizada',
-    ].includes(status)
-  ) {
-    return 'concluido'
-  }
-
-  if (
-    [
-      'falha',
-      'falhou',
-      'rejeitado',
-      'rejeitada',
-    ].includes(status)
-  ) {
-    return 'erro'
-  }
-
+  const status = normalizarTexto(importacao?.status ?? importacao?.situacao ?? importacao?.estado ?? 'pendente')
+  if (['concluida', 'processado', 'processada', 'sucesso', 'finalizado', 'finalizada'].includes(status)) return 'concluido'
+  if (['falha', 'falhou', 'rejeitado', 'rejeitada'].includes(status)) return 'erro'
   return status
 }
 
-function importacaoConcluida(
-  mes,
-  origem,
-) {
-  return importacoesDoPeriodo.value.some(
-    (importacao) => {
-      const competencia =
-        extrairCompetencia(importacao)
-
-      return (
-        competencia?.ano ===
-        anoSelecionado.value &&
-        competencia?.mes === mes &&
-        obterOrigemImportacao(importacao) ===
-        origem &&
-        obterStatusImportacao(importacao) ===
-        'concluido'
-      )
-    },
-  )
-}
-
-function mesCompleto(mes) {
-  return fontes.every((fonte) => {
-    return importacaoConcluida(
-      mes,
-      fonte.valor,
-    )
+function importacaoConcluida(mes, origem) {
+  return importacoesDoPeriodo.value.some((importacao) => {
+    const competencia = extrairCompetencia(importacao)
+    return competencia?.ano === anoSelecionado.value &&
+      competencia?.mes === mes &&
+      obterOrigemImportacao(importacao) === origem &&
+      obterStatusImportacao(importacao) === 'concluido'
   })
 }
 
+function mesCompleto(mes) {
+  return fontes.every((fonte) => importacaoConcluida(mes, fonte.valor))
+}
+
 function obterStatusApuracao(apuracao) {
-  const status = normalizarTexto(
-    apuracao?.status ??
-    apuracao?.situacao ??
-    apuracao?.estado ??
-    'pendente',
-  )
-
-  if (
-    [
-      'concluida',
-      'finalizado',
-      'finalizada',
-      'calculado',
-      'calculada',
-    ].includes(status)
-  ) {
-    return 'concluido'
-  }
-
-  if (
-    [
-      'cancelada',
-      'cancelado',
-    ].includes(status)
-  ) {
-    return 'cancelado'
-  }
-
-  if (
-    [
-      'falha',
-      'falhou',
-    ].includes(status)
-  ) {
-    return 'erro'
-  }
-
+  const status = normalizarTexto(apuracao?.status ?? apuracao?.situacao ?? apuracao?.estado ?? 'pendente')
+  if (['concluida', 'finalizado', 'finalizada', 'calculado', 'calculada'].includes(status)) return 'concluido'
+  if (['cancelada', 'cancelado'].includes(status)) return 'cancelado'
+  if (['falha', 'falhou'].includes(status)) return 'erro'
   return status
 }
 
 function textoStatusApuracao(apuracao) {
-  const status =
-    obterStatusApuracao(apuracao)
-
-  const textos = {
-    pendente: 'Pendente',
-    processando: 'Processando',
-    calculando: 'Calculando',
-    concluido: 'Concluída',
-    cancelado: 'Cancelada',
-    erro: 'Erro',
-  }
-
+  const status = obterStatusApuracao(apuracao)
+  const textos = { pendente: 'Pendente', processando: 'Processando', calculando: 'Calculando', concluido: 'Concluída', cancelado: 'Cancelada', erro: 'Erro' }
   return textos[status] ?? status
 }
 
 function classeStatusApuracao(apuracao) {
-  const status =
-    obterStatusApuracao(apuracao)
-
-  if (status === 'concluido') {
-    return 'status-success'
-  }
-
-  if (
-    status === 'processando' ||
-    status === 'calculando'
-  ) {
-    return 'status-warning'
-  }
-
-  if (
-    status === 'erro' ||
-    status === 'cancelado'
-  ) {
-    return 'status-danger'
-  }
-
+  const status = obterStatusApuracao(apuracao)
+  if (status === 'concluido') return 'status-success'
+  if (status === 'processando' || status === 'calculando') return 'status-warning'
+  if (status === 'erro' || status === 'cancelado') return 'status-danger'
   return 'status-neutral'
 }
 
 function montarPayloadPeriodo() {
-  const primeiroMes =
-    mesesDoCiclo.value[0].numero
-
-  const ultimoMes =
-    mesesDoCiclo.value[
-      mesesDoCiclo.value.length - 1
-    ].numero
-
+  const primeiroMes = mesesDoCiclo.value[0].numero
+  const ultimoMes = mesesDoCiclo.value[mesesDoCiclo.value.length - 1].numero
   return {
     ano: anoSelecionado.value,
-    trimestre:
-      trimestreSelecionado.value,
-    competencia_inicio:
-      `${anoSelecionado.value}-${String(
-        primeiroMes,
-      ).padStart(2, '0')}`,
-    competencia_fim:
-      `${anoSelecionado.value}-${String(
-        ultimoMes,
-      ).padStart(2, '0')}`,
+    trimestre: trimestreSelecionado.value,
+    competencia_inicio: `${anoSelecionado.value}-${String(primeiroMes).padStart(2, '0')}`,
+    competencia_fim: `${anoSelecionado.value}-${String(ultimoMes).padStart(2, '0')}`,
   }
 }
 
+function formatarMoeda(valor) {
+  return Number(valor ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
+// ==================== AÇÕES ====================
 async function carregarDados() {
   carregando.value = true
   limparMensagens()
 
   try {
-    const [
-      respostaImportacoes,
-      respostaApuracoes,
-    ] = await Promise.all([
+    const [respostaImportacoes, respostaApuracoes] = await Promise.all([
       api.get('/importacoes'),
       api.get('/apuracoes'),
     ])
 
-    importacoes.value =
-      normalizarLista(respostaImportacoes)
-
-    apuracoes.value =
-      normalizarLista(respostaApuracoes)
-
-    apuracaoAtual.value =
-      apuracaoDoPeriodo.value
+    importacoes.value = normalizarLista(respostaImportacoes)
+    apuracoes.value = normalizarLista(respostaApuracoes)
+    apuracaoAtual.value = apuracaoDoPeriodo.value
 
     await consultarVerificacaoBackend()
     definirEtapaInicial()
   } catch (erro) {
-    tratarErro(
-      erro,
-      'Erro ao carregar os dados da apuração.',
-    )
+    tratarErro(erro, 'Erro ao carregar os dados da apuração.')
   } finally {
     carregando.value = false
   }
@@ -1197,49 +581,29 @@ async function carregarDados() {
 
 async function consultarVerificacaoBackend() {
   try {
-    const resposta = await api.post(
-      '/apuracoes/verificar-importacoes',
-      montarPayloadPeriodo(),
-    )
-
-    verificacaoBackend.value =
-      extrairDadosResposta(resposta)
+    const resposta = await api.post('/apuracoes/verificar-importacoes', montarPayloadPeriodo())
+    verificacaoBackend.value = extrairDadosResposta(resposta)
   } catch {
     verificacaoBackend.value = null
   }
 }
 
 function definirEtapaInicial() {
-  const apuracao =
-    apuracaoDoPeriodo.value
+  const apuracao = apuracaoDoPeriodo.value
+  if (!apuracao) { etapaAtual.value = 1; return }
 
-  if (!apuracao) {
-    etapaAtual.value = 1
-    return
-  }
-
-  const status =
-    obterStatusApuracao(apuracao)
-
+  const status = obterStatusApuracao(apuracao)
   if (status === 'concluido') {
     apuracaoAtual.value = apuracao
     etapaAtual.value = 3
     return
   }
-
-  if (
-    status === 'processando' ||
-    status === 'calculando'
-  ) {
+  if (status === 'processando' || status === 'calculando') {
     apuracaoAtual.value = apuracao
     etapaAtual.value = 2
     return
   }
-
-  etapaAtual.value =
-    todasImportacoesConcluidas.value
-      ? 2
-      : 1
+  etapaAtual.value = todasImportacoesConcluidas.value ? 2 : 1
 }
 
 async function verificarEProsseguir() {
@@ -1247,117 +611,59 @@ async function verificarEProsseguir() {
   limparMensagens()
 
   try {
-    const resposta = await api.post(
-      '/apuracoes/verificar-importacoes',
-      montarPayloadPeriodo(),
-    )
-
+    const resposta = await api.post('/apuracoes/verificar-importacoes', montarPayloadPeriodo())
     const dados = extrairDadosResposta(resposta)
-
     verificacaoBackend.value = dados
 
     if (dados?.pode_avancar) {
-      exibirSucesso(
-        dados?.mensagem ?? 'Verificação concluída com sucesso.'
-      )
-
+      exibirSucesso(dados?.mensagem ?? 'Verificação concluída com sucesso.')
       etapaAtual.value = 2
     } else {
-      const pendencias = Array.isArray(dados?.pendencias)
-        ? dados.pendencias.join(' ')
-        : ''
-
-      exibirErro(
-        pendencias || dados?.mensagem || 'A verificação encontrou pendências.'
-      )
+      const pendencias = Array.isArray(dados?.pendencias) ? dados.pendencias.join(' ') : ''
+      exibirErro(pendencias || dados?.mensagem || 'A verificação encontrou pendências.')
     }
   } catch (erro) {
-    tratarErro(
-      erro,
-      'Não foi possível verificar as importações.'
-    )
+    tratarErro(erro, 'Não foi possível verificar as importações.')
   } finally {
     verificandoImportacoes.value = false
   }
 }
 
 async function calcularRoyalties() {
-  const confirmou = window.confirm(
-    `Deseja iniciar o cálculo de royalties de ${cicloLabel.value}?`,
-  )
-
-  if (!confirmou) {
-    return
-  }
+  const confirmou = window.confirm(`Deseja iniciar o cálculo de royalties de ${cicloLabel.value}?`)
+  if (!confirmou) return
 
   calculandoRoyalties.value = true
   limparMensagens()
 
   try {
-    const resposta = await api.post(
-      '/apuracoes/calcular',
-      montarPayloadPeriodo(),
-    )
-
-    const dados =
-      extrairDadosResposta(resposta)
-
-    apuracaoAtual.value =
-      dados?.apuracao ??
-      dados?.data ??
-      dados
-
-    exibirSucesso(
-      dados?.mensagem ??
-      `Royalties de ${cicloLabel.value} calculados com sucesso.`,
-    )
-
+    const resposta = await api.post('/apuracoes/calcular', montarPayloadPeriodo())
+    const dados = extrairDadosResposta(resposta)
+    apuracaoAtual.value = dados?.apuracao ?? dados?.data ?? dados
+    exibirSucesso(dados?.mensagem ?? `Royalties de ${cicloLabel.value} calculados com sucesso.`)
     await atualizarListas()
-
-    apuracaoAtual.value =
-      apuracaoDoPeriodo.value ??
-      apuracaoAtual.value
-
+    apuracaoAtual.value = apuracaoDoPeriodo.value ?? apuracaoAtual.value
     etapaAtual.value = 3
   } catch (erro) {
-    tratarErro(
-      erro,
-      'Não foi possível calcular os royalties.',
-    )
+    tratarErro(erro, 'Não foi possível calcular os royalties.')
   } finally {
     calculandoRoyalties.value = false
   }
 }
 
 async function atualizarListas() {
-  const [
-    respostaImportacoes,
-    respostaApuracoes,
-  ] = await Promise.all([
+  const [respostaImportacoes, respostaApuracoes] = await Promise.all([
     api.get('/importacoes'),
     api.get('/apuracoes'),
   ])
-
-  importacoes.value =
-    normalizarLista(respostaImportacoes)
-
-  apuracoes.value =
-    normalizarLista(respostaApuracoes)
+  importacoes.value = normalizarLista(respostaImportacoes)
+  apuracoes.value = normalizarLista(respostaApuracoes)
 }
 
 async function gerarDocumentos() {
-  const idApuracao = obterIdApuracao(
-    apuracaoAtual.value
-  )
-
+  const idApuracao = obterIdApuracao(apuracaoAtual.value)
   if (!idApuracao) {
-    tratarErro(
-      new Error(
-        'Não foi possível identificar a apuração atual.'
-      ),
-      'Não foi possível gerar os documentos.'
-    )
-
+    tratarErro(new Error('Não foi possível identificar a apuração atual.'), 'Não foi possível gerar os documentos.')
     return
   }
 
@@ -1365,31 +671,14 @@ async function gerarDocumentos() {
   limparMensagens()
 
   try {
-    const resposta = await api.post(
-      `/apuracoes/${idApuracao}/gerar-documentos`
-    )
-
-    const dados =
-      extrairDadosResposta(resposta)
-
-    apuracaoAtual.value =
-      dados?.apuracao ??
-      dados?.data ??
-      apuracaoAtual.value
-
+    const resposta = await api.post(`/apuracoes/${idApuracao}/gerar-documentos`)
+    const dados = extrairDadosResposta(resposta)
+    apuracaoAtual.value = dados?.apuracao ?? dados?.data ?? apuracaoAtual.value
     await atualizarListas()
-
-    exibirSucesso(
-      dados?.mensagem ??
-      'Documentos preparados com sucesso.'
-    )
-
+    exibirSucesso(dados?.mensagem ?? 'Documentos preparados com sucesso.')
     etapaAtual.value = 4
   } catch (erro) {
-    tratarErro(
-      erro,
-      'Não foi possível preparar os documentos.'
-    )
+    tratarErro(erro, 'Não foi possível preparar os documentos.')
   } finally {
     gerandoDocumentos.value = false
   }
@@ -1397,7 +686,6 @@ async function gerarDocumentos() {
 
 async function enviarFinanceiro() {
   enviandoFinanceiro.value = true
-
   try {
     await router.push('/royalties')
   } catch {
@@ -1414,22 +702,17 @@ async function trimestreAnterior() {
   } else {
     trimestreSelecionado.value -= 1
   }
-
   await atualizarPeriodo()
 }
 
 async function proximoTrimestre() {
-  if (periodoEhFuturo.value) {
-    return
-  }
-
+  if (periodoEhFuturo.value) return
   if (trimestreSelecionado.value === 4) {
     trimestreSelecionado.value = 1
     anoSelecionado.value += 1
   } else {
     trimestreSelecionado.value += 1
   }
-
   await atualizarPeriodo()
 }
 
@@ -1438,27 +721,13 @@ async function atualizarPeriodo() {
   apuracaoAtual.value = null
   etapaAtual.value = 1
   limparMensagens()
-
   await consultarVerificacaoBackend()
-
-  apuracaoAtual.value =
-    apuracaoDoPeriodo.value
-
+  apuracaoAtual.value = apuracaoDoPeriodo.value
   definirEtapaInicial()
 }
 
 function irParaImportacoes() {
   router.push('/importar-vendas')
-}
-
-function formatarMoeda(valor) {
-  return Number(valor ?? 0).toLocaleString(
-    'pt-BR',
-    {
-      style: 'currency',
-      currency: 'BRL',
-    },
-  )
 }
 
 function limparMensagens() {
@@ -1469,10 +738,7 @@ function limparMensagens() {
 function exibirSucesso(mensagem) {
   limparMensagens()
   mensagemSucesso.value = mensagem
-
-  window.setTimeout(() => {
-    mensagemSucesso.value = ''
-  }, 5000)
+  setTimeout(() => { mensagemSucesso.value = '' }, 5000)
 }
 
 function exibirErro(mensagem) {
@@ -1480,37 +746,17 @@ function exibirErro(mensagem) {
   mensagemErro.value = mensagem
 }
 
-function tratarErro(
-  erro,
-  mensagemPadrao,
-) {
+function tratarErro(erro, mensagemPadrao) {
   console.error(erro)
-
-  const errosValidacao =
-    erro.response?.data?.errors
-
+  const errosValidacao = erro.response?.data?.errors
   let mensagemValidacao = ''
-
-  if (
-    errosValidacao &&
-    typeof errosValidacao === 'object'
-  ) {
-    mensagemValidacao = Object.values(
-      errosValidacao,
-    )
-      .flat()
-      .join(' ')
+  if (errosValidacao && typeof errosValidacao === 'object') {
+    mensagemValidacao = Object.values(errosValidacao).flat().join(' ')
   }
-
-  exibirErro(
-    mensagemValidacao ||
-    erro.response?.data?.mensagem ||
-    erro.response?.data?.message ||
-    erro.message ||
-    mensagemPadrao,
-  )
+  exibirErro(mensagemValidacao || erro.response?.data?.mensagem || erro.response?.data?.message || erro.message || mensagemPadrao)
 }
 
+// ==================== LIFECYCLE ====================
 onMounted(() => {
   carregarDados()
 })
@@ -1551,7 +797,7 @@ onMounted(() => {
   left: 5%;
   z-index: 1;
   height: 2px;
-  background: var(--border);
+  background: var(--border, #e2e8f0);
 }
 
 .step-item {
@@ -1561,7 +807,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   padding: 0 10px;
-  color: var(--text-muted);
+  color: var(--text-muted, #94a3b8);
   text-align: center;
 }
 
@@ -1584,11 +830,11 @@ onMounted(() => {
 }
 
 .step-item.active {
-  color: var(--primary);
+  color: var(--primary, #2563eb);
 }
 
 .step-item.active .step-icon {
-  border-color: var(--primary);
+  border-color: var(--primary, #2563eb);
   background: #eff6ff;
 }
 
@@ -1623,7 +869,7 @@ onMounted(() => {
   margin: 0 auto 1.5rem;
   border-radius: 14px;
   background: #eff6ff;
-  color: var(--primary);
+  color: var(--primary, #2563eb);
   font-size: 1.8rem;
 }
 
@@ -1634,7 +880,7 @@ onMounted(() => {
 
 .cycle-description {
   margin-bottom: 2rem;
-  color: var(--text-secondary);
+  color: var(--text-secondary, #64748b);
 }
 
 .period-navigation {
@@ -1657,8 +903,8 @@ onMounted(() => {
 }
 
 .period-button:hover:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--primary, #2563eb);
+  color: var(--primary, #2563eb);
 }
 
 .period-button:disabled {
@@ -1706,14 +952,14 @@ onMounted(() => {
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--primary);
+  background: var(--primary, #2563eb);
   transition: width 0.35s ease;
 }
 
 .progress-section small {
   display: block;
   margin-top: 0.5rem;
-  color: var(--text-muted);
+  color: var(--text-muted, #94a3b8);
 }
 
 .months-list {
@@ -1729,7 +975,7 @@ onMounted(() => {
   justify-content: space-between;
   gap: 1rem;
   padding: 1.1rem 1.2rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border, #e2e8f0);
   border-radius: 10px;
   background: #f8fafc;
   text-align: left;
@@ -1837,13 +1083,13 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   padding: 1.2rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border, #e2e8f0);
   border-radius: 10px;
   background: #f8fafc;
 }
 
 .summary-card span {
-  color: var(--text-secondary);
+  color: var(--text-secondary, #64748b);
   font-size: 0.82rem;
 }
 
@@ -1853,7 +1099,7 @@ onMounted(() => {
 }
 
 .summary-card small {
-  color: var(--text-muted);
+  color: var(--text-muted, #94a3b8);
 }
 
 .apuracao-existente {
@@ -1960,12 +1206,12 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-secondary, #64748b);
 }
 
 .loading-state i {
   margin-bottom: 1rem;
-  color: var(--primary);
+  color: var(--primary, #2563eb);
   font-size: 2rem;
 }
 
@@ -2080,25 +1326,144 @@ onMounted(() => {
   }
 }
 
-/* === ApuracaoView - Responsividade === */
-.apuracao-card { padding: clamp(16px, 3vw, 32px) !important; }
+/* === Responsividade adicional === */
+.apuracao-card {
+  padding: clamp(16px, 3vw, 32px) !important;
+}
 
 @media (max-width: 768px) {
-  .steps-container { display: flex !important; gap: 8px !important; }
-  .step-item { min-width: 70px !important; }
-  .step-item span { font-size: 9px !important; }
-  .step-icon { width: 28px !important; height: 28px !important; font-size: 11px !important; }
-  .summary-grid { grid-template-columns: 1fr !important; }
-  .month-card { flex-direction: column !important; align-items: stretch !important; }
-  .actions { flex-direction: column-reverse !important; }
-  .actions .btn { width: 100% !important; justify-content: center !important; }
+  .steps-container {
+    display: flex !important;
+    gap: 8px !important;
+  }
+  .step-item {
+    min-width: 70px !important;
+  }
+  .step-item span {
+    font-size: 9px !important;
+  }
+  .step-icon {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 11px !important;
+  }
+  .summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .month-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .actions {
+    flex-direction: column-reverse !important;
+  }
+  .actions .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
 }
 
 @media (max-width: 480px) {
-  .result-grid { grid-template-columns: 1fr !important; }
-  .apuracao-card { padding: 12px !important; }
-  .content-icon { width: 50px !important; height: 50px !important; font-size: 20px !important; }
-  .apuracao-content h2 { font-size: 16px !important; }
+  .result-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .apuracao-card {
+    padding: 12px !important;
+  }
+  .content-icon {
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 20px !important;
+  }
+  .apuracao-content h2 {
+    font-size: 16px !important;
+  }
 }
 
+/* ===== BADGES GLOBAIS ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.badge-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-primary {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ===== BTN ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
 </style>
