@@ -61,17 +61,14 @@
                     @click="visualizarPdf(c)">
                     <i class="fa-solid fa-file-pdf"></i>
                   </button>
-
                   <button type="button" class="btn btn-outline btn-sm btn-icon" title="Enviar para SEI"
                     @click="informarSeiIndisponivel">
                     <i class="fa-solid fa-paper-plane"></i>
                   </button>
-
                   <button type="button" class="btn btn-outline btn-sm btn-icon" title="Criar Aditivo"
                     @click="informarAditivoIndisponivel">
                     <i class="fa-solid fa-file-circle-plus"></i>
                   </button>
-
                   <button type="button" class="btn btn-outline btn-sm btn-icon" title="Editar" @click="abrirModal(c)">
                     <i class="fa-solid fa-pen"></i>
                   </button>
@@ -80,10 +77,10 @@
             </tr>
           </tbody>
         </table>
+        <Pagination :total="totalContratos" v-model:currentPage="paginaAtual" v-model:perPage="itensPorPagina" />
       </div>
     </div>
 
-    <!-- Modal -->
     <div v-if="modalAberto" class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
@@ -95,14 +92,11 @@
         <div class="modal-body">
           <div v-if="erroModal" class="modal-error" role="alert">
             <span>{{ erroModal }}</span>
-
-            <button type="button" class="modal-error-close" aria-label="Fechar mensagem" @click="erroModal = ''">
-              ×
-            </button>
+            <button type="button" class="modal-error-close" aria-label="Fechar mensagem"
+              @click="erroModal = ''">×</button>
           </div>
 
           <div class="form-grid">
-
             <div class="form-group form-full">
               <label>Número do Contrato</label>
               <input :value="form.numero_contrato" type="text" disabled
@@ -125,8 +119,8 @@
                 </div>
               </div>
               <small v-if="obraSelecionada" class="obra-selecionada-label">
-                <i class="fa-solid fa-check"></i> {{ obraSelecionada.titulo }} selecionada —
-                autor(es): {{ nomesAutoresDaObra(obraSelecionada) }}
+                <i class="fa-solid fa-check"></i> {{ obraSelecionada.titulo }} selecionada — autor(es): {{
+                  nomesAutoresDaObra(obraSelecionada) }}
               </small>
             </div>
 
@@ -166,21 +160,14 @@
             <div class="form-group">
               <label>Data de Fim *</label>
               <input v-model="form.data_fim" type="date" :min="form.data_inicio || undefined">
-              <small v-if="
-                form.data_inicio &&
-                form.data_fim &&
-                form.data_fim < form.data_inicio
-              " class="form-error">
+              <small v-if="form.data_inicio && form.data_fim && form.data_fim < form.data_inicio" class="form-error">
                 A data de encerramento não pode ser anterior à data de início.
               </small>
             </div>
-
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" @click="fecharModal">
-            Cancelar
-          </button>
+          <button type="button" class="btn btn-outline" @click="fecharModal">Cancelar</button>
           <button class="btn btn-primary" @click="salvar" :disabled="salvando">
             {{ salvando ? 'Salvando...' : 'Salvar' }}
           </button>
@@ -191,9 +178,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import contratosService from '@/services/contratosService.js'
 import obrasService from '@/services/obrasService.js'
+import Pagination from '@/components/Pagination.vue'
 
 const contratos = ref([])
 const obras = ref([])
@@ -211,6 +199,10 @@ const obraSelecionada = ref(null)
 
 const adiantamentoExibicao = ref('0,00')
 
+const paginaAtual = ref(1)
+const itensPorPagina = ref(10)
+const totalContratos = ref(0)
+
 const form = ref({
   numero_contrato: '',
   tipo_contrato: '',
@@ -222,47 +214,36 @@ const form = ref({
   obras_id_obras: '',
 })
 
-const obterIdObra = (obra) => {
-  return obra?.id ?? obra?.id_obras
-}
+const obterIdObra = (obra) => obra?.id ?? obra?.id_obras
 
 const nomesAutoresDaObra = (obra) => {
   const autores = obra?.autores ?? []
-
-  if (autores.length === 0) {
-    return 'nenhum autor vinculado'
-  }
-
-  return autores
-    .map((autor) => autor.nome)
-    .join(', ')
+  if (autores.length === 0) return 'nenhum autor vinculado'
+  return autores.map((autor) => autor.nome).join(', ')
 }
 
 const obrasFiltradas = computed(() => {
-  if (!buscaObra.value) {
-    return obras.value
-  }
-
+  if (!buscaObra.value) return obras.value
   const termo = buscaObra.value.toLowerCase().trim()
-
   return obras.value.filter((obra) => {
     const titulo = obra.titulo?.toLowerCase() ?? ''
     const isbn = obra.isbn?.toLowerCase() ?? ''
-
-    return (
-      titulo.includes(termo) ||
-      isbn.includes(termo)
-    )
+    return titulo.includes(termo) || isbn.includes(termo)
   })
 })
 
 async function carregar() {
   carregando.value = true
-
   try {
-    contratos.value = await contratosService.listar()
+    const response = await contratosService.listar({
+      page: paginaAtual.value,
+      per_page: itensPorPagina.value
+    })
+    contratos.value = response.data || response || []
+    totalContratos.value = response.total || response.data?.length || 0
   } catch (erro) {
     console.error('Erro ao carregar contratos:', erro)
+    window.$toast.error('Erro ao carregar contratos')
     contratos.value = []
   } finally {
     carregando.value = false
@@ -280,34 +261,20 @@ async function carregarObras() {
 
 function gerarNumero() {
   const ano = new Date().getFullYear()
-  const sequencia = String(
-    contratos.value.length + 1
-  ).padStart(3, '0')
-
+  const sequencia = String(contratos.value.length + 1).padStart(3, '0')
   return `C${sequencia}/${ano}`
 }
 
 function normalizarData(data) {
-  if (!data) {
-    return ''
-  }
-
+  if (!data) return ''
   const valor = String(data).substring(0, 10)
-
-  return /^\d{4}-\d{2}-\d{2}$/.test(valor)
-    ? valor
-    : ''
+  return /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor : ''
 }
 
 function formatarData(data) {
   const dataNormalizada = normalizarData(data)
-
-  if (!dataNormalizada) {
-    return '—'
-  }
-
+  if (!dataNormalizada) return '—'
   const [ano, mes, dia] = dataNormalizada.split('-')
-
   return `${dia}/${mes}/${ano}`
 }
 
@@ -319,51 +286,26 @@ function abrirModal(contrato = null) {
   mostrarDropdownObra.value = false
 
   if (contrato) {
-    const adiantamentoNumero =
-      Number(contrato.adiantamento) || 0
-
-    const idObra =
-      contrato.obras_id_obras ??
-      contrato.obra?.id_obras ??
-      contrato.obra?.id ??
-      ''
+    const adiantamentoNumero = Number(contrato.adiantamento) || 0
+    const idObra = contrato.obras_id_obras ?? contrato.obra?.id_obras ?? contrato.obra?.id ?? ''
 
     form.value = {
-      numero_contrato:
-        contrato.numero_contrato ?? '',
-      tipo_contrato:
-        contrato.tipo_contrato ?? '',
-      percentual_royalty:
-        Number(contrato.percentual_royalty) || 0,
-      adiantamento:
-        adiantamentoNumero,
-      data_inicio:
-        normalizarData(contrato.data_inicio),
-      data_fim:
-        normalizarData(contrato.data_fim),
-      status:
-        contrato.status ? 1 : 0,
-      obras_id_obras:
-        idObra,
+      numero_contrato: contrato.numero_contrato ?? '',
+      tipo_contrato: contrato.tipo_contrato ?? '',
+      percentual_royalty: Number(contrato.percentual_royalty) || 0,
+      adiantamento: adiantamentoNumero,
+      data_inicio: normalizarData(contrato.data_inicio),
+      data_fim: normalizarData(contrato.data_fim),
+      status: contrato.status ? 1 : 0,
+      obras_id_obras: idObra,
     }
 
-    adiantamentoExibicao.value =
-      adiantamentoNumero
-        .toFixed(2)
-        .replace('.', ',')
+    adiantamentoExibicao.value = adiantamentoNumero.toFixed(2).replace('.', ',')
 
-    const obraVinculada =
-      contrato.obra ??
-      obras.value.find(
-        (obra) =>
-          String(obterIdObra(obra)) ===
-          String(idObra)
-      )
-
+    const obraVinculada = contrato.obra ?? obras.value.find((obra) => String(obterIdObra(obra)) === String(idObra))
     if (obraVinculada) {
       obraSelecionada.value = obraVinculada
-      buscaObra.value =
-        obraVinculada.titulo ?? ''
+      buscaObra.value = obraVinculada.titulo ?? ''
     }
   } else {
     form.value = {
@@ -376,7 +318,6 @@ function abrirModal(contrato = null) {
       status: 1,
       obras_id_obras: '',
     }
-
     adiantamentoExibicao.value = '0,00'
   }
 
@@ -394,135 +335,70 @@ function fecharModal() {
 
 function selecionarObra(obra) {
   obraSelecionada.value = obra
-  form.value.obras_id_obras =
-    obterIdObra(obra)
+  form.value.obras_id_obras = obterIdObra(obra)
   buscaObra.value = obra.titulo ?? ''
   mostrarDropdownObra.value = false
 }
 
 function mascaraMoeda(evento) {
-  const valorSomenteNumeros =
-    evento.target.value.replace(/\D/g, '')
-
-  const numero =
-    parseInt(valorSomenteNumeros || '0', 10) / 100
-
-  adiantamentoExibicao.value =
-    numero
-      .toFixed(2)
-      .replace('.', ',')
-
+  const valorSomenteNumeros = evento.target.value.replace(/\D/g, '')
+  const numero = parseInt(valorSomenteNumeros || '0', 10) / 100
+  adiantamentoExibicao.value = numero.toFixed(2).replace('.', ',')
   form.value.adiantamento = numero
 }
 
 async function salvar() {
   erroModal.value = ''
 
-  if (
-    !form.value.obras_id_obras ||
-    !form.value.tipo_contrato ||
-    !form.value.data_inicio ||
-    !form.value.data_fim
-  ) {
-    erroModal.value =
-      'Preencha todos os campos obrigatórios.'
-
+  if (!form.value.obras_id_obras || !form.value.tipo_contrato || !form.value.data_inicio || !form.value.data_fim) {
+    erroModal.value = 'Preencha todos os campos obrigatórios.'
     return
   }
 
-  const dataInicio =
-    normalizarData(form.value.data_inicio)
-
-  const dataFim =
-    normalizarData(form.value.data_fim)
+  const dataInicio = normalizarData(form.value.data_inicio)
+  const dataFim = normalizarData(form.value.data_fim)
 
   if (!dataInicio || !dataFim) {
-    erroModal.value =
-      'Informe datas válidas para o contrato.'
-
+    erroModal.value = 'Informe datas válidas para o contrato.'
     return
   }
 
   if (dataFim < dataInicio) {
-    erroModal.value =
-      'A data de encerramento não pode ser anterior à data de início.'
-
+    erroModal.value = 'A data de encerramento não pode ser anterior à data de início.'
     return
   }
 
   salvando.value = true
 
   const payload = {
-    numero_contrato:
-      form.value.numero_contrato,
-
-    tipo_contrato:
-      form.value.tipo_contrato,
-
-    percentual_royalty:
-      Number(form.value.percentual_royalty),
-
-    adiantamento:
-      Number(form.value.adiantamento) || 0,
-
-    data_inicio:
-      dataInicio,
-
-    data_fim:
-      dataFim,
-
-    status:
-      Number(form.value.status),
-
-    obras_id_obras:
-      Number(form.value.obras_id_obras),
+    numero_contrato: form.value.numero_contrato,
+    tipo_contrato: form.value.tipo_contrato,
+    percentual_royalty: Number(form.value.percentual_royalty),
+    adiantamento: Number(form.value.adiantamento) || 0,
+    data_inicio: dataInicio,
+    data_fim: dataFim,
+    status: Number(form.value.status),
+    obras_id_obras: Number(form.value.obras_id_obras),
   }
 
   try {
     if (editando.value) {
-      await contratosService.atualizar(
-        editando.value.id_contratos,
-        payload,
-      )
+      await contratosService.atualizar(editando.value.id_contratos, payload)
     } else {
       await contratosService.criar(payload)
     }
-
-    await carregar()
-    fecharModal()
     await carregar()
     fecharModal()
     window.$toast.success('Contrato salvo com sucesso!')
   } catch (erro) {
-    console.error(
-      'Erro ao salvar contrato:',
-      erro,
-    )
-
-    const errosValidacao =
-      erro.response?.data?.errors
-
-    if (
-      errosValidacao &&
-      typeof errosValidacao === 'object'
-    ) {
-      const mensagens =
-        Object.values(errosValidacao)
-          .flat()
-          .filter(Boolean)
-
-      erroModal.value =
-        mensagens.join(' ') ||
-        'Verifique os dados informados.'
-
+    console.error('Erro ao salvar contrato:', erro)
+    const errosValidacao = erro.response?.data?.errors
+    if (errosValidacao && typeof errosValidacao === 'object') {
+      const mensagens = Object.values(errosValidacao).flat().filter(Boolean)
+      erroModal.value = mensagens.join(' ') || 'Verifique os dados informados.'
       return
     }
-
-    const mensagem =
-      erro.response?.data?.mensagem ||
-      erro.response?.data?.message ||
-      'Erro ao salvar contrato.'
-
+    const mensagem = erro.response?.data?.mensagem || erro.response?.data?.message || 'Erro ao salvar contrato.'
     erroModal.value = mensagem
     window.$toast.error(mensagem)
   } finally {
@@ -532,31 +408,15 @@ async function salvar() {
 
 async function visualizarPdf(contrato) {
   try {
-    const resultado =
-      await contratosService.obterPdf(
-        contrato.id_contratos
-      )
-
-    const url =
-      resultado?.url ??
-      resultado?.data?.url
-
+    const resultado = await contratosService.obterPdf(contrato.id_contratos)
+    const url = resultado?.url ?? resultado?.data?.url
     if (!url) {
       window.$toast.warning('O PDF deste contrato não está disponível.')
       return
     }
-
-    window.open(
-      url,
-      '_blank',
-      'noopener,noreferrer'
-    )
+    window.open(url, '_blank', 'noopener,noreferrer')
   } catch (erro) {
-    console.error(
-      'Erro ao abrir PDF:',
-      erro
-    )
-
+    console.error('Erro ao abrir PDF:', erro)
     window.$toast.error(
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
@@ -571,10 +431,14 @@ function informarSeiIndisponivel() {
 
 function informarAditivoIndisponivel() {
   window.$toast.info('O módulo de aditivos ainda não foi implementado.', 'Em desenvolvimento')
-  onMounted(async () => {
-    await carregarObras()
-    await carregar()
-  })
+}
+
+watch([paginaAtual, itensPorPagina], () => carregar())
+
+onMounted(async () => {
+  await carregarObras()
+  await carregar()
+})
 </script>
 
 <style scoped>
@@ -641,7 +505,6 @@ function informarAditivoIndisponivel() {
   font-size: 24px;
 }
 
-/* === ContratosView - Responsividade === */
 .table-wrapper table {
   min-width: 900px !important;
 }

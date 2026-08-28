@@ -26,6 +26,10 @@
                         <tr v-else-if="error">
                             <td colspan="5" class="text-danger">{{ error }}</td>
                         </tr>
+                        <tr v-else-if="contratos.length === 0">
+                            <td colspan="5" style="text-align:center;padding:2rem;color:#64748b">Nenhum contrato
+                                encontrado.</td>
+                        </tr>
                         <tr v-else v-for="c in contratos" :key="(c.id || c.id_contratos)">
                             <td>
                                 <div style="display:flex; align-items: center; gap: 12px;">
@@ -40,10 +44,49 @@
                         </tr>
                     </tbody>
                 </table>
+                <Pagination :total="totalContratos" v-model:currentPage="paginaAtual"
+                    v-model:perPage="itensPorPagina" />
             </div>
         </div>
     </div>
 </template>
+
+<script setup>
+import { ref, onMounted, watch } from 'vue'
+import contratosService from '@/services/contratosService.js'
+import Pagination from '@/components/Pagination.vue'
+
+const contratos = ref([])
+const loading = ref(false)
+const error = ref(null)
+
+const paginaAtual = ref(1)
+const itensPorPagina = ref(10)
+const totalContratos = ref(0)
+
+async function loadContratos() {
+    loading.value = true
+    error.value = null
+    try {
+        const response = await contratosService.listar({
+            page: paginaAtual.value,
+            per_page: itensPorPagina.value
+        })
+        contratos.value = response.data || response || []
+        totalContratos.value = response.total || response.data?.length || 0
+    } catch (err) {
+        const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar contratos'
+        error.value = mensagem
+        window.$toast.error(mensagem)
+    } finally {
+        loading.value = false
+    }
+}
+
+watch([paginaAtual, itensPorPagina], () => loadContratos())
+
+onMounted(loadContratos)
+</script>
 
 <style scoped>
 .page-content-wrapper {
@@ -133,28 +176,3 @@
     color: #0f172a;
 }
 </style>
-
-<script setup>
-import { ref, onMounted } from 'vue'
-import contratosService from '@/services/contratosService.js'
-
-const contratos = ref([])
-const loading = ref(false)
-const error = ref(null)
-
-async function loadContratos() {
-    loading.value = true
-    error.value = null
-    try {
-        contratos.value = await contratosService.listar()
-    } catch (err) {
-        const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar contratos'
-        error.value = mensagem
-        window.$toast.error(mensagem)
-    } finally {
-        loading.value = false
-    }
-}
-
-onMounted(loadContratos)
-</script>

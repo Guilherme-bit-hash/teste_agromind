@@ -43,6 +43,7 @@
               </tbody>
             </table>
           </div>
+          <Pagination :total="totalDocumentos" v-model:currentPage="paginaAtual" v-model:perPage="itensPorPagina" />
         </div>
       </div>
     </div>
@@ -50,18 +51,28 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import documentosService from '@/services/documentosService.js'
+import Pagination from '@/components/Pagination.vue'
 
 const documentos = ref([])
 const loading = ref(false)
 const error = ref(null)
 
+const paginaAtual = ref(1)
+const itensPorPagina = ref(10)
+const totalDocumentos = ref(0)
+
 async function loadDocumentos() {
   loading.value = true
   error.value = null
   try {
-    documentos.value = await documentosService.listar()
+    const response = await documentosService.listar({
+      page: paginaAtual.value,
+      per_page: itensPorPagina.value
+    })
+    documentos.value = response.data || response || []
+    totalDocumentos.value = response.total || response.data?.length || 0
   } catch (err) {
     const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar documentos'
     error.value = mensagem
@@ -70,6 +81,8 @@ async function loadDocumentos() {
     loading.value = false
   }
 }
+
+watch([paginaAtual, itensPorPagina], () => loadDocumentos())
 
 onMounted(loadDocumentos)
 </script>
