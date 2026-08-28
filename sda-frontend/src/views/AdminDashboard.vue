@@ -10,49 +10,31 @@
       </div>
 
       <div class="page-header-actions">
-        <button
-          class="btn btn-outline"
-          type="button"
-          @click="irPara('/historico')"
-        >
+        <button class="btn btn-outline" type="button" @click="irPara('/historico')">
           <i class="fa-solid fa-clock-rotate-left"></i>
           Ver Histórico
         </button>
 
-        <button
-          class="btn btn-primary"
-          type="button"
-          @click="irPara('/apuracao')"
-        >
+        <button class="btn btn-primary" type="button" @click="irPara('/apuracao')">
           <i class="fa-solid fa-calculator"></i>
           Iniciar Apuração
         </button>
       </div>
     </div>
 
-    <div
-      v-if="erro"
-      class="alert alert-error mb-3"
-    >
+    <div v-if="erro" class="alert alert-error mb-3">
       <i class="fa-solid fa-circle-exclamation"></i>
 
       <div>
         {{ erro }}
 
-        <button
-          class="btn-retry"
-          type="button"
-          @click="carregarDashboard"
-        >
+        <button class="btn-retry" type="button" @click="carregarDashboard">
           Tentar novamente
         </button>
       </div>
     </div>
 
-    <div
-      v-if="carregando"
-      class="dashboard-loading"
-    >
+    <div v-if="carregando" class="dashboard-loading">
       <i class="fa-solid fa-spinner fa-spin"></i>
       Carregando informações do dashboard...
     </div>
@@ -172,10 +154,7 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <h3>
-              <i
-                class="fa-solid fa-bolt"
-                style="color: var(--accent)"
-              ></i>
+              <i class="fa-solid fa-bolt" style="color: var(--accent)"></i>
 
               Ações Rápidas
             </h3>
@@ -183,10 +162,7 @@
 
           <div class="dashboard-card-body">
             <div class="quick-actions">
-              <div
-                class="quick-action-card"
-                @click="irPara('/importar-vendas')"
-              >
+              <div class="quick-action-card" @click="irPara('/importar-vendas')">
                 <div class="qa-icon kpi-icon blue">
                   <i class="fa-solid fa-file-arrow-up"></i>
                 </div>
@@ -194,10 +170,7 @@
                 <span>Importar Vendas</span>
               </div>
 
-              <div
-                class="quick-action-card"
-                @click="irPara('/apuracao')"
-              >
+              <div class="quick-action-card" @click="irPara('/apuracao')">
                 <div class="qa-icon kpi-icon green">
                   <i class="fa-solid fa-calculator"></i>
                 </div>
@@ -205,10 +178,7 @@
                 <span>Calcular Royalties</span>
               </div>
 
-              <div
-                class="quick-action-card"
-                @click="irPara('/documentos')"
-              >
+              <div class="quick-action-card" @click="irPara('/documentos')">
                 <div class="qa-icon kpi-icon orange">
                   <i class="fa-solid fa-file-pdf"></i>
                 </div>
@@ -216,10 +186,7 @@
                 <span>Ver Documentos</span>
               </div>
 
-              <div
-                class="quick-action-card"
-                @click="irPara('/autores')"
-              >
+              <div class="quick-action-card" @click="irPara('/autores')">
                 <div class="qa-icon kpi-icon red">
                   <i class="fa-solid fa-user-plus"></i>
                 </div>
@@ -227,10 +194,7 @@
                 <span>Novo Autor</span>
               </div>
 
-              <div
-                class="quick-action-card"
-                @click="irPara('/obras')"
-              >
+              <div class="quick-action-card" @click="irPara('/obras')">
                 <div class="qa-icon kpi-icon blue">
                   <i class="fa-solid fa-book-medical"></i>
                 </div>
@@ -238,10 +202,7 @@
                 <span>Nova Obra</span>
               </div>
 
-              <div
-                class="quick-action-card"
-                @click="irPara('/saldos')"
-              >
+              <div class="quick-action-card" @click="irPara('/saldos')">
                 <div class="qa-icon kpi-icon yellow">
                   <i class="fa-solid fa-piggy-bank"></i>
                 </div>
@@ -255,58 +216,32 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <h3>
-              <i
-                class="fa-solid fa-clock-rotate-left"
-                style="color: var(--primary)"
-              ></i>
+              <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary)"></i>
 
               Últimas Atividades
             </h3>
 
-            <button
-              class="btn btn-ghost btn-sm"
-              style="font-size: 13px"
-              type="button"
-              @click="irPara('/historico')"
-            >
+            <button class="btn btn-ghost btn-sm" style="font-size: 13px" type="button" @click="irPara('/historico')">
               Ver tudo
             </button>
           </div>
 
-          <div
-            class="dashboard-card-body"
-            style="padding: 0"
-          >
-            <table
-              v-if="atividades.length > 0"
-              class="activity-table"
-            >
+          <div class="dashboard-card-body" style="padding: 0">
+            <table v-if="atividades.length > 0" class="activity-table">
               <tbody>
-                <tr
-                  v-for="atividade in atividades"
-                  :key="atividade.id"
-                >
-                  <td
-                    style="
+                <tr v-for="atividade in atividades" :key="atividade.id">
+                  <td style="
                       width: 50px;
                       padding: 16px 10px 16px 24px;
-                    "
-                  >
-                    <div
-                      class="kpi-icon sm-icon"
-                      :class="obterCorAtividade(atividade)"
-                    >
-                      <i
-                        :class="obterIconeAtividade(atividade)"
-                      ></i>
+                    ">
+                    <div class="kpi-icon sm-icon" :class="obterCorAtividade(atividade)">
+                      <i :class="obterIconeAtividade(atividade)"></i>
                     </div>
                   </td>
 
-                  <td
-                    style="
+                  <td style="
                       padding: 16px 24px 16px 10px;
-                    "
-                  >
+                    ">
                     <div class="activity-title">
                       {{ atividade.titulo }}
                     </div>
@@ -321,10 +256,7 @@
               </tbody>
             </table>
 
-            <div
-              v-else
-              class="empty-state"
-            >
+            <div v-else class="empty-state">
               <i class="fa-solid fa-clock-rotate-left"></i>
 
               <span>
@@ -338,23 +270,14 @@
       <div class="dashboard-card mb-3">
         <div class="dashboard-card-header">
           <h3>
-            <i
-              class="fa-solid fa-chart-bar"
-              style="color: var(--primary)"
-            ></i>
+            <i class="fa-solid fa-chart-bar" style="color: var(--primary)"></i>
 
             Autores e Obras Ativas
           </h3>
         </div>
 
-        <div
-          class="dashboard-card-body"
-          style="padding: 0"
-        >
-          <div
-            v-if="autores.length > 0"
-            class="table-wrapper"
-          >
+        <div class="dashboard-card-body" style="padding: 0">
+          <div v-if="autores.length > 0" class="table-wrapper">
             <table class="authors-table">
               <thead>
                 <tr>
@@ -368,10 +291,7 @@
               </thead>
 
               <tbody>
-                <tr
-                  v-for="autor in autores"
-                  :key="autor.id"
-                >
+                <tr v-for="autor in autores" :key="autor.id">
                   <td>
                     <div class="author-info">
                       <div class="user-avatar">
@@ -400,24 +320,16 @@
                   </td>
 
                   <td>
-                    <span
-                      class="badge"
-                      :class="
-                        autor.ativo
-                          ? 'badge-success'
-                          : 'badge-danger'
-                      "
-                    >
+                    <span class="badge" :class="autor.ativo
+                        ? 'badge-success'
+                        : 'badge-danger'
+                      ">
                       {{ autor.ativo ? 'Ativo' : 'Inativo' }}
                     </span>
                   </td>
 
                   <td style="text-align: right">
-                    <button
-                      class="btn btn-ghost btn-icon"
-                      type="button"
-                      @click="irPara('/autores')"
-                    >
+                    <button class="btn btn-ghost btn-icon" type="button" @click="irPara('/autores')">
                       <i class="fa-solid fa-arrow-right"></i>
                     </button>
                   </td>
@@ -426,10 +338,7 @@
             </table>
           </div>
 
-          <div
-            v-else
-            class="empty-state"
-          >
+          <div v-else class="empty-state">
             <i class="fa-solid fa-users"></i>
 
             <span>
@@ -535,10 +444,13 @@ const carregarDashboard = async () => {
       error
     )
 
-    erro.value =
+    const mensagemErro =
       error.response?.data?.message ??
       error.response?.data?.mensagem ??
       'Não foi possível carregar os dados do dashboard.'
+
+    erro.value = mensagemErro
+    window.$toast.error(mensagemErro)
   } finally {
     carregando.value = false
   }
@@ -663,7 +575,7 @@ onMounted(() => {
 
 .page-content-wrapper {
   padding: 24px !important;
-  background-color: #f1f5f9 !important; 
+  background-color: #f1f5f9 !important;
   min-height: calc(100vh - 64px) !important;
   font-family: 'Inter', sans-serif !important;
   width: 100% !important;
@@ -671,35 +583,79 @@ onMounted(() => {
 }
 
 /* Cabeçalho */
-.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.page-title { font-size: 24px; font-weight: 700; color: #0f172a; margin: 0; }
-.page-subtitle { color: #64748b; font-size: 14px; margin-top: 4px; margin-left: 4px; }
-.page-header-actions { display: flex; gap: 1px; margin-right: -2.25rem; }
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.page-subtitle {
+  color: #64748b;
+  font-size: 14px;
+  margin-top: 4px;
+  margin-left: 4px;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 1px;
+  margin-right: -2.25rem;
+}
 
 /* Botões */
 .btn {
-  padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px;
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  gap: 8px; transition: 0.2s;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: 0.2s;
 }
-.btn-primary { background-color: #2563eb; color: white; border: none; }
-.btn-outline { background-color: white; color: #334155; border: 1px solid #cbd5e1; }
-.btn-ghost { background-color: transparent; color: #64748b; border: none; }
+
+.btn-primary {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+}
+
+.btn-outline {
+  background-color: white;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: #64748b;
+  border: none;
+}
 
 /* Alerta de Ciclo */
 /* Alerta de Ciclo */
 .alert-info {
-  background-color: #ffffff !important; 
-  border: 1px solid #e2e8f0 !important; 
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
   border-radius: 8px !important;
-  padding: 16px 20px !important; 
-  display: flex !important; 
-  align-items: center !important; 
+  padding: 16px 20px !important;
+  display: flex !important;
+  align-items: center !important;
   gap: 12px !important;
-  color: #334155 !important; 
-  font-size: 13px !important; 
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
-  
+  color: #334155 !important;
+  font-size: 13px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+
   /* O SEGREDO PARA ESTICAR ATÉ O FIM: */
   width: 100% !important;
   box-sizing: border-box !important;
@@ -707,13 +663,34 @@ onMounted(() => {
   margin-right: 0 !important;
 }
 
-.alert-info i { color: #3b82f6 !important; font-size: 16px !important; }
+.alert-info i {
+  color: #3b82f6 !important;
+  font-size: 16px !important;
+}
 
 /* Badges */
-.badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-.badge-warning { background-color: #fef3c7; color: #b45309; }
-.badge-primary { background-color: #eff6ff; color: #2563eb; }
-.badge-success { background-color: #dcfce7; color: #166534; }
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-warning {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.badge-primary {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+.badge-success {
+  background-color: #dcfce7;
+  color: #166534;
+}
 
 /* KPIs Grid */
 .kpi-grid {
@@ -725,29 +702,88 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background-color: #ffffff !important; border: 1px solid #e2e8f0 !important;
-  border-radius: 8px !important; padding: 20px 16px !important;
-  display: flex !important; align-items: center !important; gap: 16px !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
-  margin: 0 !important; box-sizing: border-box !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 20px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .kpi-icon {
-  width: 44px; height: 44px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
 }
-.sm-icon { width: 32px; height: 32px; font-size: 13px; border-radius: 6px; }
 
-.kpi-icon.blue { background-color: #eff6ff; color: #3b82f6; }
-.kpi-icon.green { background-color: #f0fdf4; color: #22c55e; }
-.kpi-icon.orange { background-color: #fff7ed; color: #f97316; }
-.kpi-icon.yellow { background-color: #fefce8; color: #eab308; }
-.kpi-icon.red { background-color: #fef2f2; color: #ef4444; }
+.sm-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+  border-radius: 6px;
+}
 
-.kpi-info { display: flex; flex-direction: column; overflow: hidden; }
-.kpi-value { font-size: 19px !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.2 !important; white-space: nowrap !important; }
-.kpi-label { font-size: 12px; color: #64748b; margin-top: 4px; white-space: nowrap; }
-.kpi-delta { font-size: 11px; color: #94a3b8; margin-top: 4px; white-space: nowrap; }
+.kpi-icon.blue {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+.kpi-icon.green {
+  background-color: #f0fdf4;
+  color: #22c55e;
+}
+
+.kpi-icon.orange {
+  background-color: #fff7ed;
+  color: #f97316;
+}
+
+.kpi-icon.yellow {
+  background-color: #fefce8;
+  color: #eab308;
+}
+
+.kpi-icon.red {
+  background-color: #fef2f2;
+  color: #ef4444;
+}
+
+.kpi-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.kpi-value {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.kpi-delta {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+  white-space: nowrap;
+}
 
 /* Grid Central (2 Colunas) */
 .grid-2 {
@@ -766,10 +802,11 @@ onMounted(() => {
   background-color: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
   border-radius: 8px !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
   overflow: hidden !important;
   width: 100% !important;
-  margin: 0 !important; /* Retira qualquer margem do Bootstrap */
+  margin: 0 !important;
+  /* Retira qualquer margem do Bootstrap */
   box-sizing: border-box !important;
 }
 
@@ -780,21 +817,34 @@ onMounted(() => {
   justify-content: space-between !important;
   align-items: center !important;
 }
-.dashboard-card-header h3 { margin: 0 !important; font-size: 15px !important; font-weight: 700 !important; color: #0f172a !important; display: flex !important; align-items: center !important; gap: 8px !important; }
-.dashboard-card-body { padding: 24px !important; }
+
+.dashboard-card-header h3 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.dashboard-card-body {
+  padding: 24px !important;
+}
 
 /* Fechando o "Buraco" das Ações Rápidas */
 .quick-actions {
   display: grid !important;
   grid-template-columns: repeat(2, 1fr) !important;
   gap: 16px !important;
-  width: 100% !important; /* Força o grid a ocupar o cartão todo */
+  width: 100% !important;
+  /* Força o grid a ocupar o cartão todo */
 }
 
 .quick-action-card {
   border: 1px solid #f1f5f9 !important;
   border-radius: 8px !important;
-  padding: 20px 12px !important; 
+  padding: 20px 12px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -802,36 +852,104 @@ onMounted(() => {
   gap: 12px !important;
   cursor: pointer !important;
   transition: all 0.2s !important;
-  width: 100% !important; /* Ocupa exatamente a metade da tela dividida, matando o buraco */
+  width: 100% !important;
+  /* Ocupa exatamente a metade da tela dividida, matando o buraco */
   box-sizing: border-box !important;
 }
-.quick-action-card:hover { border-color: #cbd5e1 !important; background-color: #f8fafc !important; }
-.quick-action-card span { font-size: 13px !important; font-weight: 600 !important; color: #334155 !important; }
+
+.quick-action-card:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #f8fafc !important;
+}
+
+.quick-action-card span {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+}
 
 /* Tabelas */
-.table-wrapper { width: 100% !important; overflow-x: auto !important; }
-table { width: 100% !important; border-collapse: collapse !important; }
-.authors-table th { 
-  background-color: #f8fafc !important; color: #64748b !important; font-size: 11px !important; font-weight: 700 !important; 
-  text-transform: uppercase !important; letter-spacing: 0.5px !important; padding: 14px 20px !important; text-align: left !important; 
-  border-bottom: 1px solid #e2e8f0 !important; 
+.table-wrapper {
+  width: 100% !important;
+  overflow-x: auto !important;
 }
-.authors-table td { padding: 16px 20px !important; border-bottom: 1px solid #f1f5f9 !important; font-size: 13px !important; color: #334155 !important; }
-.activity-table td { border-bottom: 1px solid #f8fafc !important; }
-tr:last-child td { border-bottom: none !important; }
 
-.activity-title { font-size: 13px !important; font-weight: 600 !important; color: #0f172a !important; }
-.activity-meta { font-size: 12px !important; color: #64748b !important; margin-top: 4px !important; }
-.text-muted { color: #64748b !important; }
-.text-money { font-weight: 700 !important; color: #0f172a !important; }
+table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+.authors-table th {
+  background-color: #f8fafc !important;
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  padding: 14px 20px !important;
+  text-align: left !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.authors-table td {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  font-size: 13px !important;
+  color: #334155 !important;
+}
+
+.activity-table td {
+  border-bottom: 1px solid #f8fafc !important;
+}
+
+tr:last-child td {
+  border-bottom: none !important;
+}
+
+.activity-title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+.activity-meta {
+  font-size: 12px !important;
+  color: #64748b !important;
+  margin-top: 4px !important;
+}
+
+.text-muted {
+  color: #64748b !important;
+}
+
+.text-money {
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
 
 /* Avatares */
-.author-info { display: flex !important; align-items: center !important; gap: 12px !important; }
-.author-name { font-weight: 600 !important; color: #0f172a !important; }
+.author-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.author-name {
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
 .user-avatar {
-  width: 32px !important; height: 32px !important; background-color: #2563eb !important; color: white !important;
-  border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important;
-  font-weight: 700 !important; font-size: 13px !important;
+  width: 32px !important;
+  height: 32px !important;
+  background-color: #2563eb !important;
+  color: white !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
 }
 
 .dashboard-loading {
@@ -892,6 +1010,7 @@ tr:last-child td { border-bottom: none !important; }
   background-color: #fee2e2;
   color: #b91c1c;
 }
+
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -989,6 +1108,7 @@ tr:last-child td { border-bottom: none !important; }
     width: 100%;
   }
 }
+
 .page-content-wrapper {
   width: 100%;
   max-width: 100%;
@@ -1014,22 +1134,49 @@ tr:last-child td { border-bottom: none !important; }
 
 /* === AdminDashboard - Responsividade === */
 @media (max-width: 1024px) {
-  .page-content-wrapper { padding: 16px !important; }
-  .page-title { font-size: clamp(18px, 2.5vw, 24px) !important; }
+  .page-content-wrapper {
+    padding: 16px !important;
+  }
+
+  .page-title {
+    font-size: clamp(18px, 2.5vw, 24px) !important;
+  }
 }
 
 @media (max-width: 768px) {
-  .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
-  .grid-2 { grid-template-columns: 1fr !important; }
-  .quick-actions { grid-template-columns: repeat(2, 1fr) !important; }
-  .authors-table { min-width: 500px; }
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .authors-table {
+    min-width: 500px;
+  }
 }
 
 @media (max-width: 480px) {
-  .kpi-grid { grid-template-columns: 1fr !important; }
-  .quick-actions { grid-template-columns: 1fr !important; }
-  .kpi-card { padding: 12px !important; }
-  .kpi-card .kpi-value { font-size: 16px !important; }
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kpi-card {
+    padding: 12px !important;
+  }
+
+  .kpi-card .kpi-value {
+    font-size: 16px !important;
+  }
 }
 
 .dashboard-loading {

@@ -79,26 +79,16 @@ const fazerLogin = async () => {
   erro.value = ''
   carregando.value = true
 
-  /*
-   * 👉 ALTERADO — antes chamava auth.login(email, password)
-   *    Agora chama auth.login(login, password) onde login
-   *    pode ser e-mail ou CPF.
-   *    O backend (AuthController) decide como buscar pelo valor.
-   */
   const resultado = await auth.login(login.value.trim(), password.value)
 
   carregando.value = false
 
   if (!resultado) {
-    erro.value = auth.erro || 'E-mail/CPF ou senha incorretos.'
-    return
-  }
+  erro.value = auth.erro || 'E-mail/CPF ou senha incorretos.'
+  window.$toast.error(erro.value)
+  return
+}
 
-  /*
-   * 👉 NOVO — se deve_trocar_senha = true, redireciona para
-   *    a tela de troca de senha antes de entrar no sistema.
-   *    O autor não consegue acessar nada sem trocar primeiro.
-   */
   if (auth.user?.deve_trocar_senha) {
     router.push('/trocar-senha')
     return

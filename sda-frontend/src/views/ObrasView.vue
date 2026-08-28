@@ -1079,6 +1079,7 @@ const carregarObras = async () => {
       err.response?.data?.message ||
       err.message ||
       'Erro ao carregar obras.'
+    window.$toast.error(error.value)
   } finally {
     loading.value = false
   }
@@ -2052,21 +2053,56 @@ const formatarPrecoParaInput = (valor) => {
 
 
 /* === ObrasView - Responsividade === */
-.table-wrapper table { min-width: 780px !important; }
+.table-wrapper table {
+  min-width: 780px !important;
+}
 
 @media (max-width: 768px) {
-  .card-header-custom { flex-direction: column !important; align-items: stretch !important; }
-  .card-header-custom .search-bar { width: 100% !important; }
-  .selected-author-banner { flex-direction: column !important; align-items: stretch !important; }
-  .selected-author-banner .btn { width: 100% !important; }
-  .modal-box { max-width: 100% !important; margin: 12px !important; }
-  .grid-2-form { grid-template-columns: 1fr !important; gap: 0 !important; }
+  .card-header-custom {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .card-header-custom .search-bar {
+    width: 100% !important;
+  }
+
+  .selected-author-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .selected-author-banner .btn {
+    width: 100% !important;
+  }
+
+  .modal-box {
+    max-width: 100% !important;
+    margin: 12px !important;
+  }
+
+  .grid-2-form {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
 }
 
 @media (max-width: 480px) {
-  .page-content-wrapper { padding: 12px !important; }
-  .work-title { max-width: 120px !important; }
-  .author-name { max-width: 100px !important; }
-  .actions-group .btn { padding: 4px 8px !important; font-size: 11px !important; }
+  .page-content-wrapper {
+    padding: 12px !important;
+  }
+
+  .work-title {
+    max-width: 120px !important;
+  }
+
+  .author-name {
+    max-width: 100px !important;
+  }
+
+  .actions-group .btn {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
 }
 </style>

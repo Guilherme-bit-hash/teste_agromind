@@ -490,6 +490,9 @@ async function salvar() {
 
     await carregar()
     fecharModal()
+    await carregar()
+    fecharModal()
+    window.$toast.success('Contrato salvo com sucesso!')
   } catch (erro) {
     console.error(
       'Erro ao salvar contrato:',
@@ -515,10 +518,13 @@ async function salvar() {
       return
     }
 
-    erroModal.value =
+    const mensagem =
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Erro ao salvar contrato.'
+
+    erroModal.value = mensagem
+    window.$toast.error(mensagem)
   } finally {
     salvando.value = false
   }
@@ -536,9 +542,8 @@ async function visualizarPdf(contrato) {
       resultado?.data?.url
 
     if (!url) {
-      return alert(
-        'O PDF deste contrato não está disponível.'
-      )
+      window.$toast.warning('O PDF deste contrato não está disponível.')
+      return
     }
 
     window.open(
@@ -552,7 +557,7 @@ async function visualizarPdf(contrato) {
       erro
     )
 
-    alert(
+    window.$toast.error(
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível visualizar o PDF do contrato.'
@@ -561,20 +566,15 @@ async function visualizarPdf(contrato) {
 }
 
 function informarSeiIndisponivel() {
-  alert(
-    'A integração com o SEI ainda não foi configurada. O contrato não foi enviado.',
-  )
+  window.$toast.info('A integração com o SEI ainda não foi configurada.', 'Em desenvolvimento')
 }
 
 function informarAditivoIndisponivel() {
-  alert(
-    'O módulo de aditivos ainda não foi implementado.',
-  )
-}
-onMounted(async () => {
-  await carregarObras()
-  await carregar()
-})
+  window.$toast.info('O módulo de aditivos ainda não foi implementado.', 'Em desenvolvimento')
+  onMounted(async () => {
+    await carregarObras()
+    await carregar()
+  })
 </script>
 
 <style scoped>
@@ -642,19 +642,42 @@ onMounted(async () => {
 }
 
 /* === ContratosView - Responsividade === */
-.table-wrapper table { min-width: 900px !important; }
+.table-wrapper table {
+  min-width: 900px !important;
+}
 
 @media (max-width: 768px) {
-  .form-grid { grid-template-columns: 1fr !important; }
-  .modal-box { max-width: 100% !important; margin: 12px !important; }
-  .table-wrapper table { min-width: 700px !important; }
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .modal-box {
+    max-width: 100% !important;
+    margin: 12px !important;
+  }
+
+  .table-wrapper table {
+    min-width: 700px !important;
+  }
 }
 
 @media (max-width: 480px) {
-  .page-content-wrapper { padding: 12px !important; }
-  .table-wrapper table { min-width: 550px !important; }
-  .actions-group .btn { padding: 4px 6px !important; font-size: 10px !important; }
-  .obra-dropdown-item { flex-wrap: wrap !important; gap: 4px !important; }
-}
+  .page-content-wrapper {
+    padding: 12px !important;
+  }
 
+  .table-wrapper table {
+    min-width: 550px !important;
+  }
+
+  .actions-group .btn {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+
+  .obra-dropdown-item {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+}
 </style>

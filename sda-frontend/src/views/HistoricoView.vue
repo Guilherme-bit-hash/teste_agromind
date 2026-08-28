@@ -274,7 +274,7 @@ const totalRoyaltiesFiltrado = computed(() => {
         0,
     )
 })
- 
+
 onMounted(() => {
     carregarApuracoes()
 })
@@ -297,6 +297,7 @@ async function carregarApuracoes() {
 
         apuracoes.value = []
         erro.value = obterMensagemErro(error)
+        window.$toast.error(erro.value)
     } finally {
         carregando.value = false
     }
@@ -349,38 +350,38 @@ function obterNomeCiclo(apuracao) {
 }
 
 function formatarPeriodo(apuracao) {
-  const inicio = formatarMesAno(apuracao.periodo_inicio)
-  const fim = formatarMesAno(apuracao.periodo_fim)
+    const inicio = formatarMesAno(apuracao.periodo_inicio)
+    const fim = formatarMesAno(apuracao.periodo_fim)
 
-  if (inicio && fim) {
-    return inicio === fim
-      ? inicio
-      : `${inicio} até ${fim}`
-  }
+    if (inicio && fim) {
+        return inicio === fim
+            ? inicio
+            : `${inicio} até ${fim}`
+    }
 
-  if (inicio) {
-    return inicio
-  }
+    if (inicio) {
+        return inicio
+    }
 
-  if (fim) {
-    return fim
-  }
+    if (fim) {
+        return fim
+    }
 
-  const trimestre = Number(apuracao.trimestre)
-  const ano = Number(apuracao.ano)
+    const trimestre = Number(apuracao.trimestre)
+    const ano = Number(apuracao.ano)
 
-  if (!trimestre || !ano) {
-    return 'Não informado'
-  }
+    if (!trimestre || !ano) {
+        return 'Não informado'
+    }
 
-  const periodos = {
-    1: `Jan/${ano} - Fev/${ano} - Mar/${ano}`,
-    2: `Abr/${ano} - Mai/${ano} - Jun/${ano}`,
-    3: `Jul/${ano} - Ago/${ano} - Set/${ano}`,
-    4: `Out/${ano} - Nov/${ano} - Dez/${ano}`,
-  }
+    const periodos = {
+        1: `Jan/${ano} - Fev/${ano} - Mar/${ano}`,
+        2: `Abr/${ano} - Mai/${ano} - Jun/${ano}`,
+        3: `Jul/${ano} - Ago/${ano} - Set/${ano}`,
+        4: `Out/${ano} - Nov/${ano} - Dez/${ano}`,
+    }
 
-  return periodos[trimestre] ?? 'Não informado'
+    return periodos[trimestre] ?? 'Não informado'
 }
 
 function formatarMesAno(data) {
@@ -767,17 +768,33 @@ function obterMensagemErro(error) {
 }
 
 /* === HistoricoView - Responsividade === */
-.table-wrapper table { min-width: 1000px !important; }
+.table-wrapper table {
+    min-width: 1000px !important;
+}
 
 @media (max-width: 1100px) {
-  .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .filter-search { grid-column: 1 / -1 !important; }
+    .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .filter-search {
+        grid-column: 1 / -1 !important;
+    }
 }
 
 @media (max-width: 640px) {
-  .filters-grid { grid-template-columns: 1fr !important; }
-  .filter-search { grid-column: auto !important; }
-  .table-footer { flex-direction: column !important; align-items: flex-start !important; gap: 0.5rem; }
-}
+    .filters-grid {
+        grid-template-columns: 1fr !important;
+    }
 
+    .filter-search {
+        grid-column: auto !important;
+    }
+
+    .table-footer {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.5rem;
+    }
+}
 </style>

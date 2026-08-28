@@ -33,6 +33,9 @@ window.addEventListener('resize', () => {
     sidebarAberta.value = false
   }
 })
+
+import Toast from '@/components/Toast.vue'
+
 </script>
 
 <template>
@@ -70,6 +73,12 @@ window.addEventListener('resize', () => {
 
     </div>
   </div>
+
+ <div id="app">
+    <router-view />
+    <Toast /> 
+  </div>
+
 </template>
 
 <style>

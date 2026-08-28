@@ -193,6 +193,7 @@
         </div>
       </div>
     </div>
+    window.$toast.success('Autor salvo com sucesso!')
   </div>
 </template>
 
@@ -253,7 +254,7 @@ async function carregar() {
   } catch (erro) {
     console.error('Erro ao carregar autores:', erro)
 
-    alert(
+    window.$toast.error(
       erro.response?.data?.message ||
       erro.response?.data?.mensagem ||
       'Erro ao carregar autores.'
@@ -369,7 +370,7 @@ async function excluir(autor) {
       erro
     )
 
-    alert(
+    window.$toast.error(
       erro.response?.data?.message ||
       erro.response?.data?.mensagem ||
       'Erro ao excluir autor.'

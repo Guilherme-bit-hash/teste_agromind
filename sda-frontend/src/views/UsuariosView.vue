@@ -104,6 +104,7 @@ async function carregarUsuarios() {
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível carregar os usuários.'
+    window.$toast.error(mensagemErro.value)
   } finally {
     carregando.value = false
   }
@@ -212,8 +213,8 @@ async function salvarUsuario() {
         payload,
       )
 
-      mensagemSucesso.value =
-        'Usuário atualizado com sucesso.'
+      mensagemSucesso.value = 'Usuário atualizado com sucesso.'
+      window.$toast.success(mensagemSucesso.value)
     } else {
       await api.post(
         '/usuarios',
@@ -252,6 +253,7 @@ async function salvarUsuario() {
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível salvar o usuário.'
+    window.$toast.error(erroModal.value)
   } finally {
     salvando.value = false
   }
@@ -291,9 +293,8 @@ async function excluirUsuario(usuario) {
           item.id !== usuario.id,
       )
 
-    mensagemSucesso.value =
-      data?.mensagem ||
-      'Usuário excluído com sucesso.'
+    mensagemSucesso.value = data?.mensagem || 'Usuário excluído com sucesso.'
+    window.$toast.success(mensagemSucesso.value)
   } catch (erro) {
     console.error(
       'Erro ao excluir usuário:',
@@ -304,6 +305,7 @@ async function excluirUsuario(usuario) {
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível excluir o usuário.'
+    window.$toast.error(mensagemErro.value)
   } finally {
     excluindoId.value = null
   }
@@ -549,8 +551,8 @@ onMounted(carregarUsuarios)
                       Number(auth.user?.id)
                       " @click="excluirUsuario(usuario)">
                     <i :class="excluindoId === usuario.id
-                        ? 'fa-solid fa-spinner fa-spin'
-                        : 'fa-solid fa-trash'
+                      ? 'fa-solid fa-spinner fa-spin'
+                      : 'fa-solid fa-trash'
                       "></i>
                   </button>
                 </div>

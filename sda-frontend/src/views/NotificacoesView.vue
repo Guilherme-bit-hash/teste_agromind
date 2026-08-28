@@ -67,6 +67,7 @@ async function carregarNotificacoes() {
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível carregar as notificações.'
+    window.$toast.error(mensagemErro.value)
   } finally {
     carregando.value = false
   }
@@ -87,6 +88,9 @@ async function alternarEstado(notificacao) {
           lida: !notificacao.lida,
         },
       )
+    notificacao.lida = Boolean(notificacaoAtualizada.lida)
+    window.$toast.success('Notificação atualizada com sucesso!')
+    dispararAtualizacaoDoCabecalho()
 
     notificacao.lida =
       Boolean(notificacaoAtualizada.lida)
@@ -102,6 +106,7 @@ async function alternarEstado(notificacao) {
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível atualizar a notificação.'
+    window.$toast.error(mensagemErro.value)
   } finally {
     atualizandoId.value = null
   }
@@ -127,8 +132,8 @@ async function marcarTodasComoLidas() {
         }),
       )
 
-    mensagemSucesso.value =
-      'Todas as notificações foram marcadas como lidas.'
+    mensagemSucesso.value = 'Todas as notificações foram marcadas como lidas.'
+    window.$toast.success(mensagemSucesso.value)
 
     dispararAtualizacaoDoCabecalho()
   } catch (erro) {
@@ -168,8 +173,8 @@ async function excluirNotificacao(notificacao) {
           item.id_notificacoes !== id,
       )
 
-    mensagemSucesso.value =
-      'Notificação excluída com sucesso.'
+    mensagemSucesso.value = 'Notificação excluída com sucesso.'
+    window.$toast.success(mensagemSucesso.value)
 
     dispararAtualizacaoDoCabecalho()
   } catch (erro) {
@@ -182,6 +187,7 @@ async function excluirNotificacao(notificacao) {
       erro.response?.data?.mensagem ||
       erro.response?.data?.message ||
       'Não foi possível excluir a notificação.'
+    window.$toast.error(mensagemErro.value)
   } finally {
     atualizandoId.value = null
   }
@@ -273,65 +279,36 @@ onMounted(() => {
         </p>
       </div>
 
-      <button
-        type="button"
-        class="btn btn-outline"
-        :disabled="
-          carregando ||
-          totalNaoLidas === 0
-        "
-        @click="marcarTodasComoLidas"
-      >
+      <button type="button" class="btn btn-outline" :disabled="carregando ||
+        totalNaoLidas === 0
+        " @click="marcarTodasComoLidas">
         <i class="fa-solid fa-check-double"></i>
         Marcar todas como lidas
       </button>
     </div>
 
-    <div
-      v-if="mensagemErro"
-      class="alert alert-danger mb-3"
-      role="alert"
-    >
+    <div v-if="mensagemErro" class="alert alert-danger mb-3" role="alert">
       <i class="fa-solid fa-circle-exclamation"></i>
 
       <span>{{ mensagemErro }}</span>
 
-      <button
-        type="button"
-        class="alert-close"
-        aria-label="Fechar mensagem"
-        @click="mensagemErro = ''"
-      >
+      <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemErro = ''">
         ×
       </button>
     </div>
 
-    <div
-      v-if="mensagemSucesso"
-      class="alert alert-success mb-3"
-      role="status"
-    >
+    <div v-if="mensagemSucesso" class="alert alert-success mb-3" role="status">
       <i class="fa-solid fa-circle-check"></i>
 
       <span>{{ mensagemSucesso }}</span>
 
-      <button
-        type="button"
-        class="alert-close"
-        aria-label="Fechar mensagem"
-        @click="mensagemSucesso = ''"
-      >
+      <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemSucesso = ''">
         ×
       </button>
     </div>
 
     <div class="notification-summary">
-      <button
-        type="button"
-        class="summary-card"
-        :class="{ active: filtro === 'todas' }"
-        @click="filtro = 'todas'"
-      >
+      <button type="button" class="summary-card" :class="{ active: filtro === 'todas' }" @click="filtro = 'todas'">
         <span class="summary-icon">
           <i class="fa-solid fa-inbox"></i>
         </span>
@@ -342,14 +319,9 @@ onMounted(() => {
         </span>
       </button>
 
-      <button
-        type="button"
-        class="summary-card"
-        :class="{
-          active: filtro === 'nao-lidas',
-        }"
-        @click="filtro = 'nao-lidas'"
-      >
+      <button type="button" class="summary-card" :class="{
+        active: filtro === 'nao-lidas',
+      }" @click="filtro = 'nao-lidas'">
         <span class="summary-icon unread">
           <i class="fa-solid fa-bell"></i>
         </span>
@@ -360,12 +332,7 @@ onMounted(() => {
         </span>
       </button>
 
-      <button
-        type="button"
-        class="summary-card"
-        :class="{ active: filtro === 'lidas' }"
-        @click="filtro = 'lidas'"
-      >
+      <button type="button" class="summary-card" :class="{ active: filtro === 'lidas' }" @click="filtro = 'lidas'">
         <span class="summary-icon read">
           <i class="fa-solid fa-check"></i>
         </span>
@@ -378,18 +345,12 @@ onMounted(() => {
     </div>
 
     <div class="card notification-card">
-      <div
-        v-if="carregando"
-        class="empty-state"
-      >
+      <div v-if="carregando" class="empty-state">
         <i class="fa-solid fa-spinner fa-spin"></i>
         <strong>Carregando notificações...</strong>
       </div>
 
-      <div
-        v-else-if="notificacoesFiltradas.length === 0"
-        class="empty-state"
-      >
+      <div v-else-if="notificacoesFiltradas.length === 0" class="empty-state">
         <div class="empty-icon">
           <i class="fa-regular fa-bell-slash"></i>
         </div>
@@ -409,34 +370,20 @@ onMounted(() => {
         </span>
       </div>
 
-      <div
-        v-else
-        class="notification-list"
-      >
-        <article
-          v-for="notificacao in notificacoesFiltradas"
-          :key="notificacao.id_notificacoes"
-          class="notification-item"
-          :class="{
+      <div v-else class="notification-list">
+        <article v-for="notificacao in notificacoesFiltradas" :key="notificacao.id_notificacoes"
+          class="notification-item" :class="{
             unread: !notificacao.lida,
-          }"
-        >
+          }">
           <div class="notification-status">
-            <span
-              v-if="!notificacao.lida"
-              class="unread-dot"
-              title="Não lida"
-            ></span>
+            <span v-if="!notificacao.lida" class="unread-dot" title="Não lida"></span>
           </div>
 
           <div class="notification-icon">
-            <i
-              :class="
-                iconeDaNotificacao(
-                  notificacao,
-                )
-              "
-            ></i>
+            <i :class="iconeDaNotificacao(
+              notificacao,
+            )
+              "></i>
           </div>
 
           <div class="notification-content">
@@ -455,24 +402,15 @@ onMounted(() => {
             </p>
 
             <div class="notification-actions">
-              <button
-                type="button"
-                class="action-button"
-                :disabled="
-                  atualizandoId ===
-                  notificacao.id_notificacoes
-                "
-                @click="
+              <button type="button" class="action-button" :disabled="atualizandoId ===
+                notificacao.id_notificacoes
+                " @click="
                   alternarEstado(notificacao)
-                "
-              >
-                <i
-                  :class="
-                    notificacao.lida
-                      ? 'fa-regular fa-envelope'
-                      : 'fa-regular fa-envelope-open'
-                  "
-                ></i>
+                  ">
+                <i :class="notificacao.lida
+                  ? 'fa-regular fa-envelope'
+                  : 'fa-regular fa-envelope-open'
+                  "></i>
 
                 {{
                   notificacao.lida
@@ -481,19 +419,13 @@ onMounted(() => {
                 }}
               </button>
 
-              <button
-                type="button"
-                class="action-button danger"
-                :disabled="
-                  atualizandoId ===
-                  notificacao.id_notificacoes
-                "
-                @click="
+              <button type="button" class="action-button danger" :disabled="atualizandoId ===
+                notificacao.id_notificacoes
+                " @click="
                   excluirNotificacao(
                     notificacao,
                   )
-                "
-              >
+                  ">
                 <i class="fa-regular fa-trash-can"></i>
                 Excluir
               </button>
@@ -741,7 +673,7 @@ onMounted(() => {
   text-align: center;
 }
 
-.empty-state > i {
+.empty-state>i {
   font-size: 24px;
 }
 
@@ -819,9 +751,19 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .notification-summary { grid-template-columns: 1fr !important; }
-  .notification-item { grid-template-columns: 10px 40px 1fr !important; gap: 10px !important; padding: 16px 12px !important; }
-  .notification-title-row { flex-direction: column !important; gap: 4px !important; }
-}
+  .notification-summary {
+    grid-template-columns: 1fr !important;
+  }
 
+  .notification-item {
+    grid-template-columns: 10px 40px 1fr !important;
+    gap: 10px !important;
+    padding: 16px 12px !important;
+  }
+
+  .notification-title-row {
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+}
 </style>

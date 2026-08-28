@@ -12,20 +12,11 @@
       </div>
 
       <div class="page-header-actions">
-        <button
-          type="button"
-          class="btn btn-outline"
-          :disabled="carregando"
-          @click="carregarDados"
-        >
-          <i
-            class="fa-solid"
-            :class="
-              carregando
-                ? 'fa-spinner fa-spin'
-                : 'fa-rotate'
-            "
-          ></i>
+        <button type="button" class="btn btn-outline" :disabled="carregando" @click="carregarDados">
+          <i class="fa-solid" :class="carregando
+              ? 'fa-spinner fa-spin'
+              : 'fa-rotate'
+            "></i>
 
           Atualizar
         </button>
@@ -33,10 +24,7 @@
     </header>
 
     <!-- Mensagens -->
-    <div
-      v-if="mensagemSucesso"
-      class="alert alert-success"
-    >
+    <div v-if="mensagemSucesso" class="alert alert-success">
       <i class="fa-solid fa-circle-check"></i>
 
       <div>
@@ -44,19 +32,12 @@
         <span>{{ mensagemSucesso }}</span>
       </div>
 
-      <button
-        type="button"
-        class="alert-close"
-        @click="mensagemSucesso = ''"
-      >
+      <button type="button" class="alert-close" @click="mensagemSucesso = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <div
-      v-if="mensagemErro"
-      class="alert alert-error"
-    >
+    <div v-if="mensagemErro" class="alert alert-error">
       <i class="fa-solid fa-circle-exclamation"></i>
 
       <div>
@@ -64,11 +45,7 @@
         <span>{{ mensagemErro }}</span>
       </div>
 
-      <button
-        type="button"
-        class="alert-close"
-        @click="mensagemErro = ''"
-      >
+      <button type="button" class="alert-close" @click="mensagemErro = ''">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -149,17 +126,10 @@
         <div class="search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
 
-          <input
-            v-model="busca"
-            type="search"
-            placeholder="Buscar por autor, obra, ISBN ou competência..."
-          />
+          <input v-model="busca" type="search" placeholder="Buscar por autor, obra, ISBN ou competência..." />
         </div>
 
-        <select
-          v-model="filtroStatus"
-          class="filter-select"
-        >
+        <select v-model="filtroStatus" class="filter-select">
           <option value="todos">
             Todos os status
           </option>
@@ -181,29 +151,17 @@
           </option>
         </select>
 
-        <select
-          v-model="filtroCompetencia"
-          class="filter-select"
-        >
+        <select v-model="filtroCompetencia" class="filter-select">
           <option value="todas">
             Todas as competências
           </option>
 
-          <option
-            v-for="competencia in competenciasDisponiveis"
-            :key="competencia"
-            :value="competencia"
-          >
+          <option v-for="competencia in competenciasDisponiveis" :key="competencia" :value="competencia">
             {{ formatarCompetencia(competencia) }}
           </option>
         </select>
 
-        <button
-          v-if="filtrosAtivos"
-          type="button"
-          class="btn btn-outline btn-sm"
-          @click="limparFiltros"
-        >
+        <button v-if="filtrosAtivos" type="button" class="btn btn-outline btn-sm" @click="limparFiltros">
           <i class="fa-solid fa-filter-circle-xmark"></i>
           Limpar
         </button>
@@ -230,30 +188,20 @@
 
           <tbody>
             <tr v-if="carregando">
-              <td
-                colspan="11"
-                class="table-state"
-              >
+              <td colspan="11" class="table-state">
                 <i class="fa-solid fa-spinner fa-spin"></i>
                 Carregando royalties...
               </td>
             </tr>
 
             <tr v-else-if="erroCarregamento">
-              <td
-                colspan="11"
-                class="table-state table-state-error"
-              >
+              <td colspan="11" class="table-state table-state-error">
                 <div class="state-content">
                   <i class="fa-solid fa-circle-exclamation"></i>
 
                   <span>{{ erroCarregamento }}</span>
 
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-sm"
-                    @click="carregarDados"
-                  >
+                  <button type="button" class="btn btn-outline btn-sm" @click="carregarDados">
                     Tentar novamente
                   </button>
                 </div>
@@ -261,10 +209,7 @@
             </tr>
 
             <tr v-else-if="royaltiesFiltrados.length === 0">
-              <td
-                colspan="11"
-                class="table-state"
-              >
+              <td colspan="11" class="table-state">
                 <div class="state-content">
                   <i class="fa-solid fa-file-invoice-dollar"></i>
 
@@ -275,11 +220,7 @@
               </td>
             </tr>
 
-            <tr
-              v-for="royalty in royaltiesFiltrados"
-              v-else
-              :key="obterIdRoyalty(royalty)"
-            >
+            <tr v-for="royalty in royaltiesFiltrados" v-else :key="obterIdRoyalty(royalty)">
               <td>
                 <div class="entity-cell">
                   <div class="entity-icon">
@@ -364,10 +305,7 @@
               </td>
 
               <td>
-                <span
-                  class="status-badge"
-                  :class="classeStatus(royalty)"
-                >
+                <span class="status-badge" :class="classeStatus(royalty)">
                   <i :class="iconeStatus(royalty)"></i>
 
                   {{ textoStatus(royalty) }}
@@ -376,21 +314,13 @@
 
               <td>
                 <div class="actions-group">
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-sm btn-icon"
-                    title="Visualizar detalhes"
-                    @click="abrirDetalhes(royalty)"
-                  >
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar detalhes"
+                    @click="abrirDetalhes(royalty)">
                     <i class="fa-solid fa-eye"></i>
                   </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-sm btn-icon"
-                    title="Visualizar memória de cálculo"
-                    @click="abrirMemoriaCalculo(royalty)"
-                  >
+                  <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar memória de cálculo"
+                    @click="abrirMemoriaCalculo(royalty)">
                     <i class="fa-solid fa-calculator"></i>
                   </button>
                 </div>
@@ -402,11 +332,7 @@
     </section>
 
     <!-- Modal de detalhes -->
-    <div
-      v-if="mostrarDetalhes"
-      class="modal-overlay"
-      @mousedown.self="fecharDetalhes"
-    >
+    <div v-if="mostrarDetalhes" class="modal-overlay" @mousedown.self="fecharDetalhes">
       <div class="modal-box">
         <div class="modal-header">
           <div>
@@ -419,11 +345,7 @@
             </p>
           </div>
 
-          <button
-            type="button"
-            class="close-btn"
-            @click="fecharDetalhes"
-          >
+          <button type="button" class="close-btn" @click="fecharDetalhes">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -554,11 +476,7 @@
         </div>
 
         <div class="modal-footer">
-          <button
-            type="button"
-            class="btn btn-outline"
-            @click="fecharDetalhes"
-          >
+          <button type="button" class="btn btn-outline" @click="fecharDetalhes">
             Fechar
           </button>
         </div>
@@ -566,11 +484,7 @@
     </div>
 
     <!-- Modal memória de cálculo -->
-    <div
-      v-if="mostrarMemoria"
-      class="modal-overlay"
-      @mousedown.self="fecharMemoriaCalculo"
-    >
+    <div v-if="mostrarMemoria" class="modal-overlay" @mousedown.self="fecharMemoriaCalculo">
       <div class="modal-box modal-box-large">
         <div class="modal-header">
           <div>
@@ -583,20 +497,13 @@
             </p>
           </div>
 
-          <button
-            type="button"
-            class="close-btn"
-            @click="fecharMemoriaCalculo"
-          >
+          <button type="button" class="close-btn" @click="fecharMemoriaCalculo">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
         <div class="modal-body">
-          <div
-            v-if="memoriaCalculoVazia"
-            class="empty-memory"
-          >
+          <div v-if="memoriaCalculoVazia" class="empty-memory">
             <i class="fa-solid fa-calculator"></i>
 
             <span>
@@ -604,33 +511,19 @@
             </span>
           </div>
 
-          <div
-            v-else-if="memoriaEhObjeto"
-            class="memory-grid"
-          >
-            <div
-              v-for="item in memoriaCalculoFormatada"
-              :key="item.chave"
-              class="memory-item"
-            >
+          <div v-else-if="memoriaEhObjeto" class="memory-grid">
+            <div v-for="item in memoriaCalculoFormatada" :key="item.chave" class="memory-item">
               <span>{{ item.rotulo }}</span>
 
               <strong>{{ item.valor }}</strong>
             </div>
           </div>
 
-          <pre
-            v-else
-            class="memory-code"
-          >{{ memoriaCalculoTexto }}</pre>
+          <pre v-else class="memory-code">{{ memoriaCalculoTexto }}</pre>
         </div>
 
         <div class="modal-footer">
-          <button
-            type="button"
-            class="btn btn-outline"
-            @click="fecharMemoriaCalculo"
-          >
+          <button type="button" class="btn btn-outline" @click="fecharMemoriaCalculo">
             Fechar
           </button>
         </div>
@@ -717,7 +610,7 @@ const royaltiesFiltrados = computed(() => {
     const correspondeCompetencia =
       filtroCompetencia.value === 'todas' ||
       String(royalty.competencia) ===
-        filtroCompetencia.value
+      filtroCompetencia.value
 
     const camposBusca = [
       obterNomeAutor(royalty),
@@ -841,11 +734,8 @@ async function carregarDados() {
 
     royalties.value = normalizarLista(resposta)
   } catch (erro) {
-    erroCarregamento.value =
-      obterMensagemErro(
-        erro,
-        'Erro ao carregar os royalties.',
-      )
+    erroCarregamento.value = obterMensagemErro(erro, 'Erro ao carregar os royalties.')
+    window.$toast.error(erroCarregamento.value)
   } finally {
     carregando.value = false
   }
@@ -1656,6 +1546,7 @@ onMounted(() => {
 }
 
 @media (max-width: 700px) {
+
   .page-header,
   .card-header {
     align-items: stretch;
@@ -1684,25 +1575,54 @@ onMounted(() => {
 }
 
 /* === RoyaltiesView - Responsividade === */
-.table-wrapper table { min-width: 1200px !important; }
+.table-wrapper table {
+  min-width: 1200px !important;
+}
 
 @media (max-width: 992px) {
-  .summary-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
 @media (max-width: 768px) {
-  .filters { flex-direction: column !important; }
-  .filters .search-bar { width: 100% !important; }
-  .filter-select { width: 100% !important; }
-  .filters .btn { width: 100% !important; }
-  .details-grid { grid-template-columns: 1fr !important; }
+  .filters {
+    flex-direction: column !important;
+  }
+
+  .filters .search-bar {
+    width: 100% !important;
+  }
+
+  .filter-select {
+    width: 100% !important;
+  }
+
+  .filters .btn {
+    width: 100% !important;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 @media (max-width: 480px) {
-  .summary-grid { grid-template-columns: 1fr !important; }
-  .table-wrapper table { min-width: 800px !important; }
-  .modal-box { max-width: 100% !important; margin: 8px !important; }
-  .memory-grid { grid-template-columns: 1fr !important; }
-}
+  .summary-grid {
+    grid-template-columns: 1fr !important;
+  }
 
+  .table-wrapper table {
+    min-width: 800px !important;
+  }
+
+  .modal-box {
+    max-width: 100% !important;
+    margin: 8px !important;
+  }
+
+  .memory-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 </style>

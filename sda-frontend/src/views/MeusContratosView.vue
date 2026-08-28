@@ -20,8 +20,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-if="loading"><td colspan="5">Carregando contratos...</td></tr>
-                        <tr v-else-if="error"><td colspan="5" class="text-danger">{{ error }}</td></tr>
+                        <tr v-if="loading">
+                            <td colspan="5">Carregando contratos...</td>
+                        </tr>
+                        <tr v-else-if="error">
+                            <td colspan="5" class="text-danger">{{ error }}</td>
+                        </tr>
                         <tr v-else v-for="c in contratos" :key="(c.id || c.id_contratos)">
                             <td>
                                 <div style="display:flex; align-items: center; gap: 12px;">
@@ -42,19 +46,92 @@
 </template>
 
 <style scoped>
-.page-content-wrapper { padding: 24px; background-color: #f1f5f9; min-height: calc(100vh - 64px); font-family: 'Inter', sans-serif; }
-.page-header { margin-bottom: 24px; }
-.page-title { font-size: 24px; font-weight: 700; color: #0f172a; margin: 0; }
-.page-subtitle { color: #64748b; font-size: 14px; margin-top: 4px; margin-left: 2px; }
-.dashboard-card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; }
-.data-table { width: 100%; border-collapse: collapse; }
-.data-table th { background-color: #f8fafc; color: #64748b; font-size: 12px; padding: 16px 24px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-.data-table td { padding: 16px 24px; font-size: 14px; color: #334155; border-bottom: 1px solid #f1f5f9; }
-.badge { padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-.badge-success { background-color: #dcfce7; color: #166534; }
-.btn { cursor: pointer; padding: 6px 12px; border-radius: 4px; font-weight: 600; font-size: 13px; }
-.btn-ghost { background: transparent; color: #64748b; border: 1px solid #e2e8f0; transition: 0.2s; }
-.btn-ghost:hover { background: #f8fafc; color: #0f172a; }
+.page-content-wrapper {
+    padding: 24px;
+    background-color: #f1f5f9;
+    min-height: calc(100vh - 64px);
+    font-family: 'Inter', sans-serif;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.page-subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 4px;
+    margin-left: 2px;
+}
+
+.dashboard-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.data-table td {
+    padding: 16px 24px;
+    font-size: 14px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-success {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.btn {
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    transition: 0.2s;
+}
+
+.btn-ghost:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
 </style>
 
 <script setup>
@@ -65,14 +142,16 @@ const contratos = ref([])
 const loading = ref(false)
 const error = ref(null)
 
-async function loadContratos(){
+async function loadContratos() {
     loading.value = true
     error.value = null
-    try{
+    try {
         contratos.value = await contratosService.listar()
-    }catch(err){
-        error.value = err.response?.data?.mensagem || err.message || 'Erro ao carregar contratos'
-    }finally{
+    } catch (err) {
+        const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar contratos'
+        error.value = mensagem
+        window.$toast.error(mensagem)
+    } finally {
         loading.value = false
     }
 }

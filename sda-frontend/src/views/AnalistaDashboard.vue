@@ -10,55 +10,31 @@
           </p>
         </div>
 
-        <button
-          type="button"
-          class="btn btn-primary"
-          @click="irParaImportacao"
-        >
+        <button type="button" class="btn btn-primary" @click="irParaImportacao">
           + Nova Importação de Vendas
         </button>
       </header>
 
-      <div
-        v-if="mensagemErro"
-        class="alert alert-error"
-        role="alert"
-      >
+      <div v-if="mensagemErro" class="alert alert-error" role="alert">
         <div>
           <strong>Não foi possível carregar o dashboard.</strong>
           <p>{{ mensagemErro }}</p>
         </div>
 
-        <button
-          type="button"
-          class="alert-close"
-          aria-label="Fechar mensagem"
-          @click="mensagemErro = ''"
-        >
+        <button type="button" class="alert-close" aria-label="Fechar mensagem" @click="mensagemErro = ''">
           ×
         </button>
       </div>
 
-      <section
-        v-if="carregando"
-        class="metrics-grid"
-        aria-label="Carregando indicadores"
-      >
-        <div
-          v-for="indice in 3"
-          :key="indice"
-          class="metric-card skeleton-card"
-        >
+      <section v-if="carregando" class="metrics-grid" aria-label="Carregando indicadores">
+        <div v-for="indice in 3" :key="indice" class="metric-card skeleton-card">
           <div class="skeleton skeleton-label"></div>
           <div class="skeleton skeleton-value"></div>
           <div class="skeleton skeleton-text"></div>
         </div>
       </section>
 
-      <section
-        v-else
-        class="metrics-grid"
-      >
+      <section v-else class="metrics-grid">
         <article class="metric-card">
           <span class="card-label">
             Total de Vendas Importadas no Mês
@@ -82,14 +58,10 @@
             {{ formatarMoeda(dashboard.royalties_estimados) }}
           </h3>
 
-          <span
-            class="card-trend"
-            :class="
-              dashboard.royalties_estimados > 0
-                ? 'neutral'
-                : 'positive'
-            "
-          >
+          <span class="card-trend" :class="dashboard.royalties_estimados > 0
+              ? 'neutral'
+              : 'positive'
+            ">
             {{
               dashboard.royalties_estimados > 0
                 ? 'Existem pagamentos pendentes'
@@ -103,23 +75,16 @@
             Autores com Pendências
           </span>
 
-          <h3
-            class="card-value"
-            :class="{
-              'pending-alert': dashboard.autores_pendentes > 0,
-            }"
-          >
+          <h3 class="card-value" :class="{
+            'pending-alert': dashboard.autores_pendentes > 0,
+          }">
             {{ quantidadeAutoresPendentes }}
           </h3>
 
-          <span
-            class="card-trend"
-            :class="
-              dashboard.autores_pendentes > 0
-                ? 'negative'
-                : 'positive'
-            "
-          >
+          <span class="card-trend" :class="dashboard.autores_pendentes > 0
+              ? 'negative'
+              : 'positive'
+            ">
             {{
               dashboard.autores_pendentes > 0
                 ? 'Dados bancários incompletos'
@@ -139,37 +104,23 @@
             </p>
           </div>
 
-          <button
-            type="button"
-            class="btn btn-outline"
-            :disabled="carregando"
-            @click="carregarDashboard"
-          >
+          <button type="button" class="btn btn-outline" :disabled="carregando" @click="carregarDashboard">
             {{ carregando ? 'Atualizando...' : 'Atualizar dados' }}
           </button>
         </div>
 
         <div class="table-container">
-          <div
-            v-if="carregando"
-            class="table-state"
-          >
+          <div v-if="carregando" class="table-state">
             <span class="loading-spinner"></span>
             <p>Carregando fila de trabalho...</p>
           </div>
 
-          <div
-            v-else-if="filaTrabalho.length === 0"
-            class="table-state empty-state"
-          >
+          <div v-else-if="filaTrabalho.length === 0" class="table-state empty-state">
             <strong>Nenhuma pendência encontrada.</strong>
             <p>A operação está em dia no momento.</p>
           </div>
 
-          <div
-            v-else
-            class="table-responsive"
-          >
+          <div v-else class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
@@ -181,10 +132,7 @@
               </thead>
 
               <tbody>
-                <tr
-                  v-for="tarefa in filaTrabalho"
-                  :key="tarefa.id"
-                >
+                <tr v-for="tarefa in filaTrabalho" :key="tarefa.id">
                   <td>
                     <div class="task-content">
                       <strong>{{ tarefa.titulo }}</strong>
@@ -198,20 +146,13 @@
                   <td>{{ tarefa.referencia }}</td>
 
                   <td>
-                    <span
-                      class="badge"
-                      :class="classeStatus(tarefa.status)"
-                    >
+                    <span class="badge" :class="classeStatus(tarefa.status)">
                       {{ textoStatus(tarefa.status) }}
                     </span>
                   </td>
 
                   <td>
-                    <button
-                      type="button"
-                      class="btn btn-outline btn-sm"
-                      @click="executarAcao(tarefa)"
-                    >
+                    <button type="button" class="btn btn-outline btn-sm" @click="executarAcao(tarefa)">
                       {{ tarefa.textoAcao }}
                     </button>
                   </td>
@@ -407,6 +348,7 @@ async function carregarDashboard() {
     preencherDashboard(response?.data)
   } catch (error) {
     mensagemErro.value = obterMensagemErro(error)
+    window.$toast.error(mensagemErro.value)
     preencherDashboard({})
   } finally {
     carregando.value = false
@@ -770,12 +712,10 @@ onMounted(() => {
 .skeleton {
   border-radius: 6px;
   background:
-    linear-gradient(
-      90deg,
+    linear-gradient(90deg,
       #f1f5f9 25%,
       #e2e8f0 50%,
-      #f1f5f9 75%
-    );
+      #f1f5f9 75%);
   background-size: 200% 100%;
   animation: carregar-skeleton 1.4s infinite;
 }
