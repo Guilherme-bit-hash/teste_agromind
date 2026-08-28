@@ -387,6 +387,7 @@ async function salvar() {
     } else {
       await contratosService.criar(payload)
     }
+
     await carregar()
     fecharModal()
     window.$toast.success('Contrato salvo com sucesso!')
@@ -433,7 +434,11 @@ function informarAditivoIndisponivel() {
   window.$toast.info('O módulo de aditivos ainda não foi implementado.', 'Em desenvolvimento')
 }
 
+
+// ==================== LIFECYCLE - CORRIGIDO ====================
+
 watch([paginaAtual, itensPorPagina], () => carregar())
+
 
 onMounted(async () => {
   await carregarObras()
