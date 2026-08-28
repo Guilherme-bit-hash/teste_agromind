@@ -152,6 +152,36 @@
             </div>
           </div>
 
+          <!-- Após Dados Pessoais, antes de Endereço -->
+          <div class="form-section-title">
+            <i class="fa-solid fa-building-columns"></i>
+            Dados Bancários
+            <span class="readonly-badge">(somente leitura)</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Banco</label>
+              <input v-model="form.banco" type="text" disabled class="form-input readonly"
+                placeholder="Banco não informado">
+            </div>
+            <div class="form-group">
+              <label>Agência</label>
+              <input v-model="form.agencia" type="text" disabled class="form-input readonly"
+                placeholder="Agência não informada">
+            </div>
+            <div class="form-group">
+              <label>Conta</label>
+              <input v-model="form.conta" type="text" disabled class="form-input readonly"
+                placeholder="Conta não informada">
+            </div>
+            <div class="form-group">
+              <label>Tipo de Conta</label>
+              <input v-model="form.tipo_conta" type="text" disabled class="form-input readonly"
+                placeholder="Tipo não informado">
+            </div>
+          </div>
+
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" @click="fecharModal">
@@ -188,6 +218,10 @@ const formVazio = () => ({
   email: '',
   telefone: '',
   tipo_pessoa: '',
+  banco: '',
+  agencia: '',
+  conta: '',
+  tipo_conta: '',
   cidade: '',
   estado: '',
   ativo: true
@@ -472,20 +506,68 @@ onMounted(carregar)
 }
 
 /* === AutoresView - Responsividade === */
-.table-wrapper table { min-width: 900px !important; }
+.table-wrapper table {
+  min-width: 900px !important;
+}
 
 @media (max-width: 768px) {
-  .card-header-custom { flex-direction: column !important; align-items: stretch !important; }
-  .card-header-custom .search-bar { width: 100% !important; }
-  .form-grid { grid-template-columns: 1fr !important; }
-  .modal-box { max-width: 100% !important; margin: 12px !important; }
+  .card-header-custom {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .card-header-custom .search-bar {
+    width: 100% !important;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .modal-box {
+    max-width: 100% !important;
+    margin: 12px !important;
+  }
 }
 
 @media (max-width: 480px) {
-  .page-content-wrapper { padding: 12px !important; }
-  .table-wrapper table { min-width: 550px !important; }
-  .actions-group .btn { padding: 4px 6px !important; font-size: 10px !important; }
-  .modal-footer .btn { flex: 1 !important; min-width: 100px !important; }
+  .page-content-wrapper {
+    padding: 12px !important;
+  }
+
+  .table-wrapper table {
+    min-width: 550px !important;
+  }
+
+  .actions-group .btn {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+
+  .modal-footer .btn {
+    flex: 1 !important;
+    min-width: 100px !important;
+  }
 }
 
+.readonly-badge {
+  font-size: 10px;
+  font-weight: 400;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+
+.form-input.readonly {
+  background-color: #f8fafc;
+  color: #475569;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.form-input.readonly::placeholder {
+  color: #94a3b8;
+}
 </style>
