@@ -490,8 +490,6 @@ async function salvar() {
 
     await carregar()
     fecharModal()
-    await carregar()
-    fecharModal()
     window.$toast.success('Contrato salvo com sucesso!')
   } catch (erro) {
     console.error(
@@ -571,10 +569,13 @@ function informarSeiIndisponivel() {
 
 function informarAditivoIndisponivel() {
   window.$toast.info('O módulo de aditivos ainda não foi implementado.', 'Em desenvolvimento')
-  onMounted(async () => {
-    await carregarObras()
-    await carregar()
-  })
+}
+
+// ==================== LIFECYCLE - CORRIGIDO ====================
+onMounted(async () => {
+  await carregarObras()
+  await carregar()
+})
 </script>
 
 <style scoped>
