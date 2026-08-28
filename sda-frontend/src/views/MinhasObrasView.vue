@@ -7,68 +7,58 @@
             </div>
         </div>
 
-        <div v-if="loading" style="text-align:center;padding:2rem">
-            Carregando obras...
-        </div>
-
-        <div v-else-if="error" style="color:red;padding:1rem">
-            {{ error }}
-        </div>
-
-
+        <div v-if="loading" style="text-align:center;padding:2rem">Carregando obras...</div>
+        <div v-else-if="error" style="color:red;padding:1rem">{{ error }}</div>
         <div v-else-if="obras.length === 0" style="text-align:center;padding:2rem;color:#64748b">
             Nenhuma obra encontrada para o seu perfil.
         </div>
 
-        <div v-else class="grid-3">
-            <div class="dashboard-card" v-for="obra in obras" :key="(obra.id || obra.id_obras)">
-                <div class="dashboard-card-body" style="display: flex; gap: 16px;">
-                    <div class="book-cover">
-                        <i class="fa-solid fa-book"></i>
-                    </div>
-                    <div class="book-info">
-                        <span class="badge badge-primary mb-1">
-                            {{ obra.formato || 'E-Book' }}
-                        </span>
-                        <h3 style="margin: 4px 0; font-size: 15px; color: #0f172a;">
-                            {{ obra.titulo || '—' }}
-                        </h3>
-                        <p style="margin: 0; font-size: 12px; color: #64748b;">
-                            ISBN: {{ obra.isbn || '—' }}
-                        </p>
-                        <div class="royalty-tag">
-                            {{ obra.percentual || obra.percentual_royalty || '—' }} Royalties
+        <div v-else>
+            <div class="grid-3">
+                <div class="dashboard-card" v-for="obra in obras" :key="(obra.id || obra.id_obras)">
+                    <div class="dashboard-card-body" style="display: flex; gap: 16px;">
+                        <div class="book-cover"><i class="fa-solid fa-book"></i></div>
+                        <div class="book-info">
+                            <span class="badge badge-primary mb-1">{{ obra.formato || 'E-Book' }}</span>
+                            <h3 style="margin: 4px 0; font-size: 15px; color: #0f172a;">{{ obra.titulo || '—' }}</h3>
+                            <p style="margin: 0; font-size: 12px; color: #64748b;">ISBN: {{ obra.isbn || '—' }}</p>
+                            <div class="royalty-tag">{{ obra.percentual || obra.percentual_royalty || '—' }} Royalties
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <Pagination :total="totalObras" v-model:currentPage="paginaAtual" v-model:perPage="itensPorPagina" />
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import obrasService from '@/services/obrasService.js'
 import { useAuthStore } from '@/stores/auth'
+import Pagination from '@/components/Pagination.vue'
 
 const auth = useAuthStore()
 const obras = ref([])
 const loading = ref(false)
 const error = ref(null)
 
+const paginaAtual = ref(1)
+const itensPorPagina = ref(10)
+const totalObras = ref(0)
+
 async function loadObras() {
     loading.value = true
     error.value = null
     try {
-
         const autorId = auth.user?.autor_id ?? null
+        const params = { page: paginaAtual.value, per_page: itensPorPagina.value }
+        if (autorId) params.autor_id = autorId
 
-        if (autorId) {
-
-            obras.value = await obrasService.listar({ autor_id: autorId })
-        } else {
-            obras.value = await obrasService.listar()
-        }
+        const response = await obrasService.listar(params)
+        obras.value = response.data || response || []
+        totalObras.value = response.total || response.data?.length || 0
     } catch (err) {
         const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar obras'
         error.value = mensagem
@@ -77,6 +67,8 @@ async function loadObras() {
         loading.value = false
     }
 }
+
+watch([paginaAtual, itensPorPagina], () => loadObras())
 
 onMounted(loadObras)
 </script>

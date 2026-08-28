@@ -2,94 +2,58 @@
   <div class="page-content-wrapper">
     <header class="page-header">
       <div>
-        <h1 class="page-title">
-          Royalties
-        </h1>
-
-        <p class="page-subtitle">
-          Consulta dos valores calculados por autor, obra e período
-        </p>
+        <h1 class="page-title">Royalties</h1>
+        <p class="page-subtitle">Consulta dos valores calculados por autor, obra e período</p>
       </div>
-
       <div class="page-header-actions">
         <button type="button" class="btn btn-outline" :disabled="carregando" @click="carregarDados">
-          <i class="fa-solid" :class="carregando
-              ? 'fa-spinner fa-spin'
-              : 'fa-rotate'
-            "></i>
-
-          Atualizar
+          <i class="fa-solid" :class="carregando ? 'fa-spinner fa-spin' : 'fa-rotate'"></i> Atualizar
         </button>
       </div>
     </header>
 
-    <!-- Mensagens -->
     <div v-if="mensagemSucesso" class="alert alert-success">
       <i class="fa-solid fa-circle-check"></i>
-
       <div>
         <strong>Operação concluída</strong>
         <span>{{ mensagemSucesso }}</span>
       </div>
-
-      <button type="button" class="alert-close" @click="mensagemSucesso = ''">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+      <button type="button" class="alert-close" @click="mensagemSucesso = ''"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
     <div v-if="mensagemErro" class="alert alert-error">
       <i class="fa-solid fa-circle-exclamation"></i>
-
       <div>
         <strong>Não foi possível concluir a operação</strong>
         <span>{{ mensagemErro }}</span>
       </div>
-
-      <button type="button" class="alert-close" @click="mensagemErro = ''">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+      <button type="button" class="alert-close" @click="mensagemErro = ''"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <!-- Resumo -->
     <section class="summary-grid">
       <article class="card summary-card">
-        <div class="summary-icon">
-          <i class="fa-solid fa-file-invoice-dollar"></i>
-        </div>
-
+        <div class="summary-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
         <div>
           <span>Total de royalties</span>
           <strong>{{ resumo.totalRegistros }}</strong>
         </div>
       </article>
-
       <article class="card summary-card">
-        <div class="summary-icon summary-icon-money">
-          <i class="fa-solid fa-coins"></i>
-        </div>
-
+        <div class="summary-icon summary-icon-money"><i class="fa-solid fa-coins"></i></div>
         <div>
           <span>Valor bruto</span>
           <strong>{{ formatarMoeda(resumo.valorBruto) }}</strong>
         </div>
       </article>
-
       <article class="card summary-card">
-        <div class="summary-icon summary-icon-tax">
-          <i class="fa-solid fa-percent"></i>
-        </div>
-
+        <div class="summary-icon summary-icon-tax"><i class="fa-solid fa-percent"></i></div>
         <div>
           <span>Impostos</span>
           <strong>{{ formatarMoeda(resumo.impostos) }}</strong>
         </div>
       </article>
-
       <article class="card summary-card">
-        <div class="summary-icon summary-icon-success">
-          <i class="fa-solid fa-sack-dollar"></i>
-        </div>
-
+        <div class="summary-icon summary-icon-success"><i class="fa-solid fa-sack-dollar"></i></div>
         <div>
           <span>Valor final</span>
           <strong>{{ formatarMoeda(resumo.valorFinal) }}</strong>
@@ -97,77 +61,38 @@
       </article>
     </section>
 
-    <!-- Conteúdo -->
     <section class="card royalties-card">
       <div class="card-header">
         <div>
-          <h2>
-            <i class="fa-solid fa-list"></i>
-            Royalties calculados
-          </h2>
-
-          <p>
-            Histórico dos valores processados nas apurações
-          </p>
+          <h2><i class="fa-solid fa-list"></i> Royalties calculados</h2>
+          <p>Histórico dos valores processados nas apurações</p>
         </div>
-
-        <span class="result-count">
-          {{ royaltiesFiltrados.length }}
-          {{
-            royaltiesFiltrados.length === 1
-              ? 'registro'
-              : 'registros'
-          }}
-        </span>
+        <span class="result-count">{{ totalRoyalties }} {{ totalRoyalties === 1 ? 'registro' : 'registros' }}</span>
       </div>
 
-      <!-- Filtros -->
       <div class="filters">
         <div class="search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
-
           <input v-model="busca" type="search" placeholder="Buscar por autor, obra, ISBN ou competência..." />
         </div>
-
         <select v-model="filtroStatus" class="filter-select">
-          <option value="todos">
-            Todos os status
-          </option>
-
-          <option value="pendente">
-            Pendente
-          </option>
-
-          <option value="pago">
-            Pago
-          </option>
-
-          <option value="processando">
-            Processando
-          </option>
-
-          <option value="cancelado">
-            Cancelado
-          </option>
+          <option value="todos">Todos os status</option>
+          <option value="pendente">Pendente</option>
+          <option value="pago">Pago</option>
+          <option value="processando">Processando</option>
+          <option value="cancelado">Cancelado</option>
         </select>
-
         <select v-model="filtroCompetencia" class="filter-select">
-          <option value="todas">
-            Todas as competências
-          </option>
-
+          <option value="todas">Todas as competências</option>
           <option v-for="competencia in competenciasDisponiveis" :key="competencia" :value="competencia">
             {{ formatarCompetencia(competencia) }}
           </option>
         </select>
-
         <button v-if="filtrosAtivos" type="button" class="btn btn-outline btn-sm" @click="limparFiltros">
-          <i class="fa-solid fa-filter-circle-xmark"></i>
-          Limpar
+          <i class="fa-solid fa-filter-circle-xmark"></i> Limpar
         </button>
       </div>
 
-      <!-- Tabela -->
       <div class="table-wrapper">
         <table>
           <thead>
@@ -185,140 +110,62 @@
               <th>Ações</th>
             </tr>
           </thead>
-
           <tbody>
             <tr v-if="carregando">
-              <td colspan="11" class="table-state">
-                <i class="fa-solid fa-spinner fa-spin"></i>
-                Carregando royalties...
+              <td colspan="11" class="table-state"><i class="fa-solid fa-spinner fa-spin"></i> Carregando royalties...
               </td>
             </tr>
-
             <tr v-else-if="erroCarregamento">
               <td colspan="11" class="table-state table-state-error">
                 <div class="state-content">
                   <i class="fa-solid fa-circle-exclamation"></i>
-
                   <span>{{ erroCarregamento }}</span>
-
-                  <button type="button" class="btn btn-outline btn-sm" @click="carregarDados">
-                    Tentar novamente
-                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" @click="carregarDados">Tentar novamente</button>
                 </div>
               </td>
             </tr>
-
-            <tr v-else-if="royaltiesFiltrados.length === 0">
+            <tr v-else-if="royalties.length === 0">
               <td colspan="11" class="table-state">
                 <div class="state-content">
                   <i class="fa-solid fa-file-invoice-dollar"></i>
-
-                  <span>
-                    Nenhum royalty encontrado.
-                  </span>
+                  <span>Nenhum royalty encontrado.</span>
                 </div>
               </td>
             </tr>
-
-            <tr v-for="royalty in royaltiesFiltrados" v-else :key="obterIdRoyalty(royalty)">
+            <tr v-for="royalty in royalties" v-else :key="obterIdRoyalty(royalty)">
               <td>
                 <div class="entity-cell">
-                  <div class="entity-icon">
-                    <i class="fa-solid fa-user-pen"></i>
-                  </div>
-
+                  <div class="entity-icon"><i class="fa-solid fa-user-pen"></i></div>
                   <div>
-                    <strong>
-                      {{ obterNomeAutor(royalty) }}
-                    </strong>
-
-                    <span>
-                      {{ obterDocumentoAutor(royalty) }}
-                    </span>
+                    <strong>{{ obterNomeAutor(royalty) }}</strong>
+                    <span>{{ obterDocumentoAutor(royalty) }}</span>
                   </div>
                 </div>
               </td>
-
               <td>
                 <div class="work-cell">
-                  <strong>
-                    {{ obterTituloObra(royalty) }}
-                  </strong>
-
-                  <span>
-                    {{ obterIsbnObra(royalty) }}
-                  </span>
+                  <strong>{{ obterTituloObra(royalty) }}</strong>
+                  <span>{{ obterIsbnObra(royalty) }}</span>
                 </div>
               </td>
-
-              <td>
-                {{ formatarCompetencia(royalty.competencia) }}
-              </td>
-
-              <td>
-                {{
-                  formatarNumero(
-                    royalty.quantidade_vendida,
-                  )
-                }}
-              </td>
-
-              <td class="text-money">
-                {{
-                  formatarMoeda(
-                    royalty.valor_liquido_vendas,
-                  )
-                }}
-              </td>
-
-              <td>
-                {{
-                  formatarPercentual(
-                    royalty.percentual,
-                  )
-                }}
-              </td>
-
-              <td class="text-money">
-                {{
-                  formatarMoeda(
-                    royalty.valor_bruto,
-                  )
-                }}
-              </td>
-
-              <td class="text-money text-tax">
-                {{
-                  formatarMoeda(
-                    royalty.impostos,
-                  )
-                }}
-              </td>
-
-              <td class="text-money text-final">
-                {{
-                  formatarMoeda(
-                    royalty.valor_final ??
-                    royalty.valor_calculado,
-                  )
-                }}
-              </td>
-
+              <td>{{ formatarCompetencia(royalty.competencia) }}</td>
+              <td>{{ formatarNumero(royalty.quantidade_vendida) }}</td>
+              <td class="text-money">{{ formatarMoeda(royalty.valor_liquido_vendas) }}</td>
+              <td>{{ formatarPercentual(royalty.percentual) }}</td>
+              <td class="text-money">{{ formatarMoeda(royalty.valor_bruto) }}</td>
+              <td class="text-money text-tax">{{ formatarMoeda(royalty.impostos) }}</td>
+              <td class="text-money text-final">{{ formatarMoeda(royalty.valor_final ?? royalty.valor_calculado) }}</td>
               <td>
                 <span class="status-badge" :class="classeStatus(royalty)">
-                  <i :class="iconeStatus(royalty)"></i>
-
-                  {{ textoStatus(royalty) }}
+                  <i :class="iconeStatus(royalty)"></i> {{ textoStatus(royalty) }}
                 </span>
               </td>
-
               <td>
                 <div class="actions-group">
                   <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar detalhes"
                     @click="abrirDetalhes(royalty)">
                     <i class="fa-solid fa-eye"></i>
                   </button>
-
                   <button type="button" class="btn btn-outline btn-sm btn-icon" title="Visualizar memória de cálculo"
                     @click="abrirMemoriaCalculo(royalty)">
                     <i class="fa-solid fa-calculator"></i>
@@ -328,6 +175,7 @@
             </tr>
           </tbody>
         </table>
+        <Pagination :total="totalRoyalties" v-model:currentPage="paginaAtual" v-model:perPage="itensPorPagina" />
       </div>
     </section>
 
@@ -336,149 +184,36 @@
       <div class="modal-box">
         <div class="modal-header">
           <div>
-            <h2>
-              Detalhes do Royalty
-            </h2>
-
-            <p>
-              {{ obterTituloObra(royaltySelecionado) }}
-            </p>
+            <h2>Detalhes do Royalty</h2>
+            <p>{{ obterTituloObra(royaltySelecionado) }}</p>
           </div>
-
-          <button type="button" class="close-btn" @click="fecharDetalhes">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+          <button type="button" class="close-btn" @click="fecharDetalhes"><i class="fa-solid fa-xmark"></i></button>
         </div>
-
         <div class="modal-body">
           <div class="details-grid">
-            <div class="detail-item">
-              <span>Autor</span>
-
-              <strong>
-                {{ obterNomeAutor(royaltySelecionado) }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Obra</span>
-
-              <strong>
-                {{ obterTituloObra(royaltySelecionado) }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Competência</span>
-
-              <strong>
-                {{
-                  formatarCompetencia(
-                    royaltySelecionado?.competencia,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Status</span>
-
-              <strong>
-                {{ textoStatus(royaltySelecionado) }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Quantidade vendida</span>
-
-              <strong>
-                {{
-                  formatarNumero(
-                    royaltySelecionado?.quantidade_vendida,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Vendas líquidas</span>
-
-              <strong>
-                {{
-                  formatarMoeda(
-                    royaltySelecionado?.valor_liquido_vendas,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Percentual</span>
-
-              <strong>
-                {{
-                  formatarPercentual(
-                    royaltySelecionado?.percentual,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Valor calculado</span>
-
-              <strong>
-                {{
-                  formatarMoeda(
-                    royaltySelecionado?.valor_calculado,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Valor bruto</span>
-
-              <strong>
-                {{
-                  formatarMoeda(
-                    royaltySelecionado?.valor_bruto,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <span>Impostos</span>
-
-              <strong>
-                {{
-                  formatarMoeda(
-                    royaltySelecionado?.impostos,
-                  )
-                }}
-              </strong>
-            </div>
-
-            <div class="detail-item detail-full detail-highlight">
-              <span>Valor final</span>
-
-              <strong>
-                {{
-                  formatarMoeda(
-                    royaltySelecionado?.valor_final ??
-                    royaltySelecionado?.valor_calculado,
-                  )
-                }}
-              </strong>
-            </div>
+            <div class="detail-item"><span>Autor</span><strong>{{ obterNomeAutor(royaltySelecionado) }}</strong></div>
+            <div class="detail-item"><span>Obra</span><strong>{{ obterTituloObra(royaltySelecionado) }}</strong></div>
+            <div class="detail-item"><span>Competência</span><strong>{{
+              formatarCompetencia(royaltySelecionado?.competencia) }}</strong></div>
+            <div class="detail-item"><span>Status</span><strong>{{ textoStatus(royaltySelecionado) }}</strong></div>
+            <div class="detail-item"><span>Quantidade vendida</span><strong>{{
+              formatarNumero(royaltySelecionado?.quantidade_vendida) }}</strong></div>
+            <div class="detail-item"><span>Vendas líquidas</span><strong>{{
+              formatarMoeda(royaltySelecionado?.valor_liquido_vendas) }}</strong></div>
+            <div class="detail-item"><span>Percentual</span><strong>{{
+              formatarPercentual(royaltySelecionado?.percentual) }}</strong></div>
+            <div class="detail-item"><span>Valor calculado</span><strong>{{
+              formatarMoeda(royaltySelecionado?.valor_calculado) }}</strong></div>
+            <div class="detail-item"><span>Valor bruto</span><strong>{{ formatarMoeda(royaltySelecionado?.valor_bruto)
+                }}</strong></div>
+            <div class="detail-item"><span>Impostos</span><strong>{{ formatarMoeda(royaltySelecionado?.impostos)
+                }}</strong></div>
+            <div class="detail-item detail-full detail-highlight"><span>Valor final</span><strong>{{
+              formatarMoeda(royaltySelecionado?.valor_final ?? royaltySelecionado?.valor_calculado) }}</strong></div>
           </div>
         </div>
-
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" @click="fecharDetalhes">
-            Fechar
-          </button>
+          <button type="button" class="btn btn-outline" @click="fecharDetalhes">Fechar</button>
         </div>
       </div>
     </div>
@@ -488,44 +223,27 @@
       <div class="modal-box modal-box-large">
         <div class="modal-header">
           <div>
-            <h2>
-              Memória de Cálculo
-            </h2>
-
-            <p>
-              {{ obterTituloObra(royaltySelecionado) }}
-            </p>
+            <h2>Memória de Cálculo</h2>
+            <p>{{ obterTituloObra(royaltySelecionado) }}</p>
           </div>
-
-          <button type="button" class="close-btn" @click="fecharMemoriaCalculo">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+          <button type="button" class="close-btn" @click="fecharMemoriaCalculo"><i
+              class="fa-solid fa-xmark"></i></button>
         </div>
-
         <div class="modal-body">
           <div v-if="memoriaCalculoVazia" class="empty-memory">
             <i class="fa-solid fa-calculator"></i>
-
-            <span>
-              Nenhuma memória de cálculo foi registrada.
-            </span>
+            <span>Nenhuma memória de cálculo foi registrada.</span>
           </div>
-
           <div v-else-if="memoriaEhObjeto" class="memory-grid">
             <div v-for="item in memoriaCalculoFormatada" :key="item.chave" class="memory-item">
               <span>{{ item.rotulo }}</span>
-
               <strong>{{ item.valor }}</strong>
             </div>
           </div>
-
           <pre v-else class="memory-code">{{ memoriaCalculoTexto }}</pre>
         </div>
-
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" @click="fecharMemoriaCalculo">
-            Fechar
-          </button>
+          <button type="button" class="btn btn-outline" @click="fecharMemoriaCalculo">Fechar</button>
         </div>
       </div>
     </div>
@@ -533,13 +251,9 @@
 </template>
 
 <script setup>
-import {
-  computed,
-  onMounted,
-  ref,
-} from 'vue'
-
+import { computed, onMounted, ref, watch } from 'vue'
 import api from '@/api.js'
+import Pagination from '@/components/Pagination.vue'
 
 const royalties = ref([])
 
@@ -553,175 +267,58 @@ const busca = ref('')
 const filtroStatus = ref('todos')
 const filtroCompetencia = ref('todas')
 
+const paginaAtual = ref(1)
+const itensPorPagina = ref(10)
+const totalRoyalties = ref(0)
+
 const mostrarDetalhes = ref(false)
 const mostrarMemoria = ref(false)
 const royaltySelecionado = ref(null)
 
 const resumo = computed(() => {
-  return royaltiesFiltrados.value.reduce(
-    (acumulador, royalty) => {
-      acumulador.totalRegistros += 1
-
-      acumulador.valorBruto += Number(
-        royalty.valor_bruto ?? 0,
-      )
-
-      acumulador.impostos += Number(
-        royalty.impostos ?? 0,
-      )
-
-      acumulador.valorFinal += Number(
-        royalty.valor_final ??
-        royalty.valor_calculado ??
-        0,
-      )
-
-      return acumulador
-    },
-    {
-      totalRegistros: 0,
-      valorBruto: 0,
-      impostos: 0,
-      valorFinal: 0,
-    },
-  )
+  return royalties.value.reduce((acumulador, royalty) => {
+    acumulador.totalRegistros += 1
+    acumulador.valorBruto += Number(royalty.valor_bruto ?? 0)
+    acumulador.impostos += Number(royalty.impostos ?? 0)
+    acumulador.valorFinal += Number(royalty.valor_final ?? royalty.valor_calculado ?? 0)
+    return acumulador
+  }, { totalRegistros: 0, valorBruto: 0, impostos: 0, valorFinal: 0 })
 })
 
 const competenciasDisponiveis = computed(() => {
-  const competencias = royalties.value
-    .map((royalty) => royalty.competencia)
-    .filter(Boolean)
-
-  return [...new Set(competencias)].sort(
-    (a, b) => String(b).localeCompare(String(a)),
-  )
+  const competencias = royalties.value.map((royalty) => royalty.competencia).filter(Boolean)
+  return [...new Set(competencias)].sort((a, b) => String(b).localeCompare(String(a)))
 })
 
-const royaltiesFiltrados = computed(() => {
-  const termo = normalizarTexto(busca.value)
+const filtrosAtivos = computed(() => busca.value.trim() !== '' || filtroStatus.value !== 'todos' || filtroCompetencia.value !== 'todas')
 
-  return royalties.value.filter((royalty) => {
-    const status = obterStatus(royalty)
-
-    const correspondeStatus =
-      filtroStatus.value === 'todos' ||
-      filtroStatus.value === status
-
-    const correspondeCompetencia =
-      filtroCompetencia.value === 'todas' ||
-      String(royalty.competencia) ===
-      filtroCompetencia.value
-
-    const camposBusca = [
-      obterNomeAutor(royalty),
-      obterDocumentoAutor(royalty),
-      obterTituloObra(royalty),
-      obterIsbnObra(royalty),
-      royalty.competencia,
-      royalty.status_pagamento,
-    ]
-
-    const correspondeBusca =
-      !termo ||
-      camposBusca.some((campo) => {
-        return normalizarTexto(campo).includes(termo)
-      })
-
-    return (
-      correspondeStatus &&
-      correspondeCompetencia &&
-      correspondeBusca
-    )
-  })
-})
-
-const filtrosAtivos = computed(() => {
-  return (
-    busca.value.trim() !== '' ||
-    filtroStatus.value !== 'todos' ||
-    filtroCompetencia.value !== 'todas'
-  )
-})
-
-const memoriaCalculo = computed(() => {
-  return royaltySelecionado.value?.memoria_calculo
-})
+const memoriaCalculo = computed(() => royaltySelecionado.value?.memoria_calculo)
 
 const memoriaCalculoVazia = computed(() => {
   const memoria = memoriaCalculo.value
-
-  if (
-    memoria === null ||
-    memoria === undefined ||
-    memoria === ''
-  ) {
-    return true
-  }
-
-  if (
-    Array.isArray(memoria) &&
-    memoria.length === 0
-  ) {
-    return true
-  }
-
-  if (
-    typeof memoria === 'object' &&
-    !Array.isArray(memoria) &&
-    Object.keys(memoria).length === 0
-  ) {
-    return true
-  }
-
+  if (memoria === null || memoria === undefined || memoria === '') return true
+  if (Array.isArray(memoria) && memoria.length === 0) return true
+  if (typeof memoria === 'object' && !Array.isArray(memoria) && Object.keys(memoria).length === 0) return true
   return false
 })
 
-const memoriaEhObjeto = computed(() => {
-  return (
-    memoriaCalculo.value &&
-    typeof memoriaCalculo.value === 'object' &&
-    !Array.isArray(memoriaCalculo.value)
-  )
-})
+const memoriaEhObjeto = computed(() => memoriaCalculo.value && typeof memoriaCalculo.value === 'object' && !Array.isArray(memoriaCalculo.value))
 
 const memoriaCalculoFormatada = computed(() => {
-  if (!memoriaEhObjeto.value) {
-    return []
-  }
-
-  return Object.entries(memoriaCalculo.value).map(
-    ([chave, valor]) => {
-      return {
-        chave,
-        rotulo: formatarRotulo(chave),
-        valor: formatarValorMemoria(chave, valor),
-      }
-    },
-  )
+  if (!memoriaEhObjeto.value) return []
+  return Object.entries(memoriaCalculo.value).map(([chave, valor]) => ({
+    chave,
+    rotulo: formatarRotulo(chave),
+    valor: formatarValorMemoria(chave, valor)
+  }))
 })
 
 const memoriaCalculoTexto = computed(() => {
   const memoria = memoriaCalculo.value
-
   if (typeof memoria === 'string') {
-    try {
-      const convertido = JSON.parse(memoria)
-
-      return JSON.stringify(
-        convertido,
-        null,
-        2,
-      )
-    } catch {
-      return memoria
-    }
+    try { return JSON.stringify(JSON.parse(memoria), null, 2) } catch { return memoria }
   }
-
-  return JSON.stringify(
-    memoria,
-    null,
-    2,
-  )
+  return JSON.stringify(memoria, null, 2)
 })
 
 async function carregarDados() {
@@ -730,9 +327,16 @@ async function carregarDados() {
   limparMensagens()
 
   try {
-    const resposta = await api.get('/royalties')
-
+    const params = {
+      page: paginaAtual.value,
+      per_page: itensPorPagina.value,
+      search: busca.value || undefined,
+      status: filtroStatus.value !== 'todos' ? filtroStatus.value : undefined,
+      competencia: filtroCompetencia.value !== 'todas' ? filtroCompetencia.value : undefined
+    }
+    const resposta = await api.get('/royalties', { params })
     royalties.value = normalizarLista(resposta)
+    totalRoyalties.value = resposta.total || resposta.data?.length || 0
   } catch (erro) {
     erroCarregamento.value = obterMensagemErro(erro, 'Erro ao carregar os royalties.')
     window.$toast.error(erroCarregamento.value)
@@ -742,324 +346,114 @@ async function carregarDados() {
 }
 
 function normalizarLista(resposta) {
-  const dados =
-    resposta?.data ??
-    resposta
-
-  if (Array.isArray(dados)) {
-    return dados
-  }
-
-  if (Array.isArray(dados?.data)) {
-    return dados.data
-  }
-
-  if (Array.isArray(dados?.royalties)) {
-    return dados.royalties
-  }
-
-  if (Array.isArray(dados?.resultado)) {
-    return dados.resultado
-  }
-
+  const dados = resposta?.data ?? resposta
+  if (Array.isArray(dados)) return dados
+  if (Array.isArray(dados?.data)) return dados.data
+  if (Array.isArray(dados?.royalties)) return dados.royalties
+  if (Array.isArray(dados?.resultado)) return dados.resultado
   return []
 }
 
-function obterIdRoyalty(royalty) {
-  return (
-    royalty?.id ??
-    royalty?.id_royalties ??
-    royalty?.id_royalty
-  )
-}
+function obterIdRoyalty(royalty) { return royalty?.id ?? royalty?.id_royalties ?? royalty?.id_royalty }
 
 function obterNomeAutor(royalty) {
-  return (
-    royalty?.autor?.nome ??
-    royalty?.autor?.nome_completo ??
-    royalty?.nome_autor ??
-    royalty?.autor_nome ??
-    'Autor não informado'
-  )
+  return royalty?.autor?.nome ?? royalty?.autor?.nome_completo ?? royalty?.nome_autor ?? royalty?.autor_nome ?? 'Autor não informado'
 }
 
 function obterDocumentoAutor(royalty) {
-  return (
-    royalty?.autor?.cpf_cnpj ??
-    royalty?.autor?.cpf ??
-    royalty?.autor?.documento ??
-    royalty?.cpf_autor ??
-    ''
-  )
+  return royalty?.autor?.cpf_cnpj ?? royalty?.autor?.cpf ?? royalty?.autor?.documento ?? royalty?.cpf_autor ?? ''
 }
 
 function obterTituloObra(royalty) {
-  return (
-    royalty?.obra?.titulo ??
-    royalty?.obra?.nome ??
-    royalty?.titulo_obra ??
-    royalty?.obra_titulo ??
-    'Obra não informada'
-  )
+  return royalty?.obra?.titulo ?? royalty?.obra?.nome ?? royalty?.titulo_obra ?? royalty?.obra_titulo ?? 'Obra não informada'
 }
 
-function obterIsbnObra(royalty) {
-  return (
-    royalty?.obra?.isbn ??
-    royalty?.isbn ??
-    royalty?.obra_isbn ??
-    ''
-  )
-}
+function obterIsbnObra(royalty) { return royalty?.obra?.isbn ?? royalty?.isbn ?? royalty?.obra_isbn ?? '' }
 
 function obterStatus(royalty) {
-  const status = normalizarTexto(
-    royalty?.status_pagamento ??
-    royalty?.status ??
-    royalty?.situacao ??
-    'pendente',
-  )
-
-  if (
-    [
-      'quitado',
-      'quitada',
-      'paga',
-      'pago',
-      'finalizado',
-      'finalizada',
-    ].includes(status)
-  ) {
-    return 'pago'
-  }
-
-  if (
-    [
-      'em processamento',
-      'em_processamento',
-      'calculando',
-    ].includes(status)
-  ) {
-    return 'processando'
-  }
-
-  if (
-    [
-      'cancelada',
-      'cancelado',
-    ].includes(status)
-  ) {
-    return 'cancelado'
-  }
-
+  const status = normalizarTexto(royalty?.status_pagamento ?? royalty?.status ?? royalty?.situacao ?? 'pendente')
+  if (['quitado', 'quitada', 'paga', 'pago', 'finalizado', 'finalizada'].includes(status)) return 'pago'
+  if (['em processamento', 'em_processamento', 'calculando'].includes(status)) return 'processando'
+  if (['cancelada', 'cancelado'].includes(status)) return 'cancelado'
   return status
 }
 
 function textoStatus(royalty) {
   const status = obterStatus(royalty)
-
-  const textos = {
-    pendente: 'Pendente',
-    pago: 'Pago',
-    processando: 'Processando',
-    cancelado: 'Cancelado',
-  }
-
+  const textos = { pendente: 'Pendente', pago: 'Pago', processando: 'Processando', cancelado: 'Cancelado' }
   return textos[status] ?? status
 }
 
 function classeStatus(royalty) {
   const status = obterStatus(royalty)
-
-  if (status === 'pago') {
-    return 'status-success'
-  }
-
-  if (status === 'processando') {
-    return 'status-warning'
-  }
-
-  if (status === 'cancelado') {
-    return 'status-danger'
-  }
-
+  if (status === 'pago') return 'status-success'
+  if (status === 'processando') return 'status-warning'
+  if (status === 'cancelado') return 'status-danger'
   return 'status-neutral'
 }
 
 function iconeStatus(royalty) {
   const status = obterStatus(royalty)
-
-  if (status === 'pago') {
-    return 'fa-solid fa-circle-check'
-  }
-
-  if (status === 'processando') {
-    return 'fa-solid fa-spinner fa-spin'
-  }
-
-  if (status === 'cancelado') {
-    return 'fa-solid fa-circle-xmark'
-  }
-
+  if (status === 'pago') return 'fa-solid fa-circle-check'
+  if (status === 'processando') return 'fa-solid fa-spinner fa-spin'
+  if (status === 'cancelado') return 'fa-solid fa-circle-xmark'
   return 'fa-solid fa-clock'
 }
 
-function abrirDetalhes(royalty) {
-  royaltySelecionado.value = royalty
-  mostrarDetalhes.value = true
-}
+function abrirDetalhes(royalty) { royaltySelecionado.value = royalty; mostrarDetalhes.value = true }
+function fecharDetalhes() { mostrarDetalhes.value = false; royaltySelecionado.value = null }
+function abrirMemoriaCalculo(royalty) { royaltySelecionado.value = royalty; mostrarMemoria.value = true }
+function fecharMemoriaCalculo() { mostrarMemoria.value = false; royaltySelecionado.value = null }
 
-function fecharDetalhes() {
-  mostrarDetalhes.value = false
-  royaltySelecionado.value = null
-}
-
-function abrirMemoriaCalculo(royalty) {
-  royaltySelecionado.value = royalty
-  mostrarMemoria.value = true
-}
-
-function fecharMemoriaCalculo() {
-  mostrarMemoria.value = false
-  royaltySelecionado.value = null
-}
-
-function limparFiltros() {
-  busca.value = ''
-  filtroStatus.value = 'todos'
-  filtroCompetencia.value = 'todas'
-}
+function limparFiltros() { busca.value = ''; filtroStatus.value = 'todos'; filtroCompetencia.value = 'todas' }
 
 function normalizarTexto(valor) {
-  return String(valor ?? '')
-    .trim()
-    .toLocaleLowerCase('pt-BR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  return String(valor ?? '').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 function formatarCompetencia(competencia) {
-  if (!competencia) {
-    return '—'
-  }
-
+  if (!competencia) return '—'
   const texto = String(competencia)
-  const correspondencia =
-    texto.match(/^(\d{4})-(\d{1,2})/)
-
-  if (!correspondencia) {
-    return texto
-  }
-
+  const correspondencia = texto.match(/^(\d{4})-(\d{1,2})/)
+  if (!correspondencia) return texto
   const ano = correspondencia[1]
-  const mes = String(
-    correspondencia[2],
-  ).padStart(2, '0')
-
+  const mes = String(correspondencia[2]).padStart(2, '0')
   return `${mes}/${ano}`
 }
 
-function formatarNumero(valor) {
-  return Number(valor ?? 0).toLocaleString(
-    'pt-BR',
-  )
-}
+function formatarNumero(valor) { return Number(valor ?? 0).toLocaleString('pt-BR') }
+function formatarMoeda(valor) { return Number(valor ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }
+function formatarPercentual(valor) { return `${Number(valor ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%` }
 
-function formatarMoeda(valor) {
-  return Number(valor ?? 0).toLocaleString(
-    'pt-BR',
-    {
-      style: 'currency',
-      currency: 'BRL',
-    },
-  )
-}
+function formatarRotulo(chave) { return String(chave).replace(/_/g, ' ').replace(/\b\w/g, (letra) => letra.toUpperCase()) }
 
-function formatarPercentual(valor) {
-  return `${Number(valor ?? 0).toLocaleString(
-    'pt-BR',
-    {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    },
-  )}%`
-}
-
-function formatarRotulo(chave) {
-  return String(chave)
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (letra) => {
-      return letra.toUpperCase()
-    })
-}
-
-function formatarValorMemoria(
-  chave,
-  valor,
-) {
-  const chaveNormalizada =
-    normalizarTexto(chave)
-
-  if (
-    chaveNormalizada.includes('valor') ||
-    chaveNormalizada.includes('total') ||
-    chaveNormalizada.includes('imposto')
-  ) {
+function formatarValorMemoria(chave, valor) {
+  const chaveNormalizada = normalizarTexto(chave)
+  if (chaveNormalizada.includes('valor') || chaveNormalizada.includes('total') || chaveNormalizada.includes('imposto')) {
     return formatarMoeda(valor)
   }
-
-  if (
-    chaveNormalizada.includes('percentual') ||
-    chaveNormalizada.includes('aliquota')
-  ) {
+  if (chaveNormalizada.includes('percentual') || chaveNormalizada.includes('aliquota')) {
     return formatarPercentual(valor)
   }
-
-  if (typeof valor === 'object') {
-    return JSON.stringify(valor)
-  }
-
+  if (typeof valor === 'object') return JSON.stringify(valor)
   return String(valor ?? '—')
 }
 
-function limparMensagens() {
-  mensagemSucesso.value = ''
-  mensagemErro.value = ''
-}
+function limparMensagens() { mensagemSucesso.value = ''; mensagemErro.value = '' }
 
-function obterMensagemErro(
-  erro,
-  mensagemPadrao,
-) {
-  const errosValidacao =
-    erro.response?.data?.errors
-
-  if (
-    errosValidacao &&
-    typeof errosValidacao === 'object'
-  ) {
-    const mensagem = Object.values(
-      errosValidacao,
-    )
-      .flat()
-      .join(' ')
-
-    if (mensagem) {
-      return mensagem
-    }
+function obterMensagemErro(erro, mensagemPadrao) {
+  const errosValidacao = erro.response?.data?.errors
+  if (errosValidacao && typeof errosValidacao === 'object') {
+    const mensagem = Object.values(errosValidacao).flat().join(' ')
+    if (mensagem) return mensagem
   }
-
-  return (
-    erro.response?.data?.mensagem ??
-    erro.response?.data?.message ??
-    erro.message ??
-    mensagemPadrao
-  )
+  return erro.response?.data?.mensagem ?? erro.response?.data?.message ?? erro.message ?? mensagemPadrao
 }
 
-onMounted(() => {
-  carregarDados()
-})
+watch([busca, filtroStatus, filtroCompetencia], () => { paginaAtual.value = 1; carregarDados() })
+watch([paginaAtual, itensPorPagina], () => carregarDados())
+
+onMounted(() => carregarDados())
 </script>
 
 <style scoped>
@@ -1125,20 +519,17 @@ onMounted(() => {
   color: #059669;
 }
 
-.summary-card span,
-.summary-card strong {
-  display: block;
-}
-
 .summary-card span {
   color: #64748b;
   font-size: 11px;
+  display: block;
 }
 
 .summary-card strong {
   margin-top: 4px;
   color: #0f172a;
   font-size: 18px;
+  display: block;
 }
 
 .royalties-card {
@@ -1355,8 +746,6 @@ onMounted(() => {
   cursor: pointer;
 }
 
-/* Modal */
-
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1432,21 +821,18 @@ onMounted(() => {
   background: #f8fafc;
 }
 
-.detail-item span,
-.detail-item strong {
-  display: block;
-}
-
 .detail-item span {
   color: #64748b;
   font-size: 10px;
   text-transform: uppercase;
+  display: block;
 }
 
 .detail-item strong {
   margin-top: 4px;
   color: #0f172a;
   font-size: 13px;
+  display: block;
 }
 
 .detail-full {
@@ -1499,21 +885,18 @@ onMounted(() => {
   background: #f8fafc;
 }
 
-.memory-item span,
-.memory-item strong {
-  display: block;
-}
-
 .memory-item span {
   color: #64748b;
   font-size: 10px;
   text-transform: uppercase;
+  display: block;
 }
 
 .memory-item strong {
   margin-top: 5px;
   color: #0f172a;
   font-size: 13px;
+  display: block;
 }
 
 .memory-code {
@@ -1530,51 +913,6 @@ onMounted(() => {
   white-space: pre-wrap;
 }
 
-@media (max-width: 1050px) {
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .filters {
-    align-items: stretch;
-    flex-wrap: wrap;
-  }
-
-  .filters .search-bar {
-    width: 100%;
-  }
-}
-
-@media (max-width: 700px) {
-
-  .page-header,
-  .card-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .page-header-actions,
-  .page-header-actions .btn {
-    width: 100%;
-  }
-
-  .summary-grid,
-  .details-grid,
-  .memory-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-full {
-    grid-column: auto;
-  }
-
-  .filter-select,
-  .filters .btn {
-    width: 100%;
-  }
-}
-
-/* === RoyaltiesView - Responsividade === */
 .table-wrapper table {
   min-width: 1200px !important;
 }
@@ -1623,6 +961,50 @@ onMounted(() => {
 
   .memory-grid {
     grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 1050px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .filters .search-bar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+
+  .page-header,
+  .card-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .page-header-actions,
+  .page-header-actions .btn {
+    width: 100%;
+  }
+
+  .summary-grid,
+  .details-grid,
+  .memory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-full {
+    grid-column: auto;
+  }
+
+  .filter-select,
+  .filters .btn {
+    width: 100%;
   }
 }
 </style>

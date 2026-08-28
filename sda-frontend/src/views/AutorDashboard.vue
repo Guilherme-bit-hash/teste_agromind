@@ -19,6 +19,40 @@
             </div>
         </div>
 
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label>Período</label>
+                <select v-model="filtroPeriodo" class="filter-select">
+                    <option value="todos">Todos os períodos</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Status</label>
+                <select v-model="filtroStatus" class="filter-select">
+                    <option value="todos">Todos</option>
+                    <option value="pago">Pagos</option>
+                    <option value="pendente">Pendentes</option>
+                    <option value="retido">Retidos</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Buscar</label>
+                <div class="search-input-filter">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input v-model="busca" type="text" placeholder="Buscar por obra..." class="filter-input">
+                </div>
+            </div>
+
+            <button v-if="filtrosAtivos" class="btn btn-outline btn-sm" @click="limparFiltros">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Limpar
+            </button>
+        </div>
+
         <div class="kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr)) !important;">
             <div class="kpi-card">
                 <div class="kpi-icon blue"><i class="fa-solid fa-wallet"></i></div>
@@ -233,6 +267,32 @@ const salvarConta = () => {
     window.$toast.success('Dados bancários atualizados com sucesso!')
     mostrarModalConta.value = false
 }
+
+const filtroPeriodo = ref('todos')
+const filtroStatus = ref('todos')
+const busca = ref('')
+
+const filtrosAtivos = computed(() => {
+    return filtroPeriodo.value !== 'todos' ||
+        filtroStatus.value !== 'todos' ||
+        busca.value.trim() !== ''
+})
+
+const limparFiltros = () => {
+    filtroPeriodo.value = 'todos'
+    filtroStatus.value = 'todos'
+    busca.value = ''
+}
+
+const dadosFiltrados = computed(() => {
+  
+    return {
+        saldoAReceber: saldoAReceber.value,
+        totalRecebido: totalRecebido.value,
+        obrasPublicadas: obrasPublicadas.value,
+        previsaoProximoRepasse: previsaoProximoRepasse.value
+    }
+})
 </script>
 
 <style scoped>
@@ -712,5 +772,150 @@ tr:last-child td {
     .grid-2-form {
         grid-template-columns: 1fr !important;
     }
+}
+
+/* === Filtros Bar === */
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+}
+
+.filter-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-select {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.filter-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.filter-select:hover {
+  border-color: #94a3b8;
+}
+
+.search-input-filter {
+  position: relative;
+  flex: 1;
+}
+
+.search-input-filter i {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.filter-input {
+  height: 38px;
+  width: 100%;
+  min-width: 180px;
+  padding: 0 12px 0 32px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.filter-input::placeholder {
+  color: #94a3b8;
+}
+
+.filters-bar .btn {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 12px;
+  white-space: nowrap;
+  margin-top: auto;
+}
+
+@media (max-width: 768px) {
+  .filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  
+  .filter-group {
+    min-width: unset;
+    width: 100%;
+  }
+  
+  .filter-select {
+    width: 100%;
+  }
+  
+  .search-input-filter {
+    width: 100%;
+  }
+  
+  .filter-input {
+    min-width: unset;
+    width: 100%;
+  }
+  
+  .filters-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .filters-bar {
+    padding: 12px;
+    gap: 10px;
+  }
+  
+  .filter-group label {
+    font-size: 10px;
+  }
+  
+  .filter-select,
+  .filter-input {
+    height: 34px;
+    font-size: 12px;
+  }
 }
 </style>

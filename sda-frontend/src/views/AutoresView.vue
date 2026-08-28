@@ -45,7 +45,7 @@
             <tr v-if="carregando">
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
-            <tr v-else-if="autoresFiltrados.length === 0">
+            <tr v-else-if="autores.length === 0">
               <td colspan="9" class="table-state">
                 <div class="state-content">
                   <i class="fa-solid fa-user-pen"></i>
@@ -53,7 +53,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-for="autor in autoresFiltrados" :key="autor.id_autores">
+            <tr v-for="autor in autores" :key="autor.id_autores">
               <td>
                 <div style="display:flex;align-items:center;gap:.65rem">
                   <div class="user-avatar sm">{{ autor.nome?.charAt(0) }}</div>
@@ -66,9 +66,7 @@
               <td style="font-size:.83rem">{{ autor.cpf_cnpj }}</td>
               <td style="font-size:.83rem">{{ autor.banco }}</td>
               <td style="font-size:.83rem">{{ autor.agencia }} / {{ autor.conta }}</td>
-              <td><span class="obras-count">
-                  {{ autor.obras_count ?? 0 }}
-                </span></td>
+              <td><span class="obras-count">{{ autor.obras_count ?? 0 }}</span></td>
               <td class="text-money">R$ {{ autor.saldo_retido ?? '0,00' }}</td>
               <td><span class="badge badge-success">Dado</span></td>
               <td>
@@ -94,10 +92,10 @@
             </tr>
           </tbody>
         </table>
+        <Pagination :total="totalAutores" v-model:currentPage="paginaAtual" v-model:perPage="itensPorPagina" />
       </div>
     </div>
 
-    <!-- Modal -->
     <div v-if="modalAberto" class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
@@ -109,10 +107,8 @@
         <div class="modal-body">
           <div v-if="erroModal" class="modal-error" role="alert">
             <span>{{ erroModal }}</span>
-
-            <button type="button" class="modal-error-close" aria-label="Fechar mensagem" @click="erroModal = ''">
-              ×
-            </button>
+            <button type="button" class="modal-error-close" aria-label="Fechar mensagem"
+              @click="erroModal = ''">×</button>
           </div>
 
           <div class="form-section-title">Dados Pessoais</div>
@@ -152,7 +148,6 @@
             </div>
           </div>
 
-          <!-- Após Dados Pessoais, antes de Endereço -->
           <div class="form-section-title">
             <i class="fa-solid fa-building-columns"></i>
             Dados Bancários
@@ -181,26 +176,23 @@
                 placeholder="Tipo não informado">
             </div>
           </div>
-
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" @click="fecharModal">
-            Cancelar
-          </button>
+          <button type="button" class="btn btn-outline" @click="fecharModal">Cancelar</button>
           <button type="button" class="btn btn-primary" @click="salvar" :disabled="salvando">
             {{ salvando ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
       </div>
     </div>
-    window.$toast.success('Autor salvo com sucesso!')
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../api'
+import Pagination from '@/components/Pagination.vue'
 
 const router = useRouter()
 
@@ -212,6 +204,10 @@ const filtro = ref('todos')
 const modalAberto = ref(false)
 const erroModal = ref('')
 const editando = ref(null)
+
+const paginaAtual = ref(1)
+const itensPorPagina = ref(10)
+const totalAutores = ref(0)
 
 const formVazio = () => ({
   nome: '',
@@ -230,30 +226,23 @@ const formVazio = () => ({
 
 const form = ref(formVazio())
 
-const autoresFiltrados = computed(() => {
-  return autores.value.filter(a => {
-    const buscaOk = !busca.value ||
-      a.nome?.toLowerCase().includes(busca.value.toLowerCase()) ||
-      a.cpf_cnpj?.includes(busca.value)
-    const filtroOk = filtro.value === 'todos' ||
-      (filtro.value === 'ativos' && a.ativo) ||
-      (filtro.value === 'inativos' && !a.ativo)
-    return buscaOk && filtroOk
-  })
-})
-
 async function carregar() {
   carregando.value = true
 
   try {
-    const { data } = await api.get('/autores')
+    const { data } = await api.get('/autores', {
+      params: {
+        page: paginaAtual.value,
+        per_page: itensPorPagina.value,
+        search: busca.value || undefined,
+        filter: filtro.value !== 'todos' ? filtro.value : undefined
+      }
+    })
 
-    autores.value = Array.isArray(data)
-      ? data
-      : data.data ?? []
+    autores.value = Array.isArray(data) ? data : data.data ?? []
+    totalAutores.value = data.total || data.data?.length || 0
   } catch (erro) {
     console.error('Erro ao carregar autores:', erro)
-
     window.$toast.error(
       erro.response?.data?.message ||
       erro.response?.data?.mensagem ||
@@ -279,6 +268,7 @@ function abrirModal(autor = null) {
 
   modalAberto.value = true
 }
+
 function fecharModal() {
   modalAberto.value = false
   editando.value = null
@@ -288,15 +278,8 @@ function fecharModal() {
 async function salvar() {
   erroModal.value = ''
 
-  if (
-    !form.value.nome ||
-    !form.value.tipo_pessoa ||
-    !form.value.cpf_cnpj ||
-    !form.value.email
-  ) {
-    erroModal.value =
-      'Preencha todos os campos obrigatórios.'
-
+  if (!form.value.nome || !form.value.tipo_pessoa || !form.value.cpf_cnpj || !form.value.email) {
+    erroModal.value = 'Preencha todos os campos obrigatórios.'
     return
   }
 
@@ -304,44 +287,23 @@ async function salvar() {
 
   try {
     if (editando.value) {
-      await api.put(
-        `/autores/${editando.value.id_autores}`,
-        form.value
-      )
+      await api.put(`/autores/${editando.value.id_autores}`, form.value)
+      window.$toast.success('Autor atualizado com sucesso!')
     } else {
-      await api.post(
-        '/autores',
-        form.value
-      )
+      await api.post('/autores', form.value)
+      window.$toast.success('Autor cadastrado com sucesso!')
     }
 
     await carregar()
     fecharModal()
-
   } catch (erro) {
-    console.error(
-      'Erro ao salvar autor:',
-      erro
-    )
+    console.error('Erro ao salvar autor:', erro)
 
-    if (
-      erro.response?.data?.errors &&
-      typeof erro.response.data.errors === 'object'
-    ) {
-      const mensagens = Object.values(
-        erro.response.data.errors
-      )
-        .flat()
-        .filter(Boolean)
-
-      erroModal.value =
-        mensagens.join(' ') ||
-        'Verifique os dados informados.'
+    if (erro.response?.data?.errors && typeof erro.response.data.errors === 'object') {
+      const mensagens = Object.values(erro.response.data.errors).flat().filter(Boolean)
+      erroModal.value = mensagens.join(' ') || 'Verifique os dados informados.'
     } else {
-      erroModal.value =
-        erro.response?.data?.message ||
-        erro.response?.data?.mensagem ||
-        'Erro ao salvar autor.'
+      erroModal.value = erro.response?.data?.message || erro.response?.data?.mensagem || 'Erro ao salvar autor.'
     }
   } finally {
     salvando.value = false
@@ -349,27 +311,16 @@ async function salvar() {
 }
 
 async function excluir(autor) {
-  if (
-    !confirm(
-      `Deseja excluir o autor "${autor.nome}"? Esta ação não pode ser desfeita.`
-    )
-  ) {
+  if (!confirm(`Deseja excluir o autor "${autor.nome}"? Esta ação não pode ser desfeita.`)) {
     return
   }
 
   try {
-    await api.delete(
-      `/autores/${autor.id_autores}`
-    )
-
+    await api.delete(`/autores/${autor.id_autores}`)
     await carregar()
-
+    window.$toast.success('Autor excluído com sucesso!')
   } catch (erro) {
-    console.error(
-      'Erro ao excluir autor:',
-      erro
-    )
-
+    console.error('Erro ao excluir autor:', erro)
     window.$toast.error(
       erro.response?.data?.message ||
       erro.response?.data?.mensagem ||
@@ -400,57 +351,24 @@ function mascaraTelefone(e) {
   form.value.telefone = v
 }
 
-function mascaraAgencia(event) {
-  let numeros = event.target.value
-    .replace(/\D/g, '')
-    .slice(0, 5)
-
-  if (numeros.length > 4) {
-    numeros = numeros.replace(
-      /(\d{4})(\d)/,
-      '$1-$2',
-    )
-  }
-
-  form.value.agencia = numeros
-}
-
-function mascaraConta(event) {
-  let numeros = event.target.value
-    .replace(/\D/g, '')
-    .slice(0, 12)
-
-  if (numeros.length > 1) {
-    numeros = numeros.replace(
-      /(\d+)(\d)$/,
-      '$1-$2',
-    )
-  }
-
-  form.value.conta = numeros
-}
-
 function formatarAgencia(valor) {
-  const numeros = String(valor ?? '')
-    .replace(/\D/g, '')
-    .slice(0, 5)
-
-  return numeros.replace(
-    /(\d{4})(\d)/,
-    '$1-$2',
-  )
+  const numeros = String(valor ?? '').replace(/\D/g, '').slice(0, 5)
+  return numeros.replace(/(\d{4})(\d)/, '$1-$2')
 }
 
 function formatarConta(valor) {
-  const numeros = String(valor ?? '')
-    .replace(/\D/g, '')
-    .slice(0, 12)
-
-  return numeros.replace(
-    /(\d+)(\d)$/,
-    '$1-$2',
-  )
+  const numeros = String(valor ?? '').replace(/\D/g, '').slice(0, 12)
+  return numeros.replace(/(\d+)(\d)$/, '$1-$2')
 }
+
+watch([busca, filtro], () => {
+  paginaAtual.value = 1
+  carregar()
+})
+
+watch([paginaAtual, itensPorPagina], () => {
+  carregar()
+})
 
 onMounted(carregar)
 </script>
@@ -506,7 +424,6 @@ onMounted(carregar)
   font-size: 24px;
 }
 
-/* === AutoresView - Responsividade === */
 .table-wrapper table {
   min-width: 900px !important;
 }
