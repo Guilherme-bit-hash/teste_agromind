@@ -152,22 +152,6 @@
             </div>
           </div>
 
-          <div class="form-section-title">Endereço</div>
-          <div class="form-grid">
-            <div class="form-group form-full">
-              <label>Logradouro</label>
-              <input v-model="form.logradouro" type="text" placeholder="Rua, número, bairro">
-            </div>
-            <div class="form-group">
-              <label>Cidade</label>
-              <input v-model="form.cidade" type="text" placeholder="Cidade">
-            </div>
-            <div class="form-group">
-              <label>Estado (UF)</label>
-              <input v-model="form.estado" type="text" placeholder="UF" maxlength="2" style="text-transform:uppercase">
-            </div>
-          </div>
-
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" @click="fecharModal">
@@ -204,7 +188,6 @@ const formVazio = () => ({
   email: '',
   telefone: '',
   tipo_pessoa: '',
-  logradouro: '',
   cidade: '',
   estado: '',
   ativo: true
