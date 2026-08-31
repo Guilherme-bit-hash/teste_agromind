@@ -3,94 +3,81 @@
 namespace App\Http\Controllers;
 
 use App\Models\Importacao;
-use App\Http\Requests\StoreImportacaoRequest;
-use App\Http\Requests\UpdateImportacaoRequest;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
+
 class ImportacaoController extends Controller
 {
-  
     public function index()
     {
-        $importacao = Importacao::query()
-            ->with('users:id,name,email')
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return response()->json($importacao);
-    }
-   
-    public function create()
-    {
-
-    }
-
-    public function store(StoreImportacaoRequest $request)
-    {
-        $importacao = Importacao::create($request->validated());
-        return response()->json($importacao, 201);
-    }
-
-    public function show(string $id)
-    {
-        $importacao = Importacao::find($id);
-        if (!$importacao) {
-            return response()->json(['mensagem' => 'Importação não encontrada'], 404);
-        }
-        return response()->json($importacao);
-    }
-
-    public function edit(string $id)
-    {
-
+        $importacoes = Importacao::orderBy('created_at', 'desc')->get();
         
+        return response()->json($importacoes, 200);
     }
 
-    public function update(UpdateImportacaoRequest $request, string $id)
+    public function show($id)
     {
         $importacao = Importacao::find($id);
-        if (!$importacao){
-            return response()->json(['mensagem' => 'Importação não encontrada'], 404);
+
+        if (!$importacao) {
+            return response()->json(['message' => 'Importação não encontrada'], 404);
         }
-        $importacao->update($request->validated());
-        return response()->json($importacao);
 
-
+        return response()->json($importacao, 200);
     }
-        public function calcularRoyalties(Request $request)
+
+    public function importarArquivo(Request $request)
     {
-        $competencia = $request->input('competencia');
-
-        $referencia = $competencia
-            ? Carbon::createFromFormat('Y-m', $competencia)->startOfMonth()
-            : now();
-
-        $request->merge([
-            'ano' => $referencia->year,
-            'trimestre' => $referencia->quarter,
+        $request->validate([
+            'arquivo' => 'required|file',
+            'origem' => 'required|string',
+            'competencia' => 'required|string'
+        ], [
+            'arquivo.required' => 'O campo ARQUIVO não foi enviado ou está vazio.',
+            'origem.required' => 'O campo ORIGEM não foi enviado.',
+            'competencia.required' => 'O campo COMPETÊNCIA não foi enviado.'
         ]);
 
-        return app(ApuracaoController::class)->calcular($request);
+        $file = $request->file('arquivo');
+        $nomeArquivoOriginal = $file->getClientOriginalName();
+        $caminho = $file->store('importacoes');
+        $nomeArquivoSalvo = basename($caminho);
+
+        $importacao = Importacao::create([
+            'users_id' => Auth::id(),
+            'arquivo' => $nomeArquivoSalvo,
+            'nome_arquivo' => $nomeArquivoOriginal,
+            'caminho_arquivo' => $caminho,
+            'origem' => $request->origem,
+            'competencia' => $request->competencia,
+            'status' => 'Processando',
+            'total_registros' => 0,
+            'registros_validos' => 0,
+            'registros_rejeitados' => 0,
+            'valor_total' => 0,
+            'protocolo' => 'PROTO-' . strtoupper(uniqid()),
+            'hash' => md5($nomeArquivoOriginal . time()),
+            'mensagem_erro' => null,
+            'caminho_relatorio_erros' => null,
+            'processado_em' => null,
+        ]);
+
+        return response()->json(['message' => 'Upload realizado', 'data' => $importacao], 201);
     }
 
-    
-    public function destroy(string $id)
+    public function reprocessar($id)
     {
-        $importacao = Importacao::find($id);
-        if (!$importacao){
-            return response()->json(['mensagem' => 'Importação não encontrada'], 404);
-        }
-        $importacao->delete();
-        return response()->json(['mensagem' => 'Importação apagada com sucesso']);
+        return response()->json(['message' => 'Reprocessamento em desenvolvimento.']);
     }
 
-    public function statusIntegracoes()
+    public function calcularRoyalties($id)
     {
-        return;
+        return response()->json(['message' => 'Cálculo de royalties em desenvolvimento.']);
     }
 
-    public function importarArquivo()
+    public function sincronizarMxm($id)
     {
-        return;
+        return response()->json(['message' => 'Sincronização MXM em desenvolvimento.']);
     }
 }
