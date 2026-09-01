@@ -164,11 +164,34 @@ async function carregarApuracoes() {
       trimestre: filtros.trimestre || undefined,
       search: filtros.busca || undefined
     }
+    
+    console.log('🔵 Chamando API com params:', params)
     const resposta = await apuracaoService.listar(params)
-    apuracoes.value = normalizarLista(resposta)
-    totalApuracoes.value = resposta.total || resposta.data?.length || 0
+    console.log('🟢 Resposta da API:', resposta)
+    
+    let dados = normalizarLista(resposta)
+    console.log('🟡 Dados normalizados:', dados)
+    
+    dados = dados.filter(item => {
+
+      const isReal = item.id_apuracoes && 
+                     item.id_apuracoes > 0 &&
+                     item.created_at &&
+                     !item.is_mock &&
+                     !item.mocado
+      
+      if (!isReal) {
+        console.warn('⚠️ Dado ignorado (possivelmente mocado):', item)
+      }
+      return isReal
+    })
+    
+    apuracoes.value = dados
+    totalApuracoes.value = dados.length
+    console.log('✅ Apurações finais:', apuracoes.value.length)
+    
   } catch (error) {
-    console.error('Erro ao carregar histórico de apurações:', error)
+    console.error('🔴 Erro ao carregar histórico:', error)
     apuracoes.value = []
     erro.value = obterMensagemErro(error)
     window.$toast.error(erro.value)
