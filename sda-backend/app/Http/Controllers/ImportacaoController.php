@@ -66,6 +66,25 @@ class ImportacaoController extends Controller
         return response()->json(['message' => 'Upload realizado', 'data' => $importacao], 201);
     }
 
+    // 🔥 MÉTODO DESTROY ADICIONADO
+    public function destroy($id)
+    {
+        $importacao = Importacao::find($id);
+
+        if (!$importacao) {
+            return response()->json(['message' => 'Importação não encontrada'], 404);
+        }
+
+        // Remover arquivo do storage se existir
+        if ($importacao->caminho_arquivo && Storage::exists($importacao->caminho_arquivo)) {
+            Storage::delete($importacao->caminho_arquivo);
+        }
+
+        $importacao->delete();
+
+        return response()->json(['message' => 'Importação excluída com sucesso'], 200);
+    }
+
     public function reprocessar($id)
     {
         return response()->json(['message' => 'Reprocessamento em desenvolvimento.']);

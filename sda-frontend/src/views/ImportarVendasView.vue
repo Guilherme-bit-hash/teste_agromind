@@ -214,7 +214,14 @@
               <td><span class="badge" :class="item.status === 'Concluído' ? 'badge-success' : 'badge-warning'">{{ item.status || '—' }}</span></td>
               <td>{{ formatarData(item.created_at) }}</td>
               <td>
-                <button class="btn btn-outline btn-sm" @click="verDetalhes(item)"><i class="fa-solid fa-eye"></i></button>
+                <div class="actions-group">
+                  <button class="btn btn-outline btn-sm btn-icon" title="Visualizar detalhes" @click="verDetalhes(item)">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                  <button class="btn btn-outline btn-sm btn-icon action-delete" title="Excluir importação" @click="excluirImportacao(item)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -225,8 +232,13 @@
     <div v-if="modalAberto" class="modal-overlay" @mousedown.self="modalAberto = false">
       <div class="modal-box">
         <div class="modal-header">
-          <h3>Detalhes da Importação</h3>
-          <button class="close-btn" @click="modalAberto = false">×</button>
+          <div>
+            <h2>Detalhes da Importação</h2>
+            <p>{{ itemSelecionado?.nome_arquivo || 'Arquivo não informado' }}</p>
+          </div>
+          <button class="close-btn" @click="modalAberto = false">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
         <div class="modal-body">
           <div class="details-grid">
@@ -361,7 +373,7 @@ const carregarDados = async () => {
     importacoes.value = response.data || []
   } catch (error) {
     console.error('Erro ao carregar:', error)
-    mensagemErro.value = 'Erro ao carregar importações'
+    window.$toast.error('Erro ao carregar importações')
   } finally {
     loading.value = false
   }
@@ -384,12 +396,12 @@ const enviarArquivoMxm = async () => {
     })
 
     resultadoImportacao.value = response.data?.data
-    mensagemSucesso.value = response.data?.message || 'Arquivo MXM importado com sucesso!'
+    window.$toast.success(response.data?.message || 'Arquivo MXM importado com sucesso!')
     limparArquivoMxm()
     await carregarDados()
-    setTimeout(() => mensagemSucesso.value = '', 4000)
   } catch (error) {
-    mensagemErro.value = error.response?.data?.message || 'Erro ao importar arquivo MXM'
+    console.error('Erro ao importar MXM:', error)
+    window.$toast.error(error.response?.data?.message || 'Erro ao importar arquivo MXM')
   } finally {
     enviando.value = false
   }
@@ -412,14 +424,29 @@ const enviarArquivoSinke = async () => {
     })
 
     resultadoImportacao.value = response.data?.data
-    mensagemSucesso.value = response.data?.message || 'Arquivo Sinke importado com sucesso!'
+    window.$toast.success(response.data?.message || 'Arquivo Sinke importado com sucesso!')
     limparArquivoSinke()
     await carregarDados()
-    setTimeout(() => mensagemSucesso.value = '', 4000)
   } catch (error) {
-    mensagemErro.value = error.response?.data?.message || 'Erro ao importar arquivo Sinke'
+    console.error('Erro ao importar Sinke:', error)
+    window.$toast.error(error.response?.data?.message || 'Erro ao importar arquivo Sinke')
   } finally {
     enviando.value = false
+  }
+}
+
+const excluirImportacao = async (item) => {
+  if (!confirm(`Deseja excluir a importação "${item.nome_arquivo || item.arquivo}"?`)) {
+    return
+  }
+
+  try {
+    await api.delete(`/importacoes/${item.id_importacoes}`)
+    window.$toast.success('Importação excluída com sucesso!')
+    await carregarDados()
+  } catch (error) {
+    console.error('Erro ao excluir:', error)
+    window.$toast.error(error.response?.data?.message || 'Erro ao excluir importação')
   }
 }
 
@@ -750,6 +777,21 @@ td {
   margin-bottom: 8px;
 }
 
+.actions-group {
+  display: flex;
+  gap: 6px;
+}
+
+.action-delete {
+  color: #dc2626;
+}
+
+.action-delete:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -819,6 +861,15 @@ td {
 .btn-sm {
   padding: 4px 10px;
   font-size: 11px;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .alert {
