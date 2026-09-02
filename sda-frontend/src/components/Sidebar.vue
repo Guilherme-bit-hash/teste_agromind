@@ -743,9 +743,10 @@ async function fazerLogout() {
 }
 
 .sidebar.recolhida .sidebar-header {
-  justify-content: center;
-  padding-right: 12px;
-  padding-left: 12px;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 16px 0 10px;
 }
 
 .sidebar.recolhida .sidebar-brand,
@@ -763,17 +764,20 @@ async function fazerLogout() {
 }
 
 .sidebar.recolhida .sidebar-toggle-btn {
-  position: absolute;
-  right: 4px;
-  bottom: -15px;
+  position: static;
 
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
 
   color: #cbd5e1;
   background: #1e293b;
   border: 1px solid #334155;
   border-radius: 50%;
+}
+
+.sidebar.recolhida .sidebar-toggle-btn:hover {
+  color: #f8fafc;
+  background: #334155;
 }
 
 .sidebar.recolhida .sidebar-menu {
