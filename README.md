@@ -35,7 +35,7 @@ A solução está organizada em módulos distintos, com separação clara entre 
 SDA/
 ├── SDA/                    # Frontend principal
 ├── sda-backend/            # API backend
-├── SDA-direitos/           # Frontend alternativo em Vue.js
+├── sda-frontend/           # Frontend alternativo em Vue.js
 └── README.md               # Documentação principal
 ```
 
@@ -87,7 +87,7 @@ cd SDA
 - php artisan serve
 
 # 3. Frontend (em outro terminal)
-- cd sda-direitosautorais
+- cd sda-frontend
 - npm install
 - npm run dev
 
