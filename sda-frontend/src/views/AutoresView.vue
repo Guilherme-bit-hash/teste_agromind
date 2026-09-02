@@ -45,15 +45,15 @@
             <tr v-if="carregando">
               <td colspan="9" style="text-align:center;padding:2rem">Carregando...</td>
             </tr>
-            <tr v-else-if="autores.length === 0">
+            <tr v-else-if="autoresFiltrados.length === 0">
               <td colspan="9" class="table-state">
                 <div class="state-content">
                   <i class="fa-solid fa-user-pen"></i>
-                  <span>Nenhum autor encontrado.</span>
+                  <span>{{ busca || filtro !== 'todos' ? 'Nenhum autor corresponde aos filtros.' : 'Nenhum autor encontrado.' }}</span>
                 </div>
               </td>
             </tr>
-            <tr v-for="autor in autores" :key="autor.id_autores">
+            <tr v-for="autor in autoresPaginados" :key="autor.id_autores">
               <td>
                 <div style="display:flex;align-items:center;gap:.65rem">
                   <div class="user-avatar sm">{{ autor.nome?.charAt(0) }}</div>
@@ -226,21 +226,47 @@ const formVazio = () => ({
 
 const form = ref(formVazio())
 
+const autoresFiltrados = computed(() => {
+  const termo = busca.value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+  return autores.value.filter((autor) => {
+    // Filtro por busca (nome, CPF/CNPJ, e-mail)
+    if (termo) {
+      const alvo = [
+        autor.nome,
+        autor.cpf_cnpj,
+        autor.email,
+      ].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+      if (!alvo.includes(termo)) return false
+    }
+
+    // Filtro por status (ativos / inativos)
+    const ativo = autor.ativo === undefined || autor.ativo === null
+      ? true
+      : Boolean(autor.ativo)
+
+    if (filtro.value === 'ativos' && !ativo) return false
+    if (filtro.value === 'inativos' && ativo) return false
+
+    return true
+  })
+})
+
+const autoresPaginados = computed(() => {
+  const inicio = (paginaAtual.value - 1) * itensPorPagina.value
+  return autoresFiltrados.value.slice(inicio, inicio + itensPorPagina.value)
+})
+
 async function carregar() {
   carregando.value = true
 
   try {
-    const { data } = await api.get('/autores', {
-      params: {
-        page: paginaAtual.value,
-        per_page: itensPorPagina.value,
-        search: busca.value || undefined,
-        filter: filtro.value !== 'todos' ? filtro.value : undefined
-      }
-    })
+    const { data } = await api.get('/autores')
 
     autores.value = Array.isArray(data) ? data : data.data ?? []
-    totalAutores.value = data.total || data.data?.length || 0
+
+    totalAutores.value = autoresFiltrados.value.length
   } catch (erro) {
     console.error('Erro ao carregar autores:', erro)
     window.$toast.error(
@@ -363,11 +389,10 @@ function formatarConta(valor) {
 
 watch([busca, filtro], () => {
   paginaAtual.value = 1
-  carregar()
 })
 
-watch([paginaAtual, itensPorPagina], () => {
-  carregar()
+watch(autoresFiltrados, (lista) => {
+  totalAutores.value = lista.length
 })
 
 onMounted(carregar)

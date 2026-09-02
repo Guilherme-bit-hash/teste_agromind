@@ -70,7 +70,7 @@
                             <td colspan="4" style="text-align:center;padding:2rem;color:#64748b">Nenhum saldo retido
                                 encontrado.</td>
                         </tr>
-                        <tr v-for="saldo in saldos" :key="saldo.id">
+                        <tr v-for="saldo in saldosPaginados" :key="saldo.id">
                             <td><strong>{{ saldo.obra_titulo || '—' }}</strong></td>
                             <td>{{ saldo.autor_nome || '—' }}</td>
                             <td class="text-money">{{ formatarMoeda(saldo.valor || saldo.saldo || 0) }}</td>
@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import saldosService from '@/services/saldosRetidosService.js'
 import Pagination from '@/components/Pagination.vue'
 
@@ -118,6 +118,11 @@ const error = ref(null)
 const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalSaldos = ref(0)
+
+const saldosPaginados = computed(() => {
+    const inicio = (paginaAtual.value - 1) * itensPorPagina.value
+    return saldos.value.slice(inicio, inicio + itensPorPagina.value)
+})
 
 const totalRetido = ref(0)
 const obrasComSaldo = ref(0)
@@ -142,7 +147,7 @@ async function loadSaldos() {
         })
         const data = response.data || response || []
         saldos.value = data
-        totalSaldos.value = response.total || response.data?.length || 0
+        totalSaldos.value = saldos.value.length
         const sum = data.reduce((s, it) => s + (Number(it.valor ?? it.saldo ?? 0) || 0), 0)
         totalRetido.value = sum
         obrasComSaldo.value = data.length
@@ -155,7 +160,5 @@ async function loadSaldos() {
     }
 }
 
-watch([paginaAtual, itensPorPagina], () => loadSaldos())
-
-onMounted(loadSaldos)
+onMounted(loadSaldos) // Saldos carregados uma única vez; a paginação é reativa no cliente.
 </script>

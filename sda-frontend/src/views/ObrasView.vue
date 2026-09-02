@@ -88,7 +88,7 @@
               </td>
             </tr>
             <template v-else>
-              <tr v-for="obra in obrasFiltradas" :key="obterIdObra(obra)">
+              <tr v-for="obra in obrasPaginadas" :key="obterIdObra(obra)">
                 <td>
                   <div class="work-identification">
                     <div class="work-icon"><i class="fa-solid fa-book"></i></div>
@@ -326,7 +326,20 @@ const obterIdObra = (obra) => obra?.id ?? obra?.id_obras
 const obterIdAutor = (autor) => autor?.id ?? autor?.id_autores
 const obterIdCategoria = (categoria) => categoria?.id ?? categoria?.id_categorias
 
-const obraEstaAtiva = (obra) => normalizarBooleano(obra?.ativo, true)
+const obraEstaAtiva = (obra) => {
+  // O backend usa o campo `status` (publicado = ativo, demais = inativo).
+  // Em modelos/versões antigas também pode existir um campo `ativo` explícito.
+  const ativoExplícito = obra?.ativo
+  if (ativoExplícito !== undefined && ativoExplícito !== null && ativoExplícito !== '') {
+    return normalizarBooleano(ativoExplícito, true)
+  }
+
+  if (obra?.status !== undefined && obra?.status !== null && obra?.status !== '') {
+    return String(obra.status).trim().toLowerCase() === 'publicado'
+  }
+
+  return true
+}
 const autorEstaAtivo = (autor) => normalizarBooleano(autor?.ativo, true)
 
 const normalizarLista = (resposta, chave) => {
@@ -375,6 +388,11 @@ const obrasFiltradas = computed(() => {
       String(nomeCategoria ?? '').toLocaleLowerCase('pt-BR').includes(termo)
     return correspondeStatus && correspondeAutor && correspondeBusca
   })
+})
+
+const obrasPaginadas = computed(() => {
+  const inicio = (paginaAtual.value - 1) * itensPorPagina.value
+  return obrasFiltradas.value.slice(inicio, inicio + itensPorPagina.value)
 })
 
 const obterNomeAutor = (obra) => {
@@ -513,11 +531,10 @@ const carregarObras = async () => {
       page: paginaAtual.value,
       per_page: itensPorPagina.value,
       search: busca.value,
-      status: filtroStatus.value,
-      autor: autorSelecionadoId.value
+      autor: autorSelecionadoId.value,
     })
     obras.value = normalizarLista(resposta, 'obras')
-    totalObras.value = resposta.total || resposta.data?.length || 0
+    totalObras.value = obrasFiltradas.value.length
   } catch (err) {
     console.error('Erro ao carregar obras:', err)
     error.value = err.response?.data?.mensagem || err.response?.data?.message || err.message || 'Erro ao carregar obras.'
@@ -634,7 +651,7 @@ const limparFiltroAutor = () => {
 watch(() => route.query.autor, (novoAutor) => autorSelecionadoId.value = novoAutor ? String(novoAutor) : '')
 watch(() => route.query.autorNome, (novoNome) => autorSelecionadoNome.value = novoNome ? String(novoNome) : '')
 watch([busca, filtroStatus, autorSelecionadoId], () => { paginaAtual.value = 1; carregarObras() })
-watch([paginaAtual, itensPorPagina], () => carregarObras())
+watch(obrasFiltradas, (lista) => { totalObras.value = lista.length })
 
 const mascaraIsbn = (event) => {
   const numeros = String(event.target.value ?? '').replace(/\D/g, '').slice(0, 13)
@@ -911,7 +928,16 @@ onMounted(() => carregarObras())
   border-radius: 12px;
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18), 0 8px 20px rgba(15, 23, 42, 0.1);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   animation: modal-slide-up 0.25s ease-out;
+}
+.modal-box > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 .modal-lg { max-width: 680px; }
 @keyframes modal-slide-up {
@@ -925,6 +951,7 @@ onMounted(() => carregarObras())
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
+  flex-shrink: 0;
 }
 .modal-header h2 {
   margin: 0;
@@ -956,9 +983,11 @@ onMounted(() => carregarObras())
 .close-btn:hover:not(:disabled) { background: #f1f5f9; color: #334155; }
 .close-btn:disabled { cursor: not-allowed; opacity: 0.5; }
 .modal-body {
-  max-height: calc(100vh - 210px);
-  padding: 24px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
+  padding: 24px;
 }
 .form-section-title {
   margin-bottom: 16px;
@@ -1040,6 +1069,7 @@ onMounted(() => carregarObras())
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+  flex-shrink: 0;
   background-color: #f8fafc;
 }
 .confirmation-modal { max-width: 520px; }
@@ -1106,7 +1136,7 @@ onMounted(() => carregarObras())
   }
   .modal-overlay { padding: 12px; }
   .modal-box { max-height: calc(100vh - 24px); }
-  .modal-body { max-height: calc(100vh - 200px); padding: 20px; }
+  .modal-body { padding: 20px; max-height: none; min-height: 0; }
 }
 @media (max-width: 480px) {
   .modal-header, .modal-body, .modal-footer { padding-left: 16px; padding-right: 16px; }

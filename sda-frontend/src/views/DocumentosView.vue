@@ -34,7 +34,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="doc in documentos" :key="doc.id">
+                <tr v-for="doc in documentosPaginados" :key="doc.id">
                   <td>{{ doc.tipo || doc.nome || 'Documento' }}</td>
                   <td>{{ doc.data || doc.created_at || '—' }}</td>
                   <td>{{ doc.arquivo || doc.path || '—' }}</td>
@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import documentosService from '@/services/documentosService.js'
 import Pagination from '@/components/Pagination.vue'
 
@@ -63,6 +63,11 @@ const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalDocumentos = ref(0)
 
+const documentosPaginados = computed(() => {
+  const inicio = (paginaAtual.value - 1) * itensPorPagina.value
+  return documentos.value.slice(inicio, inicio + itensPorPagina.value)
+})
+
 async function loadDocumentos() {
   loading.value = true
   error.value = null
@@ -72,7 +77,7 @@ async function loadDocumentos() {
       per_page: itensPorPagina.value
     })
     documentos.value = response.data || response || []
-    totalDocumentos.value = response.total || response.data?.length || 0
+    totalDocumentos.value = documentos.value.length
   } catch (err) {
     const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar documentos'
     error.value = mensagem
@@ -82,7 +87,5 @@ async function loadDocumentos() {
   }
 }
 
-watch([paginaAtual, itensPorPagina], () => loadDocumentos())
-
-onMounted(loadDocumentos)
+onMounted(loadDocumentos) // Documentos carregados uma única vez; a paginação é reativa no cliente.
 </script>

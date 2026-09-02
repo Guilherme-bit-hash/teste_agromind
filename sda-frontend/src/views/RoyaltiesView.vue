@@ -132,7 +132,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-for="royalty in royalties" v-else :key="obterIdRoyalty(royalty)">
+            <tr v-for="royalty in royaltiesPaginados" v-else :key="obterIdRoyalty(royalty)">
               <td>
                 <div class="entity-cell">
                   <div class="entity-icon"><i class="fa-solid fa-user-pen"></i></div>
@@ -271,6 +271,11 @@ const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalRoyalties = ref(0)
 
+const royaltiesPaginados = computed(() => {
+  const inicio = (paginaAtual.value - 1) * itensPorPagina.value
+  return royalties.value.slice(inicio, inicio + itensPorPagina.value)
+})
+
 const mostrarDetalhes = ref(false)
 const mostrarMemoria = ref(false)
 const royaltySelecionado = ref(null)
@@ -336,7 +341,7 @@ async function carregarDados() {
     }
     const resposta = await api.get('/royalties', { params })
     royalties.value = normalizarLista(resposta)
-    totalRoyalties.value = resposta.total || resposta.data?.length || 0
+    totalRoyalties.value = royalties.value.length
   } catch (erro) {
     erroCarregamento.value = obterMensagemErro(erro, 'Erro ao carregar os royalties.')
     window.$toast.error(erroCarregamento.value)
@@ -451,7 +456,6 @@ function obterMensagemErro(erro, mensagemPadrao) {
 }
 
 watch([busca, filtroStatus, filtroCompetencia], () => { paginaAtual.value = 1; carregarDados() })
-watch([paginaAtual, itensPorPagina], () => carregarDados())
 
 onMounted(() => carregarDados())
 </script>

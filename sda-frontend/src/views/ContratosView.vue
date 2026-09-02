@@ -38,7 +38,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-for="c in contratos" :key="c.id_contratos">
+            <tr v-for="c in contratosPaginados" :key="c.id_contratos">
               <td style="font-family:monospace;font-size:.8rem">{{ c.numero_contrato }}</td>
               <td style="font-weight:500">{{ c.obra?.titulo ?? '—' }}</td>
               <td style="font-size:.83rem">{{ nomesAutoresDaObra(c.obra) }}</td>
@@ -171,7 +171,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import contratosService from '@/services/contratosService.js'
 import obrasService from '@/services/obrasService.js'
 import Pagination from '@/components/Pagination.vue'
@@ -225,6 +225,11 @@ const obrasFiltradas = computed(() => {
   })
 })
 
+const contratosPaginados = computed(() => {
+  const inicio = (paginaAtual.value - 1) * itensPorPagina.value
+  return contratos.value.slice(inicio, inicio + itensPorPagina.value)
+})
+
 async function carregar() {
   carregando.value = true
   try {
@@ -233,7 +238,7 @@ async function carregar() {
       per_page: itensPorPagina.value
     })
     contratos.value = response.data || response || []
-    totalContratos.value = response.total || response.data?.length || 0
+    totalContratos.value = contratos.value.length
   } catch (erro) {
     console.error('Erro ao carregar contratos:', erro)
     window.$toast.error('Erro ao carregar contratos')
@@ -426,8 +431,6 @@ function informarSeiIndisponivel() {
 function informarAditivoIndisponivel() {
   window.$toast.info('O módulo de aditivos ainda não foi implementado.', 'Em desenvolvimento')
 }
-
-watch([paginaAtual, itensPorPagina], () => carregar())
 
 onMounted(async () => {
   await carregarObras()

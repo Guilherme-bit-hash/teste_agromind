@@ -43,31 +43,24 @@
           </div>
         </div>
 
-        <form @submit.prevent="enviarArquivoMxm">
-          <div class="upload-zone" :class="{ dragging: arrastandoMxm, disabled: enviando }"
-            @click="selecionarArquivoMxm"
-            @dragenter.prevent="arrastandoMxm = true"
-            @dragleave.prevent="arrastandoMxm = false"
-            @dragover.prevent
-            @drop.prevent="receberArquivoMxm">
-            <i :class="enviando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-excel'"></i>
-            <span>{{ enviando ? 'Enviando...' : 'Clique ou arraste o arquivo MXM' }}</span>
-            <small>Formato: XLSX</small>
-          </div>
+        <div class="upload-zone" :class="{ dragging: arrastandoMxm, disabled: enviando }"
+          @click="selecionarArquivoMxm"
+          @dragenter.prevent="arrastandoMxm = true"
+          @dragleave.prevent="arrastandoMxm = false"
+          @dragover.prevent
+          @drop.prevent="receberArquivoMxm">
+          <i :class="enviando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-excel'"></i>
+          <span>{{ enviando ? 'Enviando...' : 'Clique ou arraste o arquivo MXM' }}</span>
+          <small>Formato: XLSX</small>
+        </div>
 
-          <input ref="inputMxm" type="file" accept=".xlsx" hidden @change="arquivoMxmSelecionado" />
+        <input ref="inputMxm" type="file" accept=".xlsx" hidden @change="arquivoMxmSelecionado" />
 
-          <div v-if="arquivoMxm" class="selected-file">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>{{ arquivoMxm.name }}</span>
-            <button type="button" class="remove-file" @click="limparArquivoMxm">×</button>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-full" :disabled="enviando || !arquivoMxm">
-            <i :class="enviando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-upload'"></i>
-            {{ enviando ? 'Enviando...' : 'Enviar' }}
-          </button>
-        </form>
+        <div v-if="arquivoMxm" class="selected-file">
+          <i class="fa-solid fa-file-excel"></i>
+          <span>{{ arquivoMxm.name }}</span>
+          <button type="button" class="remove-file" @click="limparArquivoMxm">×</button>
+        </div>
       </div>
 
       <!-- Sinke -->
@@ -84,31 +77,24 @@
           </div>
         </div>
 
-        <form @submit.prevent="enviarArquivoSinke">
-          <div class="upload-zone" :class="{ dragging: arrastandoSinke, disabled: enviando }"
-            @click="selecionarArquivoSinke"
-            @dragenter.prevent="arrastandoSinke = true"
-            @dragleave.prevent="arrastandoSinke = false"
-            @dragover.prevent
-            @drop.prevent="receberArquivoSinke">
-            <i :class="enviando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-csv'"></i>
-            <span>{{ enviando ? 'Enviando...' : 'Clique ou arraste o arquivo Sinke' }}</span>
-            <small>Formato: CSV</small>
-          </div>
+        <div class="upload-zone" :class="{ dragging: arrastandoSinke, disabled: enviando }"
+          @click="selecionarArquivoSinke"
+          @dragenter.prevent="arrastandoSinke = true"
+          @dragleave.prevent="arrastandoSinke = false"
+          @dragover.prevent
+          @drop.prevent="receberArquivoSinke">
+          <i :class="enviando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-csv'"></i>
+          <span>{{ enviando ? 'Enviando...' : 'Clique ou arraste o arquivo Sinke' }}</span>
+          <small>Formato: CSV</small>
+        </div>
 
-          <input ref="inputSinke" type="file" accept=".csv" hidden @change="arquivoSinkeSelecionado" />
+        <input ref="inputSinke" type="file" accept=".csv" hidden @change="arquivoSinkeSelecionado" />
 
-          <div v-if="arquivoSinke" class="selected-file">
-            <i class="fa-solid fa-file-csv"></i>
-            <span>{{ arquivoSinke.name }}</span>
-            <button type="button" class="remove-file" @click="limparArquivoSinke">×</button>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-full" :disabled="enviando || !arquivoSinke">
-            <i :class="enviando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-upload'"></i>
-            {{ enviando ? 'Enviando...' : 'Enviar' }}
-          </button>
-        </form>
+        <div v-if="arquivoSinke" class="selected-file">
+          <i class="fa-solid fa-file-csv"></i>
+          <span>{{ arquivoSinke.name }}</span>
+          <button type="button" class="remove-file" @click="limparArquivoSinke">×</button>
+        </div>
       </div>
     </div>
 
@@ -333,25 +319,37 @@ const selecionarArquivoSinke = () => {
 
 const arquivoMxmSelecionado = (e) => {
   const file = e.target.files[0]
-  if (file) arquivoMxm.value = file
+  if (file) {
+    arquivoMxm.value = file
+    enviarArquivoMxm()
+  }
   e.target.value = ''
 }
 
 const arquivoSinkeSelecionado = (e) => {
   const file = e.target.files[0]
-  if (file) arquivoSinke.value = file
+  if (file) {
+    arquivoSinke.value = file
+    enviarArquivoSinke()
+  }
   e.target.value = ''
 }
 
 const receberArquivoMxm = (e) => {
   const file = e.dataTransfer.files[0]
-  if (file) arquivoMxm.value = file
+  if (file) {
+    arquivoMxm.value = file
+    enviarArquivoMxm()
+  }
   arrastandoMxm.value = false
 }
 
 const receberArquivoSinke = (e) => {
   const file = e.dataTransfer.files[0]
-  if (file) arquivoSinke.value = file
+  if (file) {
+    arquivoSinke.value = file
+    enviarArquivoSinke()
+  }
   arrastandoSinke.value = false
 }
 
