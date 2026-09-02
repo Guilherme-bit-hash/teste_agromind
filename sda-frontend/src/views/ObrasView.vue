@@ -307,6 +307,13 @@ const autorSelecionadoNome = ref(route.query.autorNome ? String(route.query.auto
 const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalObras = ref(0)
+const servidorPaginado = ref(false)
+
+const mapearStatusParaBackend = (filtro) => {
+  if (filtro === 'ativas') return 'publicado'
+  if (filtro === 'inativas') return 'inativas'
+  return ''
+}
 
 const anoMaximo = new Date().getFullYear() + 5
 
@@ -371,6 +378,9 @@ const nomeAutorSelecionado = computed(() => {
 })
 
 const obrasFiltradas = computed(() => {
+  // Com paginação server-side, o backend já aplica busca/status/autor.
+  if (servidorPaginado.value) return obras.value
+
   const termo = busca.value.trim().toLocaleLowerCase('pt-BR')
   return obras.value.filter((obra) => {
     const ativa = obraEstaAtiva(obra)
@@ -391,6 +401,8 @@ const obrasFiltradas = computed(() => {
 })
 
 const obrasPaginadas = computed(() => {
+  if (servidorPaginado.value) return obrasFiltradas.value
+
   const inicio = (paginaAtual.value - 1) * itensPorPagina.value
   return obrasFiltradas.value.slice(inicio, inicio + itensPorPagina.value)
 })
@@ -442,12 +454,14 @@ const limparMensagens = () => {
 const exibirMensagemSucesso = (mensagem) => {
   limparMensagens()
   mensagemSucesso.value = mensagem
+  window.$toast.success(mensagem)
   setTimeout(() => mensagemSucesso.value = '', 3500)
 }
 
 const exibirMensagemErro = (mensagem) => {
   limparMensagens()
   mensagemErro.value = mensagem
+  window.$toast.error(mensagem)
 }
 
 const obterMensagemErro = (err, mensagemPadrao) => {
@@ -528,13 +542,20 @@ const carregarObras = async () => {
   try {
     await carregarAuxiliares()
     const resposta = await obrasService.listar({
+      paginar: true,
+      por_pagina: itensPorPagina.value,
       page: paginaAtual.value,
-      per_page: itensPorPagina.value,
-      search: busca.value,
-      autor: autorSelecionadoId.value,
+      busca: busca.value || undefined,
+      autor_id: autorSelecionadoId.value || undefined,
+      status: mapearStatusParaBackend(filtroStatus.value) || undefined,
     })
-    obras.value = normalizarLista(resposta, 'obras')
-    totalObras.value = obrasFiltradas.value.length
+    const lista = normalizarLista(resposta, 'obras')
+
+    servidorPaginado.value = Array.isArray(resposta?.data) && resposta?.total !== undefined
+    obras.value = lista
+    totalObras.value = servidorPaginado.value
+      ? Number(resposta.total) || lista.length
+      : obrasFiltradas.value.length
   } catch (err) {
     console.error('Erro ao carregar obras:', err)
     error.value = err.response?.data?.mensagem || err.response?.data?.message || err.message || 'Erro ao carregar obras.'
@@ -634,6 +655,7 @@ const confirmarExclusao = async () => {
     mostrarConfirmacaoExclusao.value = false
     obraParaExcluir.value = null
     exibirMensagemSucesso('Obra excluída com sucesso.')
+    if (servidorPaginado.value) await carregarObras()
   } catch (err) {
     console.error('Erro ao excluir obra:', err)
     exibirMensagemErro(obterMensagemErro(err, 'Não foi possível excluir a obra.'))
@@ -651,7 +673,8 @@ const limparFiltroAutor = () => {
 watch(() => route.query.autor, (novoAutor) => autorSelecionadoId.value = novoAutor ? String(novoAutor) : '')
 watch(() => route.query.autorNome, (novoNome) => autorSelecionadoNome.value = novoNome ? String(novoNome) : '')
 watch([busca, filtroStatus, autorSelecionadoId], () => { paginaAtual.value = 1; carregarObras() })
-watch(obrasFiltradas, (lista) => { totalObras.value = lista.length })
+watch([paginaAtual, itensPorPagina], () => { if (servidorPaginado.value) carregarObras() })
+watch(obrasFiltradas, (lista) => { if (!servidorPaginado.value) totalObras.value = lista.length })
 
 const mascaraIsbn = (event) => {
   const numeros = String(event.target.value ?? '').replace(/\D/g, '').slice(0, 13)

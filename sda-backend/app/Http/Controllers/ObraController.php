@@ -67,7 +67,14 @@ class ObraController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->string('status')->toString());
+            $status = strtolower($request->string('status')->toString());
+
+            // "inativas"/"inativos" = tudo que não está publicado.
+            if (in_array($status, ['inativas', 'inativa', 'inativos', 'inativo'], true)) {
+                $query->where('status', '!=', 'publicado');
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         if ($request->filled('tipo_obra')) {

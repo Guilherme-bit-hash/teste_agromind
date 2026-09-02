@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateRoyaltyRequest;
 use App\Models\Royalty;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class RoyaltyController extends Controller
@@ -50,7 +51,79 @@ class RoyaltyController extends Controller
             );
         }
 
+        $termoBusca = trim(
+            $request->string('busca', $request->string('search'))->toString()
+        );
+
+        if ($termoBusca !== '') {
+            $query->where(function ($subquery) use ($termoBusca): void {
+                $subquery
+                    ->whereHas(
+                        'autor',
+                        fn ($autorQuery) => $autorQuery->where('nome', 'like', "%{$termoBusca}%")
+                    )
+                    ->orWhereHas(
+                        'obra',
+                        fn ($obraQuery) => $obraQuery
+                            ->where('titulo', 'like', "%{$termoBusca}%")
+                            ->orWhere('isbn', 'like', "%{$termoBusca}%")
+                    )
+                    ->orWhere('competencia', 'like', "%{$termoBusca}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = strtolower($request->string('status')->toString());
+
+            $equivalentes = match (true) {
+                in_array($status, ['pago', 'pagos'], true) => ['pago', 'quitado', 'paga', 'quitada', 'finalizado', 'finalizada'],
+                in_array($status, ['processando'], true) => ['processando', 'em_processamento', 'em processamento', 'calculando'],
+                in_array($status, ['cancelado', 'cancelados'], true) => ['cancelado', 'cancelada'],
+                default => [$status],
+            };
+
+            $query->where(function ($subquery) use ($equivalentes): void {
+                $subquery
+                    ->whereIn('status_pagamento', $equivalentes)
+                    ->orWhereIn('status', $equivalentes)
+                    ->orWhereIn('situacao', $equivalentes);
+            });
+        }
+
         $query->latest();
+
+        if ($request->boolean('paginar')) {
+            $porPagina = max(
+                1,
+                min(
+                    $request->integer('por_pagina', $request->integer('per_page', 15)),
+                    100
+                )
+            );
+
+            $resumo = [
+                'total_registros' => (clone $query)->count(),
+                'valor_bruto'     => (float) (clone $query)->sum('valor_bruto'),
+                'impostos'        => (float) (clone $query)->sum('impostos'),
+                'valor_final'     => (float) (clone $query)->sum(
+                    DB::raw('COALESCE(valor_final, valor_calculado, 0)')
+                ),
+            ];
+
+            $competencias = Royalty::query()
+                ->whereNotNull('competencia')
+                ->where('competencia', '!=', '')
+                ->distinct()
+                ->orderByDesc('competencia')
+                ->pluck('competencia');
+
+            $paginado = $query->paginate($porPagina)->toArray();
+
+            return response()->json(array_merge($paginado, [
+                'resumo'       => $resumo,
+                'competencias' => $competencias,
+            ]));
+        }
 
         return response()->json(
             $query->get()

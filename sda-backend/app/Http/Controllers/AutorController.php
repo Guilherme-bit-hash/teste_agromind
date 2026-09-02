@@ -7,6 +7,7 @@ use App\Models\Autor;
 use App\Models\User;
 use App\Http\Requests\StoreAutorRequest;
 use App\Http\Requests\UpdateAutorRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -14,11 +15,45 @@ use Illuminate\Support\Str;
 
 class AutorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $autores = Autor::withCount('obras')
-            ->orderBy('nome')
-            ->get();
+        $query = Autor::query()->withCount('obras');
+
+        if ($request->filled('busca')) {
+            $busca = trim($request->string('busca')->toString());
+
+            $query->where(function ($subquery) use ($busca): void {
+                $subquery
+                    ->where('nome', 'like', "%{$busca}%")
+                    ->orWhere('cpf_cnpj', 'like', "%{$busca}%")
+                    ->orWhere('email', 'like', "%{$busca}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = strtolower($request->string('status')->toString());
+
+            if (in_array($status, ['ativos', 'ativo'], true)) {
+                $query->where('ativo', 1);
+            } elseif (in_array($status, ['inativos', 'inativo'], true)) {
+                $query->where('ativo', 0);
+            }
+        }
+
+        $query->orderBy('nome');
+
+        if ($request->boolean('paginar')) {
+            $porPagina = max(
+                1,
+                min($request->integer('por_pagina', 15), 100)
+            );
+
+            return response()->json(
+                $query->paginate($porPagina, ['*'], 'page', $request->integer('page', 1))
+            );
+        }
+
+        $autores = $query->get();
 
         return response()->json($autores);
     }

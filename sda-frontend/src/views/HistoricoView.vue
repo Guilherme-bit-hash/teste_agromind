@@ -143,14 +143,22 @@ const filtros = reactive({
 })
 
 const anosDisponiveis = computed(() => {
+  if (servidorPaginado.value && anosDoServidor.value.length) return anosDoServidor.value
+
   return [...new Set(apuracoes.value.map((apuracao) => Number(apuracao.ano)).filter((ano) => Number.isInteger(ano) && ano > 0))].sort((a, b) => b - a)
 })
 
 const possuiFiltros = computed(() => Boolean(filtros.ano || filtros.trimestre || filtros.busca))
 
 const totalRoyalties = computed(() => {
+  if (servidorPaginado.value) return Number(resumoServidor.value?.total_royalties) || 0
+
   return apuracoes.value.reduce((total, apuracao) => total + converterNumero(apuracao.valor_royalties), 0)
 })
+
+const servidorPaginado = ref(false)
+const anosDoServidor = ref([])
+const resumoServidor = ref(null)
 
 async function carregarApuracoes() {
   carregando.value = true
@@ -158,40 +166,38 @@ async function carregarApuracoes() {
 
   try {
     const params = {
+      paginar: true,
+      por_pagina: itensPorPagina.value,
       page: paginaAtual.value,
-      per_page: itensPorPagina.value,
       ano: filtros.ano || undefined,
       trimestre: filtros.trimestre || undefined,
-      search: filtros.busca || undefined
+      busca: filtros.busca || undefined
     }
-    
-    console.log('🔵 Chamando API com params:', params)
-    const resposta = await apuracaoService.listar(params)
-    console.log('🟢 Resposta da API:', resposta)
-    
-    let dados = normalizarLista(resposta)
-    console.log('🟡 Dados normalizados:', dados)
-    
-    dados = dados.filter(item => {
 
-      const isReal = item.id_apuracoes && 
+    const resposta = await apuracaoService.listar(params)
+
+    let dados = normalizarLista(resposta)
+
+    dados = dados.filter(item => {
+      const isReal = item.id_apuracoes &&
                      item.id_apuracoes > 0 &&
                      item.created_at &&
                      !item.is_mock &&
                      !item.mocado
-      
-      if (!isReal) {
-        console.warn('⚠️ Dado ignorado (possivelmente mocado):', item)
-      }
+
       return isReal
     })
-    
+
+    servidorPaginado.value = Array.isArray(resposta?.data) && resposta?.total !== undefined
     apuracoes.value = dados
-    totalApuracoes.value = dados.length
-    console.log('✅ Apurações finais:', apuracoes.value.length)
-    
+    totalApuracoes.value = servidorPaginado.value
+      ? Number(resposta.total) || dados.length
+      : dados.length
+    anosDoServidor.value = Array.isArray(resposta?.anos_disponiveis) ? resposta.anos_disponiveis : []
+    resumoServidor.value = resposta?.resumo ?? null
+
   } catch (error) {
-    console.error('🔴 Erro ao carregar histórico:', error)
+    console.error('Erro ao carregar histórico:', error)
     apuracoes.value = []
     erro.value = obterMensagemErro(error)
     window.$toast.error(erro.value)

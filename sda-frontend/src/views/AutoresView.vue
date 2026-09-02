@@ -208,6 +208,7 @@ const editando = ref(null)
 const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalAutores = ref(0)
+const servidorPaginado = ref(false)
 
 const formVazio = () => ({
   nome: '',
@@ -227,6 +228,9 @@ const formVazio = () => ({
 const form = ref(formVazio())
 
 const autoresFiltrados = computed(() => {
+  // Com paginação server-side, o backend já aplica busca e status.
+  if (servidorPaginado.value) return autores.value
+
   const termo = busca.value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
   return autores.value.filter((autor) => {
@@ -254,6 +258,8 @@ const autoresFiltrados = computed(() => {
 })
 
 const autoresPaginados = computed(() => {
+  if (servidorPaginado.value) return autoresFiltrados.value
+
   const inicio = (paginaAtual.value - 1) * itensPorPagina.value
   return autoresFiltrados.value.slice(inicio, inicio + itensPorPagina.value)
 })
@@ -262,11 +268,27 @@ async function carregar() {
   carregando.value = true
 
   try {
-    const { data } = await api.get('/autores')
+    const { data } = await api.get('/autores', {
+      params: {
+        paginar: true,
+        por_pagina: itensPorPagina.value,
+        page: paginaAtual.value,
+        busca: busca.value || undefined,
+        status: filtro.value !== 'todos' ? filtro.value : undefined,
+      },
+    })
 
-    autores.value = Array.isArray(data) ? data : data.data ?? []
+    // Resposta paginada do Laravel: { data: [...], total, current_page, ... }
+    servidorPaginado.value = Array.isArray(data?.data) && data?.total !== undefined
+    autores.value = servidorPaginado.value
+      ? data.data
+      : Array.isArray(data)
+        ? data
+        : data.data ?? []
 
-    totalAutores.value = autoresFiltrados.value.length
+    totalAutores.value = servidorPaginado.value
+      ? Number(data.total) || autores.value.length
+      : autoresFiltrados.value.length
   } catch (erro) {
     console.error('Erro ao carregar autores:', erro)
     window.$toast.error(
@@ -389,10 +411,15 @@ function formatarConta(valor) {
 
 watch([busca, filtro], () => {
   paginaAtual.value = 1
+  carregar()
+})
+
+watch([paginaAtual, itensPorPagina], () => {
+  if (servidorPaginado.value) carregar()
 })
 
 watch(autoresFiltrados, (lista) => {
-  totalAutores.value = lista.length
+  if (!servidorPaginado.value) totalAutores.value = lista.length
 })
 
 onMounted(carregar)

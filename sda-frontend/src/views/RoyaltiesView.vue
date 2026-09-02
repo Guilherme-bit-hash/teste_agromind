@@ -272,6 +272,8 @@ const itensPorPagina = ref(10)
 const totalRoyalties = ref(0)
 
 const royaltiesPaginados = computed(() => {
+  if (servidorPaginado.value) return royalties.value
+
   const inicio = (paginaAtual.value - 1) * itensPorPagina.value
   return royalties.value.slice(inicio, inicio + itensPorPagina.value)
 })
@@ -281,6 +283,15 @@ const mostrarMemoria = ref(false)
 const royaltySelecionado = ref(null)
 
 const resumo = computed(() => {
+  if (servidorPaginado.value && resumoServidor.value) {
+    return {
+      totalRegistros: Number(resumoServidor.value.total_registros) || 0,
+      valorBruto: Number(resumoServidor.value.valor_bruto) || 0,
+      impostos: Number(resumoServidor.value.impostos) || 0,
+      valorFinal: Number(resumoServidor.value.valor_final) || 0,
+    }
+  }
+
   return royalties.value.reduce((acumulador, royalty) => {
     acumulador.totalRegistros += 1
     acumulador.valorBruto += Number(royalty.valor_bruto ?? 0)
@@ -291,9 +302,17 @@ const resumo = computed(() => {
 })
 
 const competenciasDisponiveis = computed(() => {
+  if (servidorPaginado.value && competenciasServidor.value.length) {
+    return [...competenciasServidor.value].sort((a, b) => String(b).localeCompare(String(a)))
+  }
+
   const competencias = royalties.value.map((royalty) => royalty.competencia).filter(Boolean)
   return [...new Set(competencias)].sort((a, b) => String(b).localeCompare(String(a)))
 })
+
+const servidorPaginado = ref(false)
+const resumoServidor = ref(null)
+const competenciasServidor = ref([])
 
 const filtrosAtivos = computed(() => busca.value.trim() !== '' || filtroStatus.value !== 'todos' || filtroCompetencia.value !== 'todas')
 
@@ -333,15 +352,22 @@ async function carregarDados() {
 
   try {
     const params = {
+      paginar: true,
+      por_pagina: itensPorPagina.value,
       page: paginaAtual.value,
-      per_page: itensPorPagina.value,
-      search: busca.value || undefined,
+      busca: busca.value || undefined,
       status: filtroStatus.value !== 'todos' ? filtroStatus.value : undefined,
       competencia: filtroCompetencia.value !== 'todas' ? filtroCompetencia.value : undefined
     }
     const resposta = await api.get('/royalties', { params })
     royalties.value = normalizarLista(resposta)
-    totalRoyalties.value = royalties.value.length
+
+    servidorPaginado.value = Array.isArray(resposta?.data) && resposta?.total !== undefined
+    totalRoyalties.value = servidorPaginado.value
+      ? Number(resposta.total) || royalties.value.length
+      : royalties.value.length
+    resumoServidor.value = resposta?.resumo ?? null
+    competenciasServidor.value = Array.isArray(resposta?.competencias) ? resposta.competencias : []
   } catch (erro) {
     erroCarregamento.value = obterMensagemErro(erro, 'Erro ao carregar os royalties.')
     window.$toast.error(erroCarregamento.value)
@@ -456,6 +482,7 @@ function obterMensagemErro(erro, mensagemPadrao) {
 }
 
 watch([busca, filtroStatus, filtroCompetencia], () => { paginaAtual.value = 1; carregarDados() })
+watch([paginaAtual, itensPorPagina], () => { if (servidorPaginado.value) carregarDados() })
 
 onMounted(() => carregarDados())
 </script>

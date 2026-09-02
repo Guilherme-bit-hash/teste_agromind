@@ -738,12 +738,14 @@ function limparMensagens() {
 function exibirSucesso(mensagem) {
   limparMensagens()
   mensagemSucesso.value = mensagem
+  window.$toast?.success(mensagem)
   setTimeout(() => { mensagemSucesso.value = '' }, 5000)
 }
 
 function exibirErro(mensagem) {
   limparMensagens()
   mensagemErro.value = mensagem
+  window.$toast?.error(mensagem)
 }
 
 function tratarErro(erro, mensagemPadrao) {

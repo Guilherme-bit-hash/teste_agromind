@@ -24,9 +24,9 @@ class ApuracaoController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $apuracoes = Apuracao::query()
+        $query = Apuracao::query()
             ->with([
-                'usuario:id_usuarios,nome',
+                'usuario:id,name',
             ])
             ->withCount([
                 'royalties',
@@ -66,11 +66,61 @@ class ApuracaoController extends Controller
                     'status',
                     $request->boolean('status')
                 )
-            )
-            ->orderByDesc('ano')
+            );
+
+        $termoBusca = trim(
+            $request->string('busca', $request->string('search'))->toString()
+        );
+
+        if ($termoBusca !== '') {
+            $query->where(function (Builder $subquery) use ($termoBusca): void {
+                $subquery
+                    ->where('ano', 'like', "%{$termoBusca}%")
+                    ->orWhere('trimestre', 'like', "%{$termoBusca}%")
+                    ->orWhereHas(
+                        'usuario',
+                        fn (Builder $usuarioQuery) => $usuarioQuery->where(
+                            'name',
+                            'like',
+                            "%{$termoBusca}%"
+                        )
+                    );
+            });
+        }
+
+        $query->orderByDesc('ano')
             ->orderByDesc('trimestre')
-            ->orderByDesc('id_apuracoes')
-            ->get();
+            ->orderByDesc('id_apuracoes');
+
+        if ($request->boolean('paginar')) {
+            $porPagina = max(
+                1,
+                min(
+                    $request->integer('por_pagina', $request->integer('per_page', 15)),
+                    100
+                )
+            );
+
+            $anosDisponiveis = Apuracao::query()
+                ->whereNotNull('ano')
+                ->distinct()
+                ->orderByDesc('ano')
+                ->pluck('ano');
+
+            $resumo = [
+                'total_registros'  => (clone $query)->count(),
+                'total_royalties'  => (float) (clone $query)->sum('valor_royalties'),
+            ];
+
+            $paginado = $query->paginate($porPagina)->toArray();
+
+            return response()->json(array_merge($paginado, [
+                'anos_disponiveis' => $anosDisponiveis,
+                'resumo'           => $resumo,
+            ]));
+        }
+
+        $apuracoes = $query->get();
 
         return response()->json($apuracoes);
     }
