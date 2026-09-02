@@ -133,4 +133,4 @@ Este projeto é distribuído sob a licença MIT.
 
 Para dúvidas, sugestões ou problemas, entre em contato com a equipe responsável pelo projeto ou abra uma issue no repositório.
 
-Última atualização: julho de 2026
+Última atualização: setembro de 2026
