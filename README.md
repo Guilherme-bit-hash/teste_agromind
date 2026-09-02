@@ -33,10 +33,9 @@ A solução está organizada em módulos distintos, com separação clara entre 
 
 ```text
 SDA/
-├── SDA/                    # Frontend principal
 ├── sda-backend/            # API backend
-├── sda-frontend/           # Frontend alternativo em Vue.js
-└── README.md               # Documentação principal
+├── sda-frontend/           # Frontend
+└── README.md               # Documentação
 ```
 
 ## Stack Tecnológica
