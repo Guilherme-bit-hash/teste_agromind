@@ -775,7 +775,7 @@ tfoot td {
 .modal-backdrop {
     position: fixed; inset: 0;
     background: rgba(0,0,0,.45);
-    z-index: 900;
+    z-index: 1200; /* acima da sidebar (1000) e topbar (900); abaixo dos toasts (2000) */
     display: flex; align-items: center; justify-content: center;
     padding: 1rem;
     animation: fadeIn .15s ease;
