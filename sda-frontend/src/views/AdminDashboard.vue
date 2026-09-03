@@ -9,9 +9,9 @@
       </div>
 
       <div class="page-header-actions">
-        <button class="btn btn-outline" type="button" @click="irPara('/historico')">
+        <button class="btn btn-outline" type="button" @click="irPara('/logs-sistema')">
           <i class="fa-solid fa-clock-rotate-left"></i>
-          Ver Histórico
+          Ver Atividades
         </button>
 
         <button class="btn btn-primary" type="button" @click="irPara('/apuracao')">
@@ -204,7 +204,7 @@
               <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary)"></i>
               Últimas Atividades
             </h3>
-            <button class="btn btn-ghost btn-sm" style="font-size: 13px" type="button" @click="irPara('/historico')">
+            <button class="btn btn-ghost btn-sm" style="font-size: 13px" type="button" @click="irPara('/logs-sistema')">
               Ver tudo
             </button>
           </div>

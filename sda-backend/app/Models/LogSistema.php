@@ -15,6 +15,6 @@ class LogSistema extends Model
         'tabela_afetada',
         'acao',
         'ip',
-        'usuarios_id_usuarios',    
+        'users_id',
     ];
 }
