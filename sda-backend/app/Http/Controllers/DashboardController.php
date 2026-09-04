@@ -13,6 +13,7 @@ use App\Models\Venda;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
@@ -95,32 +96,27 @@ class DashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Autores mostrados no dashboard
+        | Autores mostrados no dashboard (eager loading — evita N+1)
         |--------------------------------------------------------------------------
         */
 
         $autores = Autor::query()
             ->where('ativo', true)
+            ->withCount('obras')
+            ->withSum(
+                ['saldosRetidos' => fn ($query) => $query->where('status', true)],
+                'valor'
+            )
             ->orderByDesc('created_at')
             ->limit(5)
             ->get()
             ->map(function (Autor $autor): array {
-               $quantidadeObras = $autor->obras()->count();
-
-                $saldoRetido = SaldoRetido::query()
-                    ->where(
-                        'autores_id_autores',
-                        $autor->id_autores
-                    )
-                    ->where('status', true)
-                    ->sum('valor');
-
                 return [
                     'id' => $autor->id_autores,
                     'nome' => $autor->nome,
                     'cpf_cnpj' => $autor->cpf_cnpj,
-                    'obras_count' => $quantidadeObras,
-                    'saldo_retido' => (float) $saldoRetido,
+                    'obras_count' => (int) $autor->obras_count,
+                    'saldo_retido' => (float) ($autor->saldos_retidos_sum_valor ?? 0),
                     'ativo' => (bool) $autor->ativo,
                 ];
             })
@@ -183,13 +179,25 @@ class DashboardController extends Controller
                 'nome' => "{$numeroTrimestreAnterior}º Trimestre {$inicioTrimestreAnterior->year}",
             ],
 
-            'indicadores' => [
-                'autores_ativos' => $autoresAtivos,
-                'obras_cadastradas' => $obrasCadastradas,
-                'importacoes_ciclo' => $importacoesCiclo,
-                'saldos_retidos' => (float) $saldosRetidos,
-                'pago_ultimo_ciclo' => (float) $pagoUltimoCiclo,
-            ],
+            'indicadores' => Cache::remember(
+                'dashboard_admin_indicadores',
+                now()->addSeconds(60),
+                function () use (
+                    $autoresAtivos,
+                    $obrasCadastradas,
+                    $importacoesCiclo,
+                    $saldosRetidos,
+                    $pagoUltimoCiclo
+                ): array {
+                    return [
+                        'autores_ativos' => $autoresAtivos,
+                        'obras_cadastradas' => $obrasCadastradas,
+                        'importacoes_ciclo' => $importacoesCiclo,
+                        'saldos_retidos' => (float) $saldosRetidos,
+                        'pago_ultimo_ciclo' => (float) $pagoUltimoCiclo,
+                    ];
+                }
+            ),
 
             'ultimas_atividades' => $ultimasAtividades,
             'autores' => $autores,

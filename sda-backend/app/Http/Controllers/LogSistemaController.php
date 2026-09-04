@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LogSistema;
+use Illuminate\Http\Request;
 
 use App\Http\Requests\StoreLogSistemaRequest;
 use App\Http\Requests\UpdateLogSistemaRequest;
@@ -10,24 +11,59 @@ use App\Http\Requests\UpdateLogSistemaRequest;
 class LogSistemaController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource (paginado, filtros no banco).
      */
-    public function index()
+    public function index(Request $request)
     {
-        $logs = LogSistema::query()
+        $query = LogSistema::query()
             ->leftJoin('users', 'users.id', '=', 'logs_sistema.users_id')
-            ->orderByDesc('logs_sistema.data_hora')
-            ->orderByDesc('logs_sistema.id_logs_sistema')
-            ->limit(300)
-            ->get([
+            ->select([
                 'logs_sistema.id_logs_sistema',
                 'logs_sistema.acao',
                 'logs_sistema.tabela_afetada',
                 'logs_sistema.data_hora',
                 'logs_sistema.ip',
                 'users.name as usuario_nome',
-            ])
-            ->map(function ($log): array {
+            ]);
+
+        // Filtros aplicados no banco (não no frontend)
+        if ($request->filled('acao')) {
+            $query->where(
+                'logs_sistema.acao',
+                $request->string('acao')->toString()
+            );
+        }
+
+        if ($request->filled('tabela')) {
+            $query->where(
+                'logs_sistema.tabela_afetada',
+                $request->string('tabela')->toString()
+            );
+        }
+
+        $termoBusca = trim($request->string('busca')->toString());
+
+        if ($termoBusca !== '') {
+            $query->where(function ($subquery) use ($termoBusca): void {
+                $subquery
+                    ->where('users.name', 'like', "%{$termoBusca}%")
+                    ->orWhere('logs_sistema.tabela_afetada', 'like', "%{$termoBusca}%")
+                    ->orWhere('logs_sistema.acao', 'like', "%{$termoBusca}%");
+            });
+        }
+
+        $query->orderByDesc('logs_sistema.data_hora')
+            ->orderByDesc('logs_sistema.id_logs_sistema');
+
+        $logs = $query->paginate(
+            max(1, min($request->integer('per_page', 10), 100)),
+            ['*'],
+            'page',
+            $request->integer('page', 1)
+        );
+
+        $logs->getCollection()
+            ->transform(function ($log): array {
                 return [
                     'id' => $log->id_logs_sistema,
                     'titulo' => $this->formatarTituloAtividade(

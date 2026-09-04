@@ -251,7 +251,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import api from '@/api.js'
 import Pagination from '@/components/Pagination.vue'
 
@@ -345,7 +345,13 @@ const memoriaCalculoTexto = computed(() => {
   return JSON.stringify(memoria, null, 2)
 })
 
+let controleRequisicao = null
+
 async function carregarDados() {
+  // Cancela a requisição anterior (evita race condition na busca)
+  controleRequisicao?.abort()
+  controleRequisicao = new AbortController()
+
   carregando.value = true
   erroCarregamento.value = ''
   limparMensagens()
@@ -359,7 +365,7 @@ async function carregarDados() {
       status: filtroStatus.value !== 'todos' ? filtroStatus.value : undefined,
       competencia: filtroCompetencia.value !== 'todas' ? filtroCompetencia.value : undefined
     }
-    const resposta = await api.get('/royalties', { params })
+    const resposta = await api.get('/royalties', { signal: controleRequisicao.signal, params })
     royalties.value = normalizarLista(resposta)
 
     servidorPaginado.value = Array.isArray(resposta?.data) && resposta?.total !== undefined
@@ -369,6 +375,7 @@ async function carregarDados() {
     resumoServidor.value = resposta?.resumo ?? null
     competenciasServidor.value = Array.isArray(resposta?.competencias) ? resposta.competencias : []
   } catch (erro) {
+    if (erro.code === 'ERR_CANCELED' || erro.name === 'CanceledError') return
     erroCarregamento.value = obterMensagemErro(erro, 'Erro ao carregar os royalties.')
     window.$toast.error(erroCarregamento.value)
   } finally {
@@ -481,8 +488,20 @@ function obterMensagemErro(erro, mensagemPadrao) {
   return erro.response?.data?.mensagem ?? erro.response?.data?.message ?? erro.message ?? mensagemPadrao
 }
 
-watch([busca, filtroStatus, filtroCompetencia], () => { paginaAtual.value = 1; carregarDados() })
+let debounceTimer = null
+
+watch([busca, filtroStatus, filtroCompetencia], () => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    paginaAtual.value = 1
+    carregarDados()
+  }, 400)
+})
 watch([paginaAtual, itensPorPagina], () => { if (servidorPaginado.value) carregarDados() })
+
+onBeforeUnmount(() => {
+  controleRequisicao?.abort()
+})
 
 onMounted(() => carregarDados())
 </script>

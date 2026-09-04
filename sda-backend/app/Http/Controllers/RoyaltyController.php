@@ -18,9 +18,8 @@ class RoyaltyController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Royalty::query()->with([
-            'autor',
-            'obra',
-            'apuracao',
+            'autor:id_autores,nome,cpf_cnpj',
+            'obra:id_obras,titulo,isbn',
         ]);
 
         if ($request->filled('autor_id')) {

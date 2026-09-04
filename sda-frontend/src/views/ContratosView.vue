@@ -171,7 +171,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import contratosService from '@/services/contratosService.js'
 import obrasService from '@/services/obrasService.js'
 import Pagination from '@/components/Pagination.vue'
@@ -195,6 +195,7 @@ const adiantamentoExibicao = ref('0,00')
 const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalContratos = ref(0)
+const servidorPaginado = ref(false)
 
 const form = ref({
   numero_contrato: '',
@@ -226,6 +227,8 @@ const obrasFiltradas = computed(() => {
 })
 
 const contratosPaginados = computed(() => {
+  if (servidorPaginado.value) return contratos.value
+
   const inicio = (paginaAtual.value - 1) * itensPorPagina.value
   return contratos.value.slice(inicio, inicio + itensPorPagina.value)
 })
@@ -234,11 +237,17 @@ async function carregar() {
   carregando.value = true
   try {
     const response = await contratosService.listar({
+      paginar: true,
+      por_pagina: itensPorPagina.value,
       page: paginaAtual.value,
-      per_page: itensPorPagina.value
     })
-    contratos.value = response.data || response || []
-    totalContratos.value = contratos.value.length
+    servidorPaginado.value = Array.isArray(response?.data) && response?.total !== undefined
+    contratos.value = servidorPaginado.value
+      ? response.data
+      : (response.data || response || [])
+    totalContratos.value = servidorPaginado.value
+      ? Number(response.total) || contratos.value.length
+      : contratos.value.length
   } catch (erro) {
     console.error('Erro ao carregar contratos:', erro)
     window.$toast.error('Erro ao carregar contratos')
@@ -247,6 +256,10 @@ async function carregar() {
     carregando.value = false
   }
 }
+
+watch([paginaAtual, itensPorPagina], () => {
+  if (servidorPaginado.value) carregar()
+})
 
 async function carregarObras() {
   try {

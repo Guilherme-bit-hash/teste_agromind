@@ -189,7 +189,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../api'
 import Pagination from '@/components/Pagination.vue'
@@ -264,11 +264,18 @@ const autoresPaginados = computed(() => {
   return autoresFiltrados.value.slice(inicio, inicio + itensPorPagina.value)
 })
 
+let controleRequisicao = null
+
 async function carregar() {
+  // Cancela a requisição anterior (evita race condition na busca)
+  controleRequisicao?.abort()
+  controleRequisicao = new AbortController()
+
   carregando.value = true
 
   try {
     const { data } = await api.get('/autores', {
+      signal: controleRequisicao.signal,
       params: {
         paginar: true,
         por_pagina: itensPorPagina.value,
@@ -290,6 +297,7 @@ async function carregar() {
       ? Number(data.total) || autores.value.length
       : autoresFiltrados.value.length
   } catch (erro) {
+    if (erro.code === 'ERR_CANCELED' || erro.name === 'CanceledError') return
     console.error('Erro ao carregar autores:', erro)
     window.$toast.error(
       erro.response?.data?.message ||
@@ -409,9 +417,15 @@ function formatarConta(valor) {
   return numeros.replace(/(\d+)(\d)$/, '$1-$2')
 }
 
+let debounceTimer = null
+
+// Debounce: evita uma requisição por tecla digitada na busca
 watch([busca, filtro], () => {
-  paginaAtual.value = 1
-  carregar()
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    paginaAtual.value = 1
+    carregar()
+  }, 400)
 })
 
 watch([paginaAtual, itensPorPagina], () => {
@@ -420,6 +434,10 @@ watch([paginaAtual, itensPorPagina], () => {
 
 watch(autoresFiltrados, (lista) => {
   if (!servidorPaginado.value) totalAutores.value = lista.length
+})
+
+onBeforeUnmount(() => {
+  controleRequisicao?.abort()
 })
 
 onMounted(carregar)

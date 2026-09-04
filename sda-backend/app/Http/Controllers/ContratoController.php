@@ -17,9 +17,8 @@ class ContratoController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Contrato::query()->with([
-            'obra.categoria',
-            'obra.autores',
-            'documento',
+            'obra:id_obras,titulo',
+            'obra.autores:id_autores,nome',
         ]);
 
         if ($request->filled('obra_id')) {
@@ -44,6 +43,20 @@ class ContratoController extends Controller
         }
 
         $query->orderByDesc('data_inicio');
+
+        if ($request->boolean('paginar')) {
+            $porPagina = max(
+                1,
+                min(
+                    $request->integer('por_pagina', $request->integer('per_page', 15)),
+                    100
+                )
+            );
+
+            return response()->json(
+                $query->paginate($porPagina, ['*'], 'page', $request->integer('page', 1))
+            );
+        }
 
         return response()->json($query->get());
     }

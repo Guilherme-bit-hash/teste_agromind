@@ -740,9 +740,10 @@ class ApuracaoController extends Controller
     public function gerarDocumentos(string $id): JsonResponse
     {
         $apuracao = Apuracao::query()
+            ->withCount('royalties')
             ->with([
-                'royalties.autor',
-                'royalties.obra',
+                'royalties.autor:id_autores,nome',
+                'royalties.obra:id_obras,titulo',
             ])
             ->find($id);
 
@@ -752,7 +753,7 @@ class ApuracaoController extends Controller
             ], 404);
         }
 
-        if (!$apuracao->royalties()->exists()) {
+        if (($apuracao->royalties_count ?? 0) === 0) {
             return response()->json([
                 'mensagem' =>
                 'Não existem royalties calculados para esta apuração.',
@@ -760,7 +761,7 @@ class ApuracaoController extends Controller
         }
 
         try {
-            $quantidadeDocumentos = $apuracao->royalties()->count();
+            $quantidadeDocumentos = $apuracao->royalties_count;
 
             $apuracao->update([
                 'etapa' => 'financeiro',
@@ -768,13 +769,13 @@ class ApuracaoController extends Controller
                 'situacao' => 'em_andamento',
             ]);
 
+            // Reaproveita os relacionamentos já carregados (evita nova query do fresh)
+            $apuracao->refresh();
+
             return response()->json([
                 'mensagem' =>
                 'Documentos da apuração preparados com sucesso.',
-                'apuracao' => $apuracao->fresh([
-                    'royalties.autor',
-                    'royalties.obra',
-                ]),
+                'apuracao' => $apuracao,
                 'total_documentos' => $quantidadeDocumentos,
             ]);
         } catch (Throwable $erro) {

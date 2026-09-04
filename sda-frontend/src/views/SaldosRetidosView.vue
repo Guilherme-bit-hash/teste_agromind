@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import saldosService from '@/services/saldosRetidosService.js'
 import Pagination from '@/components/Pagination.vue'
 
@@ -118,8 +118,11 @@ const error = ref(null)
 const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
 const totalSaldos = ref(0)
+const servidorPaginado = ref(false)
 
 const saldosPaginados = computed(() => {
+    if (servidorPaginado.value) return saldos.value
+
     const inicio = (paginaAtual.value - 1) * itensPorPagina.value
     return saldos.value.slice(inicio, inicio + itensPorPagina.value)
 })
@@ -142,15 +145,27 @@ async function loadSaldos() {
     error.value = null
     try {
         const response = await saldosService.listar({
+            paginar: true,
+            por_pagina: itensPorPagina.value,
             page: paginaAtual.value,
-            per_page: itensPorPagina.value
         })
-        const data = response.data || response || []
-        saldos.value = data
-        totalSaldos.value = saldos.value.length
-        const sum = data.reduce((s, it) => s + (Number(it.valor ?? it.saldo ?? 0) || 0), 0)
-        totalRetido.value = sum
-        obrasComSaldo.value = data.length
+        const dados = response?.data ?? response ?? []
+        servidorPaginado.value = Array.isArray(response?.data) && response?.total !== undefined
+
+        saldos.value = dados
+        totalSaldos.value = servidorPaginado.value
+            ? Number(response.total) || saldos.value.length
+            : saldos.value.length
+
+        if (servidorPaginado.value && response.resumo) {
+            // Resumo agregado no banco (todas as páginas)
+            totalRetido.value = Number(response.resumo.total_retido) || 0
+            obrasComSaldo.value = Number(response.resumo.obras_com_saldo) || 0
+        } else {
+            const sum = saldos.value.reduce((s, it) => s + (Number(it.valor ?? it.saldo ?? 0) || 0), 0)
+            totalRetido.value = sum
+            obrasComSaldo.value = saldos.value.length
+        }
     } catch (err) {
         const mensagem = err.response?.data?.mensagem || err.message || 'Erro ao carregar saldos retidos'
         error.value = mensagem

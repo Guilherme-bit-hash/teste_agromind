@@ -268,7 +268,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import obrasService from '@/services/obrasService.js'
 import autoresService from '@/services/autoresService.js'
@@ -535,7 +535,13 @@ const carregarAuxiliares = async () => {
   }
 }
 
+let controleRequisicao = null
+
 const carregarObras = async () => {
+  // Cancela a requisição anterior (evita race condition na busca)
+  controleRequisicao?.abort()
+  controleRequisicao = new AbortController()
+
   loading.value = true
   error.value = null
   limparMensagens()
@@ -548,7 +554,7 @@ const carregarObras = async () => {
       busca: busca.value || undefined,
       autor_id: autorSelecionadoId.value || undefined,
       status: mapearStatusParaBackend(filtroStatus.value) || undefined,
-    })
+    }, { signal: controleRequisicao.signal })
     const lista = normalizarLista(resposta, 'obras')
 
     servidorPaginado.value = Array.isArray(resposta?.data) && resposta?.total !== undefined
@@ -557,6 +563,7 @@ const carregarObras = async () => {
       ? Number(resposta.total) || lista.length
       : obrasFiltradas.value.length
   } catch (err) {
+    if (err.code === 'ERR_CANCELED' || err.name === 'CanceledError') return
     console.error('Erro ao carregar obras:', err)
     error.value = err.response?.data?.mensagem || err.response?.data?.message || err.message || 'Erro ao carregar obras.'
     window.$toast.error(error.value)
@@ -672,7 +679,15 @@ const limparFiltroAutor = () => {
 
 watch(() => route.query.autor, (novoAutor) => autorSelecionadoId.value = novoAutor ? String(novoAutor) : '')
 watch(() => route.query.autorNome, (novoNome) => autorSelecionadoNome.value = novoNome ? String(novoNome) : '')
-watch([busca, filtroStatus, autorSelecionadoId], () => { paginaAtual.value = 1; carregarObras() })
+let debounceTimer = null
+
+watch([busca, filtroStatus, autorSelecionadoId], () => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    paginaAtual.value = 1
+    carregarObras()
+  }, 400)
+})
 watch([paginaAtual, itensPorPagina], () => { if (servidorPaginado.value) carregarObras() })
 watch(obrasFiltradas, (lista) => { if (!servidorPaginado.value) totalObras.value = lista.length })
 
@@ -702,6 +717,10 @@ const formatarPrecoParaInput = (valor) => {
   if (valor === null || valor === undefined || valor === '') return ''
   return Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
+
+onBeforeUnmount(() => {
+  controleRequisicao?.abort()
+})
 
 onMounted(() => carregarObras())
 </script>

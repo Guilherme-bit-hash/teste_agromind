@@ -6,6 +6,7 @@ use App\Models\LogSistema;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class LogSistemaObserver
 {
@@ -48,6 +49,9 @@ class LogSistemaObserver
                 'ip' => request()?->ip() ?? '0.0.0.0',
                 'users_id' => $usuarioId,
             ]);
+
+            // Qualquer alteração de dados invalida os indicadores em cache
+            Cache::forget('dashboard_admin_indicadores');
         } catch (\Throwable $e) {
             // O log não deve interromper a operação principal.
             report($e);

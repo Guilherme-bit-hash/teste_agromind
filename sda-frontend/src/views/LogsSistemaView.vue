@@ -75,7 +75,7 @@
         <span>Buscando o histórico de atividades.</span>
       </div>
 
-      <div v-else-if="logsFiltrados.length === 0" class="state-container">
+      <div v-else-if="logs.length === 0" class="state-container">
         <i class="fa-solid fa-clock-rotate-left state-icon"></i>
         <strong>{{ possuiFiltros ? 'Nenhum log encontrado' : 'Nenhuma atividade registrada' }}</strong>
         <span>{{ possuiFiltros ? 'Altere ou remova os filtros utilizados.' : 'As atividades do sistema aparecerão aqui.' }}</span>
@@ -84,68 +84,74 @@
         </button>
       </div>
 
-      <div v-else class="table-wrapper">
-        <table class="logs-table">
-          <thead>
-            <tr>
-              <th>Atividade</th>
-              <th>Ação</th>
-              <th>Usuário</th>
-              <th class="col-num">Data/Hora</th>
-              <th class="col-num">IP</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="log in logsPaginados" :key="log.id">
-              <td>
-                <div class="log-cell">
-                  <span class="log-icon" :class="corAtividade(log)">
-                    <i :class="iconeAtividade(log)"></i>
-                  </span>
-                  <div class="log-texts">
-                    <span class="log-titulo">{{ log.titulo }}</span>
-                    <span class="log-entidade">{{ rotuloTabela(log.tabela) }}</span>
+      <template v-else>
+        <div class="table-wrapper">
+          <table class="logs-table">
+            <thead>
+              <tr>
+                <th>Atividade</th>
+                <th>Ação</th>
+                <th>Usuário</th>
+                <th class="col-num">Data/Hora</th>
+                <th class="col-num">IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="log in logs" :key="log.id">
+                <td>
+                  <div class="log-cell">
+                    <span class="log-icon" :class="corAtividade(log)">
+                      <i :class="iconeAtividade(log)"></i>
+                    </span>
+                    <div class="log-texts">
+                      <span class="log-titulo">{{ log.titulo }}</span>
+                      <span class="log-entidade">{{ rotuloTabela(log.tabela) }}</span>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td>
-                <span class="acao-badge" :class="classeAcao(log.acao)">
-                  <i :class="iconeAcao(log.acao)"></i>
-                  {{ rotuloAcao(log.acao) }}
-                </span>
-              </td>
-              <td>
-                <div class="usuario-cell">
-                  <span class="user-avatar sm">{{ iniciais(log.usuario) }}</span>
-                  {{ log.usuario }}
-                </div>
-              </td>
-              <td class="col-num log-data">{{ formatarDataHora(log.data_hora) }}</td>
-              <td class="col-num log-ip">{{ log.ip }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                </td>
+                <td>
+                  <span class="acao-badge" :class="classeAcao(log.acao)">
+                    <i :class="iconeAcao(log.acao)"></i>
+                    {{ rotuloAcao(log.acao) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="usuario-cell">
+                    <span class="user-avatar sm">{{ iniciais(log.usuario) }}</span>
+                    {{ log.usuario }}
+                  </div>
+                </td>
+                <td class="col-num log-data">{{ formatarDataHora(log.data_hora) }}</td>
+                <td class="col-num log-ip">{{ log.ip }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <Pagination
-        :total="logsFiltrados.length"
-        v-model:currentPage="paginaAtual"
-        v-model:perPage="itensPorPagina"
-      />
+        <Pagination
+          :total="totalLogs"
+          v-model:currentPage="paginaAtual"
+          v-model:perPage="itensPorPagina"
+        />
+      </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Pagination from '@/components/Pagination.vue'
 import logsSistemaService from '../services/logsSistemaService'
 
 const carregando = ref(true)
 const erro = ref('')
 const logs = ref([])
+const totalLogs = ref(0)
 const paginaAtual = ref(1)
 const itensPorPagina = ref(10)
+
+let debounceTimer = null
+let controleRequisicao = null
 
 const filtros = reactive({
   acao: '',
@@ -157,9 +163,7 @@ const possuiFiltros = computed(
   () => filtros.acao || filtros.tabela || filtros.busca,
 )
 
-const tabelasDisponiveis = computed(() =>
-  [...new Set(logs.value.map((log) => log.tabela).filter(Boolean))].sort(),
-)
+const tabelasDisponiveis = ref([])
 
 const rotulosTabelas = {
   autores: 'Autores',
@@ -292,13 +296,31 @@ const limparFiltros = () => {
 }
 
 const carregar = async () => {
+  // Cancela a requisição anterior se ainda estiver em andamento
+  controleRequisicao?.abort()
+
+  controleRequisicao = new AbortController()
   carregando.value = true
   erro.value = ''
-  paginaAtual.value = 1
 
   try {
-    logs.value = (await logsSistemaService.listar()) ?? []
+    const resposta = await logsSistemaService.listar({
+      page: paginaAtual.value,
+      per_page: itensPorPagina.value,
+      ...(filtros.acao ? { acao: filtros.acao } : {}),
+      ...(filtros.tabela ? { tabela: filtros.tabela } : {}),
+      ...(filtros.busca ? { busca: filtros.busca } : {}),
+    }, { signal: controleRequisicao.signal })
+
+    logs.value = resposta.data ?? []
+    totalLogs.value = resposta.total ?? 0
+
+    // Popular o filtro de entidades com as tabelas presentes nos logs
+    tabelasDisponiveis.value = [
+      ...new Set(logs.value.map((log) => log.tabela).filter(Boolean)),
+    ].sort()
   } catch (e) {
+    if (e.code === 'ERR_CANCELED' || e.name === 'CanceledError') return
     console.error('Erro ao carregar logs:', e)
     erro.value = e.response?.data?.message || 'Erro ao buscar os logs do sistema.'
   } finally {
@@ -306,7 +328,29 @@ const carregar = async () => {
   }
 }
 
-onMounted(carregar)
+// Debounce: aguarda o usuário parar de digitar antes de filtrar no servidor
+watch(
+  () => [filtros.acao, filtros.tabela, filtros.busca],
+  () => {
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      paginaAtual.value = 1
+      carregar()
+    }, 400)
+  },
+)
+
+// Mudança de página/per_page recarrega direto do servidor
+watch([paginaAtual, itensPorPagina], () => {
+  carregar()
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(debounceTimer)
+  controleRequisicao?.abort()
+})
+
+onMounted(() => carregar())
 </script>
 
 <style scoped>

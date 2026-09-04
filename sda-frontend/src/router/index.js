@@ -5,42 +5,44 @@ import {
 
 import { useAuthStore } from '../stores/auth'
 
-// Views
+// Login carregado imediatamente (primeira tela)
 import LoginView from '../views/LoginView.vue'
-import AdminDashboard from '../views/AdminDashboard.vue'
-import AnalistaDashboard from '../views/AnalistaDashboard.vue'
-import AutorDashboard from '../views/AutorDashboard.vue'
+
+// Demais telas: lazy loading — cada view é baixada só quando acessada
+const AdminDashboard = () => import('../views/AdminDashboard.vue')
+const AnalistaDashboard = () => import('../views/AnalistaDashboard.vue')
+const AutorDashboard = () => import('../views/AutorDashboard.vue')
 
 // Cadastros
-import AutoresView from '../views/AutoresView.vue'
-import ObrasView from '../views/ObrasView.vue'
-import ContratosView from '../views/ContratosView.vue'
-import VendasView from '../views/VendasView.vue'
-import CanalVendaView from '../views/CanalVendaView.vue'
-import RoyaltiesView from '../views/RoyaltiesView.vue'
-import PagamentosView from '../views/PagamentosView.vue'
-import NotificacoesView from '../views/NotificacoesView.vue'
-import LogsSistemaView from '../views/LogsSistemaView.vue'
-import ClausulasView from '../views/ClausulasView.vue'
-import UsuariosView from '../views/UsuariosView.vue'
-import CategoriasView from '../views/CategoriasView.vue'
+const AutoresView = () => import('../views/AutoresView.vue')
+const ObrasView = () => import('../views/ObrasView.vue')
+const ContratosView = () => import('../views/ContratosView.vue')
+const VendasView = () => import('../views/VendasView.vue')
+const CanalVendaView = () => import('../views/CanalVendaView.vue')
+const RoyaltiesView = () => import('../views/RoyaltiesView.vue')
+const PagamentosView = () => import('../views/PagamentosView.vue')
+const NotificacoesView = () => import('../views/NotificacoesView.vue')
+const LogsSistemaView = () => import('../views/LogsSistemaView.vue')
+const ClausulasView = () => import('../views/ClausulasView.vue')
+const UsuariosView = () => import('../views/UsuariosView.vue')
+const CategoriasView = () => import('../views/CategoriasView.vue')
 
 // Processos
-import ImportarVendasView from '../views/ImportarVendasView.vue'
-import ApuracaoView from '../views/ApuracaoView.vue'
-import DocumentosView from '../views/DocumentosView.vue'
+const ImportarVendasView = () => import('../views/ImportarVendasView.vue')
+const ApuracaoView = () => import('../views/ApuracaoView.vue')
+const DocumentosView = () => import('../views/DocumentosView.vue')
 
 // Financeiro
-import SaldosRetidosView from '../views/SaldosRetidosView.vue'
-import HistoricoView from '../views/HistoricoView.vue'
+const SaldosRetidosView = () => import('../views/SaldosRetidosView.vue')
+const HistoricoView = () => import('../views/HistoricoView.vue')
 
 // Área do autor
-import MinhasObrasView from '../views/MinhasObrasView.vue'
-import MeusExtratosView from '../views/MeusExtratosView.vue'
-import MeusContratosView from '../views/MeusContratosView.vue'
+const MinhasObrasView = () => import('../views/MinhasObrasView.vue')
+const MeusExtratosView = () => import('../views/MeusExtratosView.vue')
+const MeusContratosView = () => import('../views/MeusContratosView.vue')
 
 // Conta
-import TrocarsenhaView from '@/views/TrocarsenhaView.vue'
+const TrocarsenhaView = () => import('@/views/TrocarsenhaView.vue')
 
 const dashboards = {
   admin: '/admin',
