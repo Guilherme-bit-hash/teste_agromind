@@ -6,6 +6,7 @@ use App\Models\LogSistema;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
 class LogSistemaObserver
@@ -34,12 +35,31 @@ class LogSistemaObserver
         try {
             // Ao excluir um usuário, o próprio registro não pode
             // apontar para o usuário que está sendo removido (FK).
-            $usuarioId = auth()->id();
+            $usuarioId = Auth::id();
 
             if ($model instanceof User && $acao === 'delete') {
                 $usuarioId = $usuarioId === $model->id
                     ? null
                     : $usuarioId;
+            }
+
+            // Proteção contra id órfão: se auth()->id() devolver um id
+            // que não existe mais em users, grava null para não quebrar
+            // a FK (Integrity constraint 1452).
+            if ($usuarioId !== null && !is_numeric($usuarioId)) {
+                $usuarioId = null;
+            }
+
+            if ($usuarioId !== null) {
+                $usuarioId = (int) $usuarioId;
+
+                $existeUsuario = User::query()
+                    ->whereKey($usuarioId)
+                    ->exists();
+
+                if (!$existeUsuario) {
+                    $usuarioId = null;
+                }
             }
 
             LogSistema::create([
