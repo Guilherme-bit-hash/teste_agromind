@@ -8,6 +8,7 @@ use App\Models\Apuracao;
 use App\Models\Importacao;
 use App\Models\Royalty;
 use App\Models\Venda;
+use App\Services\RetencaoRoyaltyService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -612,6 +613,13 @@ class ApuracaoController extends Controller
 
                 $royaltiesCalculados =
                     $this->calcularRoyaltiesDasVendas($vendas);
+
+                $retencaoService = new RetencaoRoyaltyService();
+                $royaltiesCalculados = $retencaoService->aplicarRegraDe50(
+                    $royaltiesCalculados,
+                    $ano,
+                    $trimestre
+                );
 
                 $apuracao->royalties()->delete();
 

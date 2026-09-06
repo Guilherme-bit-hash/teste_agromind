@@ -16,7 +16,7 @@ use App\Http\Controllers\NotificacaoController;
 use App\Http\Controllers\ObraController;
 use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\RoyaltyController;
-use App\Http\Controllers\SaldoRetidoController;
+use App\Http\Controllers\RetencaoController;
 use App\Http\Controllers\VendaController;
 use App\Http\Controllers\UsuarioController;
 
@@ -60,6 +60,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/contratos/{contrato}/pdf', [ContratoController::class, 'pdf']);
 
+    Route::prefix('retencoes')->group(function () {
+        Route::get('/', [RetencaoController::class, 'listarRetencoes']);
+        Route::get('/resumo', [RetencaoController::class, 'resumoRetencoes']);
+        Route::get('/autor/{autor_id}', [RetencaoController::class, 'saldosPorAutor']);
+        Route::get('/{saldo_id}', [RetencaoController::class, 'obterDetalhes']);
+        Route::post('/liberar-obrigatorio', [RetencaoController::class, 'liberarObrigatorio']);
+    });
+
     Route::apiResource('autores', AutorController::class);
     Route::apiResource('categorias', CategoriaController::class);
     Route::apiResource('obras', ObraController::class);
@@ -67,7 +75,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('vendas', VendaController::class);
     Route::apiResource('royalties', RoyaltyController::class);
     Route::apiResource('pagamentos', PagamentoController::class);
-    Route::apiResource('saldos-retidos', SaldoRetidoController::class);
     Route::apiResource('apuracoes', ApuracaoController::class);
     Route::apiResource('documentos', DocumentoController::class);
     Route::apiResource('notificacoes', NotificacaoController::class);

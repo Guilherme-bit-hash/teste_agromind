@@ -100,13 +100,21 @@ class RoyaltyController extends Controller
                 )
             );
 
+            $queryClone = clone $query;
+            $royalties = $queryClone->get();
+
             $resumo = [
-                'total_registros' => (clone $query)->count(),
-                'valor_bruto'     => (float) (clone $query)->sum('valor_bruto'),
-                'impostos'        => (float) (clone $query)->sum('impostos'),
-                'valor_final'     => (float) (clone $query)->sum(
+                'total_registros' => $royalties->count(),
+                'valor_bruto'     => (float) $royalties->sum('valor_bruto'),
+                'impostos'        => (float) $royalties->sum('impostos'),
+                'valor_final'     => (float) $royalties->sum(
                     DB::raw('COALESCE(valor_final, valor_calculado, 0)')
                 ),
+                'valor_retido'    => (float) $royalties->sum('valor_retido'),
+                'valor_liquido'   => (float) $royalties->sum(
+                    DB::raw('COALESCE(valor_final, valor_calculado, 0) - COALESCE(valor_retido, 0)')
+                ),
+                'royalties_retidos' => $royalties->where('status_retencao', 'retido')->count(),
             ];
 
             $competencias = Royalty::query()

@@ -22,7 +22,11 @@ class Royalty extends Model
         'impostos',
         'valor_calculado',
         'valor_final',
+        'valor_retido',
         'status_pagamento',
+        'status_retencao',
+        'data_liberacao_obrigatoria',
+        'motivo_retencao',
         'autores_id_autores',
         'obras_id_obras',
         'quantidade_vendida',
@@ -37,9 +41,11 @@ class Royalty extends Model
         'impostos' => 'decimal:2',
         'valor_calculado' => 'decimal:2',
         'valor_final' => 'decimal:2',
+        'valor_retido' => 'decimal:2',
         'valor_liquido_vendas' => 'decimal:2',
         'quantidade_vendida' => 'integer',
         'status_pagamento' => 'boolean',
+        'data_liberacao_obrigatoria' => 'datetime',
         'memoria_calculo' => 'array',
     ];
 
@@ -201,5 +207,20 @@ class Royalty extends Model
             ',',
             '.'
         );
+    }
+
+    public function estaRetido(): bool
+    {
+        return $this->status_retencao === 'retido';
+    }
+
+    public function foiLiberado(): bool
+    {
+        return $this->status_retencao === 'liberado';
+    }
+
+    public function obterValorLiquido(): float
+    {
+        return (float) $this->valor_final - (float) $this->valor_retido;
     }
 }
