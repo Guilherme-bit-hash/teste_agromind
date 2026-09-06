@@ -1,9 +1,9 @@
 import api from '../api'
 
 export default {
-  listar(params) { return api.get('/saldos-retidos', { params }).then(r => r.data) },
-  buscar(id) { return api.get(`/saldos-retidos/${id}`).then(r => r.data) },
-  criar(payload) { return api.post('/saldos-retidos', payload).then(r => r.data) },
-  atualizar(id, payload) { return api.put(`/saldos-retidos/${id}`, payload).then(r => r.data) },
-  excluir(id) { return api.delete(`/saldos-retidos/${id}`).then(r => r.data) },
+  listar(params) { return api.get('/retencoes', { params }).then(r => r.data) },
+  buscar(id) { return api.get(`/retencoes/${id}`).then(r => r.data) },
+  saldosPorAutor(autorId) { return api.get(`/retencoes/autor/${autorId}`).then(r => r.data) },
+  obterResumo(params) { return api.get('/retencoes/resumo', { params }).then(r => r.data) },
+  liberarObrigatorio() { return api.post('/retencoes/liberar-obrigatorio').then(r => r.data) },
 }

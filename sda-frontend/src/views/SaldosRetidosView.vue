@@ -70,10 +70,10 @@
                             <td colspan="4" style="text-align:center;padding:2rem;color:#64748b">Nenhum saldo retido
                                 encontrado.</td>
                         </tr>
-                        <tr v-for="saldo in saldosPaginados" :key="saldo.id">
-                            <td><strong>{{ saldo.obra_titulo || '—' }}</strong></td>
-                            <td>{{ saldo.autor_nome || '—' }}</td>
-                            <td class="text-money">{{ formatarMoeda(saldo.valor || saldo.saldo || 0) }}</td>
+                        <tr v-for="saldo in saldosPaginados" :key="saldo.id_saldos_retidos">
+                            <td><strong>{{ saldo.obra?.titulo || saldo.obra_titulo || '—' }}</strong></td>
+                            <td>{{ saldo.autor?.nome || saldo.autor_nome || '—' }}</td>
+                            <td class="text-money">{{ formatarMoeda(saldo.saldo_retido || saldo.valor || 0) }}</td>
                             <td>{{ formatarData(saldo.updated_at || saldo.created_at) }}</td>
                         </tr>
                     </tbody>
@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import saldosService from '@/services/saldosRetidosService.js'
 import Pagination from '@/components/Pagination.vue'
 
@@ -158,11 +158,10 @@ async function loadSaldos() {
             : saldos.value.length
 
         if (servidorPaginado.value && response.resumo) {
-            // Resumo agregado no banco (todas as páginas)
-            totalRetido.value = Number(response.resumo.total_retido) || 0
-            obrasComSaldo.value = Number(response.resumo.obras_com_saldo) || 0
+            totalRetido.value = Number(response.resumo.saldo_total_retido || response.resumo.total_retido) || 0
+            obrasComSaldo.value = Number(response.resumo.retencoes_ativas || response.resumo.obras_com_saldo) || 0
         } else {
-            const sum = saldos.value.reduce((s, it) => s + (Number(it.valor ?? it.saldo ?? 0) || 0), 0)
+            const sum = saldos.value.reduce((s, it) => s + (Number(it.saldo_retido ?? it.valor ?? it.saldo ?? 0) || 0), 0)
             totalRetido.value = sum
             obrasComSaldo.value = saldos.value.length
         }
